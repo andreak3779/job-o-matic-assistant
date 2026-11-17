@@ -13,6 +13,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 from jobomatic.commands.cold_call import (
     _empty_fit_result,
+    _re_line,
     _read_target_description,
     _select_evidence,
     generate_cold_call_letter,
@@ -38,6 +39,7 @@ def _make_profile(
                 description=p.get("description", ""),
                 stack=p.get("stack", []),
                 url="https://example.com/p",
+                repo_private=p.get("repo_private", False),
             )
             for p in portfolio_projects or []
         ],
@@ -198,6 +200,79 @@ def test_select_evidence_omits_role_clause_when_not_given() -> None:
     assert "roles" not in evidence["hook"].lower()
 
 
+def test_without_a_company_the_prose_never_says_your_company() -> None:
+    profile = _make_profile(
+        differentiators=["Full-stack depth: built SPAs and APIs end to end"],
+        portfolio_projects=[{"name": "Open", "description": "A demo.", "stack": ["C#"]}],
+    )
+    evidence = _select_evidence(profile, "Your Company", role_type="Senior .NET Developer roles")
+    for part in ("hook", "closing"):
+        assert "Your Company" not in evidence[part]
+    assert "roles you're working on" in evidence["closing"]
+    assert "Senior .NET Developer roles" in evidence["hook"]
+
+
+def test_the_hook_uses_the_job_title_not_the_whole_headline() -> None:
+    profile = _make_profile(differentiators=["Full-stack depth"])
+    profile.identity.headline = "**Full-Stack .NET Developer | Enterprise Applications**"
+    hook = _select_evidence(profile, "Acme")["hook"]
+    assert "I'm a **Full-Stack .NET Developer**," in hook  # bold is kept for the docx
+    assert "|" not in hook
+
+
+@pytest.mark.parametrize(
+    ("role_type", "expected"),
+    [
+        ("Senior .NET Developer roles", "Re: Senior .NET Developer roles"),
+        ("cloud/Azure positions", "Re: cloud/Azure positions"),
+        ("Azure Developer", "Re: Azure Developer Opportunities"),
+        (None, None),
+    ],
+)
+def test_the_re_line_does_not_double_the_word_roles(role_type, expected) -> None:
+    assert _re_line(role_type) == expected
+
+
+def test_the_example_project_skips_a_private_repo_and_prefers_the_role_type() -> None:
+    profile = _make_profile(
+        differentiators=["Full-stack depth"],
+        portfolio_projects=[
+            {
+                "name": "Hidden",
+                "description": "Private .NET app.",
+                "stack": [".NET"],
+                "repo_private": True,
+            },
+            {"name": "Site", "description": "A static page.", "stack": ["HTML"]},
+            {"name": "Api", "description": "A web API.", "stack": ["C#", ".NET"]},
+        ],
+    )
+    evidence = _select_evidence(profile, "Acme", role_type="Full-Stack .NET Developer roles")
+    assert "Api" in evidence["portfolio_highlight"]
+    assert "Hidden" not in evidence["portfolio_highlight"]
+    assert evidence["evidence_sources"][0] == "Api"
+
+
+def test_a_role_type_joined_by_a_slash_still_matches_a_project() -> None:
+    profile = _make_profile(
+        differentiators=["Full-stack depth"],
+        portfolio_projects=[
+            {"name": "Site", "description": "A static page.", "stack": ["HTML"]},
+            {"name": "Cloud", "description": "A worker.", "stack": ["Azure"]},
+        ],
+    )
+    highlight = _select_evidence(profile, "Acme", role_type="cloud/Azure positions")
+    assert "Cloud" in highlight["portfolio_highlight"]
+
+
+def test_no_example_is_named_when_every_repo_is_private() -> None:
+    profile = _make_profile(
+        differentiators=["Full-stack depth"],
+        portfolio_projects=[{"name": "Hidden", "description": "x", "repo_private": True}],
+    )
+    assert _select_evidence(profile, "Acme")["portfolio_highlight"] == ""
+
+
 def _docx_text(path: Path) -> str:
     return "\n".join(p.text for p in Document(str(path)).paragraphs)
 
@@ -223,7 +298,8 @@ def test_generate_cold_call_letter_without_jd_uses_recruiter_and_role_type(
     assert out_path.exists()
     text = _docx_text(out_path)
     assert "Dear Jane Doe," in text
-    assert "Re: Senior .NET Developer roles Opportunities" in text
+    assert "Re: Senior .NET Developer roles\n" in text + "\n"
+    assert "roles Opportunities" not in text
     assert "Senior .NET Developer roles" in text
     # No JD parsed -> no required skills -> the honest "Stretch, not assessed" default.
     assert result.rationale == "No JD provided — fit not assessed."

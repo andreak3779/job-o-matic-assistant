@@ -10,6 +10,6 @@ WHY I’M A FIT
 •  Legacy modernization: one migration
 •  SQL Server: 10+ years
 A recent example is CookingTime, built with C#, .NET 10. Legacy modernization demo.
-I'd like to hear what Northgate Insurance Group is working on and where I might help. Would you have 15 minutes for an intro call?
+I'd like to hear what Northgate Insurance Group is working on and where I might help. Do you have 15 minutes this week?
 Sincerely,
 Sarah Ashford
