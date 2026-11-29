@@ -81,11 +81,11 @@ I'm a full-stack developer with 10+ years of enterprise experience in C#, ASP.NE
 
 A lot of my work has been modernizing legacy systems, at three employers: ASP.NET Web Forms to Angular as part of a team, and, working solo, MS Access to ASP.NET Web Forms on SQL Server and a Clipper application to SQL Server. At Globex Industrial I built a real-time C#/ASP.NET Core API that fixed data mismatches between HubSpot and Dynamics 365 Sales. At Example Pharmacy I cut a drug data SSIS process from 8 hours to 1.
 
-{cert_status_short}. I use GitHub Copilot, Claude Code and Ollama in my development work, and I've completed {github_copilot_course_count} GitHub Copilot courses and {leadership_course_count} leadership and communication courses. Two portfolio projects on GitHub show how I work: CookingTime, a legacy WinForms app rebuilt in .NET 10 Blazor with layered unit, component and integration tests, a blocking CI coverage gate and a review against the OWASP Top 10, and job-o-matic-assistant, a Python MCP server and command-line toolkit with import-linter layer contracts and a CI test matrix across Python 3.11 to 3.14.
+{cert_status_short}. I use GitHub Copilot, Claude Code and Ollama in my development work, and I've completed {github_copilot_course_count} GitHub Copilot courses and {leadership_course_count} leadership and communication courses. Three portfolio projects on GitHub show how I work: MoviesApp, a containerized Angular, ASP.NET Core Web API and MVC application with NgRx state management, JWT access and refresh tokens, and coverage-gated tests in GitHub Actions; CookingTime, a legacy WinForms app rebuilt in .NET 10 Blazor with layered unit, component and integration tests, a blocking CI coverage gate and a review against the OWASP Top 10; and job-o-matic-assistant, a Python MCP server and command-line toolkit with import-linter layer contracts and a CI test matrix across Python 3.11 to 3.14.
 
 Core stack:
 Backend: C#, ASP.NET Core (Web API, MVC), Blazor (portfolio), .NET Framework, Entity Framework Core, REST API design
-Frontend: Angular, TypeScript, RxJS, NgRx (coursework), Angular Material
+Frontend: Angular, TypeScript, RxJS, NgRx (portfolio), Angular Material
 Database: Microsoft SQL Server, T-SQL, stored procedures, query optimization, SSIS, SSRS
 Cloud: Azure (Entra ID; App Services and Azure Monitor coursework), AZ-900 certified
 DevOps and testing: GitLab CI/CD, Azure DevOps, GitHub Actions (portfolio), Docker, xUnit, Moq, Jest
