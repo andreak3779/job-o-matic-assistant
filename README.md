@@ -119,6 +119,7 @@ jobo generate-github                     # GitHub profile copy (bio, status, REA
 jobo generate-jobgether                  # Jobgether profile copy
 jobo generate-job-board                  # Indeed & ZipRecruiter profile copy
 jobo generate-pluralsight                # Pluralsight profile copy
+jobo export-resume-site                  # course list for a resume website (add --apply to write it)
 ```
 
 Use `jobo <command> --help` for each command's options.

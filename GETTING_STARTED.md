@@ -272,6 +272,15 @@ jobo applications import-csv tracker.csv
 `generate-pluralsight` each write paste-ready copy from the public view of the profile, by default
 to the vault's `outputs/profiles/<platform>/<date>.md`. Pass `--out PATH` to choose.
 
+`export-resume-site` writes the course list for a separate resume website
+([ADR 0040](docs/adr/0040-resume-site-export.md)):
+
+```bash
+jobo export-resume-site                                  # dry run: counts, changes, privacy check
+jobo export-resume-site --apply                          # write to the vault's outputs/profiles/resume-site/
+jobo export-resume-site --apply --site-dir ../my-site    # also copy into a checkout of the website
+```
+
 ## Learning plans and other renderers
 
 ```bash

@@ -104,6 +104,19 @@ def _generate_pluralsight(out_path: Path | None) -> int:
     return cast(int, pluralsight_main(args))
 
 
+def _export_resume_site(site_dir: Path | None, *, apply: bool) -> int:
+    from jobomatic.presence.resume_site import (
+        main as resume_site_main,
+    )
+
+    args: list[str] = []
+    if apply:
+        args.append("--apply")
+    if site_dir is not None:
+        args.extend(["--site-dir", str(site_dir)])
+    return cast(int, resume_site_main(args))
+
+
 _PDF_HELP = "Also save a PDF beside the DOCX with LibreOffice (needs LibreOffice)"
 
 # Map CLI subcommand → underlying script module's full dotted path. These
@@ -345,6 +358,19 @@ def _run(argv: list[str] | None = None) -> int:
         "generate-pluralsight", help="Generate Pluralsight profile copy"
     )
     pluralsight_parser.add_argument("--out", type=Path, help="Output markdown file path")
+
+    site_parser = subparsers.add_parser(
+        "export-resume-site",
+        help="Export the course list for the resume website (writes nothing without --apply)",
+    )
+    site_parser.add_argument(
+        "--apply", action="store_true", help="Write the files (without it, nothing is written)"
+    )
+    site_parser.add_argument(
+        "--site-dir",
+        type=Path,
+        help="A checkout of the website: check its published files and copy the export into it",
+    )
 
     resume_parser = subparsers.add_parser("generate-resume", help="Generate a tailored resume DOCX")
     resume_parser.add_argument("jd", type=Path, help="Path to job description markdown file")
@@ -589,6 +615,8 @@ def _run(argv: list[str] | None = None) -> int:
         return _generate_job_board(getattr(args, "out", None))
     if args.command == "generate-pluralsight":
         return _generate_pluralsight(getattr(args, "out", None))
+    if args.command == "export-resume-site":
+        return _export_resume_site(args.site_dir, apply=args.apply)
     if args.command in _LETTER_GENERATORS:
         return _generate_letter(
             args.command,
