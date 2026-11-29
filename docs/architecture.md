@@ -50,7 +50,7 @@ graph TD
   CMD["commands\nthe commands: documents, applications,\nprofile, search, learning"]
   GATE["gate\nwhen documents may be made"]
   RES["results\nwhat a command returns"]
-  PRES["presence\nLinkedIn · GitHub · Jobgether\nIndeed/Zip · Pluralsight"]
+  PRES["presence\nLinkedIn · GitHub · Jobgether\nIndeed/Zip · Pluralsight · website"]
   BOOT["bootstrap\nwires the real adapters"]
   CORP["corpus\nevidence for the index"]
   APP["applications\nthe applications log"]
@@ -84,7 +84,7 @@ graph TD
 | `commands` | One command each for the documents (resume, cover letter, cold outreach, job-site letter, thank-you, interview prep), gap analysis, fit check, the applications log, constraints, the profile, evidence search, learning import and learning plans | Each has a `run()` that returns a `CommandResult` and a thin `main()`; each is independent and shares only `commands.support` |
 | `results` | What a command returns: a status, a typed payload, messages and the files written; the single boundary that turns a failure a user can cause into a result; the text a result prints as | Used by the commands, the gate, the presence generators and both interfaces |
 | `gate` | Decides whether documents may be generated: location, fit rating, duplicate, pay | Run inside the commands, before anything is written, so a rule holds whoever asks |
-| `presence` | The five profile-text generators | Read only the public view of the profile |
+| `presence` | The five profile-text generators and the resume website export | Publish only public data. The website export also reads the contact fields, to check they are absent |
 | `bootstrap` | Builds the real adapters (YAML store, learning store, index) and hands them to callers | The only place that knows which adapter goes with which port |
 | `corpus` | Turns the profile and learning history into evidence chunks for the index | |
 | `applications` | The applications log: model, port, use cases, JSONL and CSV adapters | Event-sourced; "applied" is always explicit ([ADR 0010](adr/0010-applications-log-event-sourced-explicit-applied.md)) |
@@ -205,7 +205,7 @@ All placement decisions are in `jobomatic.paths` ([ADR 0015](adr/0015-single-out
 | --- | --- |
 | Layers | The modules above form one stack: a module uses only those below it, and siblings on the same level (for example `profile`, `learning`, `documents`, `retrieval`) never import each other |
 | Cores and adapters | The core of `profile`, `learning`, `documents`, `retrieval` and `applications` imports no adapter, no `bootstrap`, no interface and no file-format library |
-| Inside a module | The five presence generators, the document commands, the fit engine, parser and rule modules, and the CLI and MCP interfaces each keep their own direction |
+| Inside a module | The presence generators and the website export, the document commands, the fit engine, parser and rule modules, and the CLI and MCP interfaces each keep their own direction |
 | Libraries | `python-docx`, `reportlab`, `sqlite3`/`sqlite-vec`, `PyYAML`, `bs4`/`jsonschema` and `mcp` are imported only by the adapters or interfaces that need them |
 
 To add a module, put it on the right layer in the layers contract, say which libraries it may use,

@@ -53,3 +53,4 @@ status below says so.
 | [0037](0037-a-thin-read-needs-the-users-yes.md) | A Strong or Good rating that rests on a thin read of the posting needs the user's explicit yes before documents are generated | Accepted |
 | [0038](0038-some-of-lists-and-especially-wanted-skills.md) | A "some of" list is one requirement shown name by name; a skill the posting says it especially wants is required | Accepted |
 | [0039](0039-overview-only-skills-are-not-evidence.md) | A gap marked `evidence: overview` gets nothing from coursework or keywords; real work still counts | Accepted |
+| [0040](0040-resume-site-export.md) | The resume website is fed by a JSON export from the vault, checked for private values before anything is written | Accepted |

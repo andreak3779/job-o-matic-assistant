@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "topics": [
+    {
+      "id": "other",
+      "name": "Other",
+      "items": [
+        {
+          "title": "Angular Forms and Validation",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/angular-forms-and-validation"
+        },
+        {
+          "title": "Asynchronous Programming in C#",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/async-programming-csharp"
+        },
+        {
+          "title": "Azure Cosmos DB for Developers",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/azure-cosmos-db-for-developers"
+        },
+        {
+          "title": "Azure Service Bus Messaging",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/azure-service-bus-messaging"
+        },
+        {
+          "title": "Caching with Redis",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/caching-with-redis"
+        },
+        {
+          "title": "CI/CD Pipelines with GitHub Actions",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/ci-cd-pipelines-with-github-actions"
+        },
+        {
+          "title": "Designing RESTful APIs",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/designing-restful-apis"
+        },
+        {
+          "title": "Docker for .NET Developers",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/docker-for-dotnet-developers"
+        },
+        {
+          "title": "Entity Framework Core Fundamentals",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/entity-framework-core-fundamentals"
+        },
+        {
+          "title": "Event-Driven Apps with Azure Functions",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/azure-functions-event-driven"
+        },
+        {
+          "title": "Git Branching Strategies",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/git-branching-strategies"
+        },
+        {
+          "title": "Kubernetes for App Developers",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/kubernetes-for-app-developers"
+        },
+        {
+          "title": "Lab: Deploy an App to Azure Kubernetes Service",
+          "kind": "lab",
+          "url": "https://app.pluralsight.com/library/courses/lab-deploy-to-aks"
+        },
+        {
+          "title": "Lab: Fix a Slow Stored Procedure",
+          "kind": "lab",
+          "url": "https://app.pluralsight.com/library/courses/lab-fix-a-slow-stored-procedure"
+        },
+        {
+          "title": "Lab: Write a GitHub Actions Workflow",
+          "kind": "lab",
+          "url": "https://app.pluralsight.com/library/courses/lab-write-a-github-actions-workflow"
+        },
+        {
+          "title": "Logging and Monitoring .NET Applications",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/logging-and-monitoring-dotnet"
+        },
+        {
+          "title": "Message Queues in Practice",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/message-queues-in-practice"
+        },
+        {
+          "title": "Microservices Architecture Patterns",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/microservices-architecture-patterns"
+        },
+        {
+          "title": "OAuth and OpenID Connect for ASP.NET Core",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/oauth-and-openid-connect-aspnet"
+        },
+        {
+          "title": "Practical SQL Query Tuning",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/practical-sql-query-tuning"
+        },
+        {
+          "title": "Terraform: Getting Started",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/terraform-getting-started"
+        },
+        {
+          "title": "Unit Testing C# with xUnit",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/unit-testing-csharp-xunit"
+        },
+        {
+          "title": "Web Accessibility Fundamentals",
+          "kind": "course",
+          "url": "https://app.pluralsight.com/library/courses/web-accessibility-fundamentals"
+        }
+      ]
+    }
+  ]
+}

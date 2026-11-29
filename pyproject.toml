@@ -109,6 +109,7 @@ packages = [
 "jobomatic.fit" = ["*.json"]
 "jobomatic.documents.adapters" = ["*.json"]
 "jobomatic.learning" = ["topics.yaml", "*.schema.json"]
+"jobomatic.presence" = ["*.schema.json"]
 
 [tool.setuptools.package-dir]
 jobomatic = "src/jobomatic"
@@ -420,10 +421,10 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "Presence: the five generators are independent and share only the helpers"
+name = "Presence: the generators and the website export are independent and share only the helpers"
 type = "layers"
 layers = [
-    "jobomatic.presence.github | jobomatic.presence.job_board | jobomatic.presence.jobgether | jobomatic.presence.linkedin | jobomatic.presence.pluralsight",
+    "jobomatic.presence.github | jobomatic.presence.job_board | jobomatic.presence.jobgether | jobomatic.presence.linkedin | jobomatic.presence.pluralsight | jobomatic.presence.resume_site",
     "jobomatic.presence.draft | jobomatic.presence.resume_freshness | jobomatic.presence.skill_text",
     "jobomatic.presence.personal_details",
 ]
