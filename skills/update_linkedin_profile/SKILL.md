@@ -45,15 +45,15 @@ applied.
 
 | Field | Current (last confirmed) | Action |
 |---|---|---|
-| Headline | Matches profile headline | Replace — see Headline section below |
-| About | Narrative, soft | Replace — see Step 1 |
-| Open to Work banner | Unknown | Enable — see Step 2 |
-| Experience — Prof Dev | Missing | Add — see Step 3 |
-| Experience — existing roles (Acme Software, Globex Industrial, etc.) | Unconfirmed — may predate latest resume edits | Sync bullet-for-bullet — see Step 3.5 |
-| Top Skills | GitHub, Angular CLI, HTML | Replace — see Step 4 |
-| Certifications | Old MS certs only | Leave until exam passed — see Step 5 |
-| Courses section | Missing | Add — see Step 6 |
-| Featured section | Missing | Add — see Step 7 |
+| Headline | ✅ Applied 2026-11-29 | Re-sync if the headline changes — see Headline section below |
+| About | ✅ Applied 2026-11-29 | Re-sync after profile or template changes — see Step 1 |
+| Open to Work banner | ✅ Applied 2026-11-29 | Re-check if target titles or locations change — see Step 2 |
+| Experience — Prof Dev | ✅ Applied 2026-11-29 | Refresh counts and repo list — see Step 3 |
+| Experience — existing roles (Acme Software, Globex Industrial, etc.) | ✅ Applied 2026-11-29 | Re-sync after role edits in the profile — see Step 3.5 |
+| Top Skills | ✅ Applied 2026-11-29 | Revisit if the primary stack changes — see Step 4 |
+| Certifications | ✅ AZ-900 listed (2026-11-29) | Add a new certification only once Microsoft issues it — see Step 5 |
+| Courses section | ✅ Applied 2026-11-29 | Refresh when newer coursework supersedes it — see Step 6 |
+| Featured section | ✅ Applied 2026-11-29 | Refresh when portfolio projects change — see Step 7 |
 | Education | ✅ Pluralsight paths present | No change |
 
 ---
