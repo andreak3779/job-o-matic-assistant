@@ -8,7 +8,7 @@ description: >
   every updatable field, character limits, and a diff of current vs target state.
 ---
 
-> **Placeholders.** `<home city, province>`, `<github-user>` and `<linkedin-user>` stand for the candidate's own details. Fill them at generation time from `python -m jobomatic profile show contact` (location) and `profile show facts` (links); never write real values into this file. The employer names in the templates (Acme Software, Globex Industrial, Example Pharmacy) are stand-ins too: swap them for the real employers listed in the vault's `profile/employer-names.json` (`generate-linkedin` does this and warns if one is left), and say "the home city" as the real city.
+> **Placeholders.** `<home city, province>`, `<home city>` (the city alone), `<github-user>` and `<linkedin-user>` stand for the candidate's own details. Fill them at generation time from `python -m jobomatic profile show contact` (location) and `profile show facts` (links); never write real values into this file. The employer names in the templates (Acme Software, Globex Industrial, Example Pharmacy) are stand-ins too: swap them for the real employers listed in the vault's `profile/employer-names.json` (`generate-linkedin` does this and warns if one is left), and say "the home city" as the real city.
 
 # LinkedIn Profile Update Skill
 
@@ -90,7 +90,7 @@ Database: Microsoft SQL Server, T-SQL, stored procedures, query optimization, SS
 Cloud: Azure (Entra ID; App Services and Azure Monitor coursework), AZ-900 certified
 DevOps and testing: GitLab CI/CD, Azure DevOps, GitHub Actions (portfolio), Docker, xUnit, Moq, Jest
 
-Open to software developer and full-stack .NET roles. Remote in Canada preferred. I'm based in the home city.
+Open to software developer and full-stack .NET roles. Remote in Canada preferred. Hybrid in <home city>. I'm based in the home city.
 ```
 
 ---
@@ -120,7 +120,7 @@ Upskilling and expanding portfolio while actively seeking a full-stack .NET deve
 
 - {course_count_sentence} across Azure, ASP.NET Core, Angular, GitHub Copilot, DevOps, Python, and leadership.
 - {cert_status_short}.
-- Building portfolio projects on GitHub — derive the repo list and one-clause hook for each at generation time from the profile output's `## Portfolio Projects` table (name + shortest differentiator from its description), not from a fixed list, so a new or updated repo shows up automatically. Current example: "CookingTime (.NET 10 Blazor legacy migration, 256 automated tests), Resume_Site (GitHub Actions CI/CD), and awk_linux_scripts (hardware inspection + automated update/cleanup scripts)."
+- Building portfolio projects on GitHub — derive the repo list and one-clause hook for each at generation time from the profile output's `## Portfolio Projects` table (name + shortest differentiator from its description), not from a fixed list, so a new or updated repo shows up automatically. Current example: "CookingTime (.NET 10 Blazor legacy migration, 256 automated tests), Resume_Site (GitHub Actions deployment with data and privacy checks), and awk_linux_scripts (hardware inspection + automated update/cleanup scripts)."
 - Deepened GitHub Copilot expertise: enterprise deployment, AI agents, secure development, CI/CD integration, and automated test generation.
 - Designed AI-assisted workflows using prompt engineering and structured instruction systems to produce gap analyses, learning plans, and tailored application documents.
 ```
@@ -308,8 +308,8 @@ Portfolio Projects table changes):
    WebAssembly app, with layered tests, a blocking CI coverage gate and written
    decision records.
 2. Resume_Site — https://github.com/<github-user>/Resume_Site
-   Responsive static resume website, automatically deployed to GitHub Pages via
-   GitHub Actions on push.
+   Responsive static resume website generated from structured data, deployed to
+   GitHub Pages by a manually started GitHub Actions workflow that checks it first.
 3. awk_linux_scripts — https://github.com/<github-user>/awk_linux_scripts
    Linux maintenance scripts for terminal-based system administration —
    hardware inspection and automated package update/cleanup workflows for

@@ -323,6 +323,23 @@ def test_linkedin_template_stand_ins_are_replaced_from_the_vault() -> None:
     assert warnings == []
 
 
+def test_the_city_alone_can_be_named_without_the_province() -> None:
+    warnings: list[str] = []
+    text = fill_personal_details(
+        "Hybrid in <home city>. I'm based in the home city.", warnings, "Step 1 About"
+    )
+    assert text == "Hybrid in Springfield. I'm based in Springfield, MD."
+    assert warnings == []
+
+
+def test_a_city_that_is_not_set_is_reported(tmp_vault: Path) -> None:
+    (tmp_vault / "profile" / "location-preferences.json").unlink()
+    warnings: list[str] = []
+    text = fill_personal_details("Hybrid in <home city>.", warnings, "Step 1 About")
+    assert "<home city>" in text
+    assert len(warnings) == 1 and "<home city>" in warnings[0]
+
+
 def test_linkedin_warns_when_a_stand_in_cannot_be_replaced(tmp_vault: Path) -> None:
     """With no employer map in the vault, a stand-in left in the copy must be reported, not shipped."""
     warnings: list[str] = []
