@@ -1,7 +1,7 @@
 # 0040 — The resume website is fed by a JSON export from the vault
 
-**Status:** Accepted. The course export is built; the resume export, the curation file and the
-website's changes are not.
+**Status:** Accepted. Both exports and the curation file are built, and the website shows the
+course list; it does not yet render the resume.
 
 ## Context
 
@@ -41,15 +41,20 @@ Considered and rejected:
    courses, and holds the text written only for the site (tagline, highlights, summary cards). It
    cannot make a private profile field public. The profile's differentiators are working notes and
    are not exported. Unknown keys, and picks that match nothing, are errors
-   ([0007](0007-fail-loud-on-malformed-input.md)).
+   ([0007](0007-fail-loud-on-malformed-input.md)). Without the file only the course list is
+   exported. A skill is published as the profile writes it: detail in parentheses may be dropped,
+   but not a word saying it was learned in a course or lab. Certification verification links are
+   left out unless `certification_links` is true, because a link can hold an account name.
 6. The first version publishes every completed Pluralsight course and lab: title, kind, link and
    topic only. A link must be an `https` address on `app.pluralsight.com`. Microsoft Learn is left
    for later.
 7. Privacy checks fail closed. Fields are allowlisted. The output, site-only text included, is
    scanned by `privacy.guard` (allowing only the candidate's own LinkedIn link), for the profile's
    own email and phone, and for the email, phone and name entries of the vault's private list,
-   allowing the current name. With `--site-dir`, every file the site publishes is scanned the same
-   way, apart from the data file being replaced. Any finding means nothing is written, and findings
+   allowing the current name, and inside a verification link that was asked for. It is also scanned
+   for what the public view leaves out but free text could name: schools, employers shown only
+   privately, and the transcript share id. With `--site-dir`, every file the site publishes is
+   scanned the same way, apart from the data files being replaced. Any finding means nothing is written, and findings
    never show the matched text. A general-pattern match lying wholly inside a UUID (a lab link
    ends in one) is not a finding; the private values are searched for everywhere. A missing private
    list, or one whose names all contain part of the current name, is a warning ([0007](0007-fail-loud-on-malformed-input.md)). The site's deploy workflow also checks

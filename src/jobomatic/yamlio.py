@@ -12,6 +12,9 @@ from typing import Any, cast
 
 import yaml
 
+# What ``load`` raises, for callers that must not import PyYAML themselves.
+YamlError = yaml.YAMLError
+
 
 class StrictLoader(yaml.SafeLoader):
     def construct_mapping(self, node: yaml.MappingNode, deep: bool = False) -> dict[Any, Any]:

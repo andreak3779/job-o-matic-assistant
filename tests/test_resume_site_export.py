@@ -178,11 +178,15 @@ def test_a_dry_run_writes_nothing(site: Path) -> None:
 
 def test_apply_with_a_site_writes_the_record_the_data_and_the_schema(site: Path) -> None:
     result = resume_site.run(site, apply=True)
-    data = site / "site" / "data" / "courses.json"
-    schema = site / "schemas" / "courses.schema.json"
-    assert set(result.written) == {_record(), data, schema}
-    assert data.read_bytes() == _record().read_bytes()
-    assert schema.read_text(encoding="utf-8") == resume_site.schema_text()
+    expected = set()
+    for name in ("courses", "resume"):
+        record = _record().with_name(f"{name}.json")
+        data = site / "site" / "data" / f"{name}.json"
+        schema = site / "schemas" / f"{name}.schema.json"
+        assert data.read_bytes() == record.read_bytes()
+        assert schema.read_text(encoding="utf-8") == resume_site.schema_text(schema.name)
+        expected |= {record, data, schema}
+    assert set(result.written) == expected
     assert not list(site.rglob("*.tmp"))
 
 
