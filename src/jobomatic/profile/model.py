@@ -53,6 +53,10 @@ class GapScope(str, Enum):
     BACK_END = "back-end"  # a gap only when a posting asks for the skill on the back end (ADR 0041)
 
 
+class ProductionUse(str, Enum):
+    RUDIMENTARY = "rudimentary"  # real but slight: employment does not count as evidence (ADR 0042)
+
+
 # Cert codes that may appear on public surfaces (LinkedIn, GitHub).
 PUBLIC_CERTS: frozenset[str] = frozenset({"AZ-900", "AI-200"})
 
@@ -198,6 +202,7 @@ class Gap(Record):
     evidence: EvidenceLevel = Field(default=EvidenceLevel.NONE, json_schema_extra=PRIVATE)
     notes: str | None = Field(default=None, json_schema_extra=PRIVATE)
     applies_to: GapScope | None = Field(default=None, json_schema_extra=PRIVATE)
+    production_use: ProductionUse | None = Field(default=None, json_schema_extra=PRIVATE)
 
     @model_validator(mode="after")
     def _a_scoped_gap_is_a_gap(self) -> Gap:
@@ -206,6 +211,16 @@ class Gap(Record):
             raise ValueError(
                 f"gap {self.skill!r}: applies_to needs a genuine gap without production or "
                 "portfolio evidence"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _rudimentary_use_is_a_gap(self) -> Gap:
+        if self.production_use and (
+            self.severity is GapSeverity.RESOLVED or self.evidence is EvidenceLevel.PRODUCTION
+        ):
+            raise ValueError(
+                f"gap {self.skill!r}: production_use needs a genuine gap without production evidence"
             )
         return self
 

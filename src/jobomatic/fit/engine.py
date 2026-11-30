@@ -20,7 +20,7 @@ from jobomatic.fit.terms import (
     strip_skill_punctuation,
     umbrella_parts,
 )
-from jobomatic.profile.model import EvidenceLevel, Gap, GapScope, Profile
+from jobomatic.profile.model import EvidenceLevel, Gap, GapScope, ProductionUse, Profile
 
 MatchStatus = Literal["match", "portfolio", "course", "legacy", "gap"]
 Rating = Literal["Strong", "Good", "Worth a try", "Stretch", "Pass"]
@@ -303,14 +303,22 @@ def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tupl
     """Return (status, evidence) for a single skill against the profile.
 
     ``back_end`` says the posting asks for the skill on the back end: work with a skill the profile
-    marks as a back-end gap then does not count, only coursework does (ADR 0041)."""
+    marks as a back-end gap then does not count, only coursework does (ADR 0041). A skill marked
+    as rudimentary in production gets nothing from employment, whatever the ask (ADR 0042)."""
     skill_lower = _normalize(raw_skill)
     skill_terms = skill_match_terms(raw_skill)
     worked_terms = skill_terms
     if back_end:
         scoped = [g for g in profile.genuine_gaps if g.applies_to is GapScope.BACK_END]
         worked_terms = _without(skill_terms, _names_with_aliases(scoped))
-    note = "" if worked_terms == skill_terms else " (other use is not back end)"
+    slight = [g for g in profile.genuine_gaps if g.production_use is ProductionUse.RUDIMENTARY]
+    employed_terms = _without(worked_terms, _names_with_aliases(slight))
+    if worked_terms != skill_terms:
+        note = " (other use is not back end)"
+    elif employed_terms != skill_terms:
+        note = " (production use is rudimentary)"
+    else:
+        note = ""
 
     # Production experience: resume bullets mention it. Entries with no
     # company (e.g. "Professional Development & Portfolio Building" — a
@@ -323,12 +331,12 @@ def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tupl
         if not exp.company:
             continue
         joined = " ".join(exp.bullets + [exp.title, exp.company]).lower()
-        if _match_terms(worked_terms, joined):
+        if _match_terms(employed_terms, joined):
             return "match", f"{exp.company}: production"
 
     # Resolved framing gaps are always matches
     resolved = set().union(*map(_gap_names, profile.resolved_gap_names))
-    if any(term in resolved for term in worked_terms):
+    if any(term in resolved for term in employed_terms):
         return "match", "resolved framing gap"
 
     # Portfolio evidence
@@ -373,7 +381,7 @@ def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tupl
         if not exp.company:
             continue
         joined = " ".join(exp.bullets + [exp.title, exp.company]).lower()
-        if _match_terms(worked_terms, joined):
+        if _match_terms(employed_terms, joined):
             return "legacy", (
                 f"{exp.company} ({exp.dates or 'legacy'}): legacy experience, "
                 "not on the active resume — surface only by explicit per-application "

@@ -1327,3 +1327,82 @@ def test_an_activity_word_is_not_evidence_of_an_industry(line: str, status: str)
     result = rate_fit([line], [], profile)
 
     assert result.required[0].status == status
+
+
+# ── Skills whose production use is rudimentary (ADR 0042) ─────────────────────
+
+
+def _slight_profile(**overrides) -> Profile:
+    fields = {
+        "experience": [
+            WorkExperience(title="Dev", company="Acme", bullets=["Python scripts", "C# APIs"])
+        ],
+        "ats_keywords": {"backend": ["Python (course-level)"]},
+        "known_genuine_gaps": [
+            Gap(
+                skill="Python",
+                severity="genuine",
+                evidence="portfolio",
+                production_use="rudimentary",
+            )
+        ],
+        "portfolio_projects": [
+            Project(name="Demo", url="https://example.com", stack=["Python"], description="A CLI")
+        ],
+    }
+    fields.update(overrides)
+    return _minimal_profile(**fields)
+
+
+@pytest.mark.parametrize("skill", ["python", "python scripting"])
+def test_rudimentary_production_use_leaves_the_portfolio_evidence(skill: str) -> None:
+    assert _asked(skill, _slight_profile()).status == "portfolio"
+
+
+def test_rudimentary_production_use_without_a_project_counts_the_coursework() -> None:
+    match = _asked(
+        "python",
+        _slight_profile(
+            portfolio_projects=[],
+            known_genuine_gaps=[
+                Gap(skill="Python", severity="genuine", production_use="rudimentary")
+            ],
+        ),
+    )
+    assert (match.status, match.evidence) == (
+        "course",
+        "coursework or self-study (production use is rudimentary)",
+    )
+
+
+def test_without_the_mark_the_production_bullet_counts() -> None:
+    assert _asked("python", _slight_profile(known_genuine_gaps=[])).status == "match"
+
+
+def test_rudimentary_use_in_a_legacy_role_does_not_count_either() -> None:
+    profile = _slight_profile(
+        experience=[],
+        legacy_experience=[
+            WorkExperience(title="Dev", company="Old Co", bullets=["Python scripts"])
+        ],
+        ats_keywords={},
+        portfolio_projects=[],
+        known_genuine_gaps=[Gap(skill="Python", severity="genuine", production_use="rudimentary")],
+    )
+    assert _asked("python", profile).status != "legacy"
+
+
+@pytest.mark.parametrize("skill", ["C#", "python / c#"])
+def test_other_skills_beside_a_rudimentary_one_are_read_as_before(skill: str) -> None:
+    assert _asked(skill, _slight_profile()).status == "match"
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [{"severity": "resolved"}, {"severity": "genuine", "evidence": "production"}],
+)
+def test_only_a_genuine_gap_without_production_evidence_can_be_rudimentary(
+    fields: dict[str, str],
+) -> None:
+    with pytest.raises(ValueError, match="production_use"):
+        Gap(skill="Python", production_use="rudimentary", **fields)
