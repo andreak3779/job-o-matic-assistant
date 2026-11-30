@@ -1406,3 +1406,37 @@ def test_only_a_genuine_gap_without_production_evidence_can_be_rudimentary(
 ) -> None:
     with pytest.raises(ValueError, match="production_use"):
         Gap(skill="Python", production_use="rudimentary", **fields)
+
+
+# ── A project can showcase a skill (ADR 0043) ─────────────────────────────────
+
+
+def _showcase_profile(showcases: list[str], second_stack: str = "Python") -> Profile:
+    first = Project(name="First", url="https://example.com/1", stack=["Python"], description="A")
+    second = Project(
+        name="Second",
+        url="https://example.com/2",
+        stack=[second_stack],
+        description="B",
+        showcases=showcases,
+    )
+    return _minimal_profile(experience=[], ats_keywords={}, portfolio_projects=[first, second])
+
+
+@pytest.mark.parametrize("skill", ["python", "python scripting"])
+def test_a_showcasing_project_is_cited_first(skill: str) -> None:
+    match = _asked(skill, _showcase_profile(["Python"]))
+    assert match.evidence == "Second: portfolio"
+
+
+def test_without_a_showcase_the_first_project_in_the_profile_is_cited() -> None:
+    assert _asked("python", _showcase_profile([])).evidence == "First: portfolio"
+
+
+def test_a_showcase_for_another_skill_changes_nothing() -> None:
+    assert _asked("python", _showcase_profile(["Rust"])).evidence == "First: portfolio"
+
+
+def test_a_showcase_is_not_evidence_by_itself() -> None:
+    match = _asked("rust", _showcase_profile(["Rust"], second_stack="Go"))
+    assert match.status == "gap"

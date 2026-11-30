@@ -14,10 +14,10 @@ Wrote <TMP>/out/li.md.meta.json
       "stack": [
         "C#",
         ".NET 10"
-... (31 lines in all)
+... (32 lines in all)
 --- resource name=li.md mime=text/markdown kind=text
 <!-- GENERATED DRAFT — regenerate via the generate_linkedin MCP tool / update_linkedin_profile skill.
-     Reflects the public profile data (hash 4154be761796). -->
+     Reflects the public profile data (hash 0585c7364cf4). -->
 
 # LinkedIn Profile Update Draft
 

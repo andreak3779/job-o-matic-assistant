@@ -35,6 +35,8 @@ from jobomatic.fit.engine import (
     humanize_evidence,
     profile_has_skill_text,
     rate_parsed_jd,
+    showcase_order,
+    without_rudimentary,
 )
 from jobomatic.fit.parser import parse_jd
 from jobomatic.provenance import write_sidecar
@@ -125,7 +127,7 @@ def _select_evidence(
 
     # Portfolio projects that match required skills (alias-aware).
     matching_projects: list[Any] = []
-    for project in profile.projects:
+    for project in showcase_order(profile.projects, parsed.required):
         text = f"{project.name} {' '.join(project.stack)} {project.description}"
         if profile_has_skill_text(" ".join(parsed.required), text):
             matching_projects.append(project)
@@ -140,15 +142,17 @@ def _select_evidence(
 
     # Highlights: up to 2 employers / portfolio projects with required-skill overlap.
     highlights: list[dict[str, str]] = []
+    # a skill only slightly used at work never chooses which work is quoted (ADR 0043)
+    quotable = without_rudimentary(profile, parsed.required)
     for exp in profile.resume_roles:
         if not exp.company:  # e.g. the self-directed learning block, not an employer
             continue
         bullets_joined = " ".join(exp.bullets).lower()
-        score = sum(1 for req in parsed.required if _names_skill(req, bullets_joined))
+        score = sum(1 for req in quotable if _names_skill(req, bullets_joined))
         if score:
             best_bullet = max(
                 exp.bullets,
-                key=lambda b: sum(1 for r in parsed.required if _names_skill(r, b.lower())),
+                key=lambda b: sum(1 for r in quotable if _names_skill(r, b.lower())),
                 default="",
             )
             highlights.append(
@@ -178,8 +182,8 @@ def _select_evidence(
     # Hook: if no verified evidence, use a neutral hook rather than fabricate fit.
     if top_match and top_match.status == "portfolio":
         # Portfolio work is said as portfolio work: "a big part of what I do" would claim more.
-        project = top_match.evidence.rsplit(":", 1)[0].strip()
-        built = f" in {project}" if project else ""
+        cited = top_match.evidence.rsplit(":", 1)[0].strip()
+        built = f" in {cited}" if cited else ""
         hook = (
             f"Your {parsed.title} posting asks for {_display_skill(top_match.skill, parsed)}, "
             f"and I've been building with it lately{built}."
