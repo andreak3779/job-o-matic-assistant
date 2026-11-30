@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+from typing import Any
 
 from jobomatic import paths
 from jobomatic.profile.model import PresenceView
@@ -31,13 +32,22 @@ def _employer_names() -> dict[str, str]:
     return {str(k): str(v) for k, v in data.items()}
 
 
-def _home_location() -> str:
-    """``"City, ST"`` from the vault's location preferences, or ``""`` when not set."""
+def _home() -> dict[str, Any]:
+    """The home entry of the vault's location preferences, or ``{}`` when not set."""
     path = paths.profile_dir() / "location-preferences.json"
     if not path.is_file():
-        return ""
-    home = json.loads(path.read_text(encoding="utf-8")).get("home", {})
-    city = str(home.get("label", "")).strip()
+        return {}
+    return dict(json.loads(path.read_text(encoding="utf-8")).get("home", {}))
+
+
+def _home_city() -> str:
+    return str(_home().get("label", "")).strip()
+
+
+def _home_location() -> str:
+    """``"City, ST"`` from the vault's location preferences, or ``""`` when not set."""
+    home = _home()
+    city = _home_city()
     abbreviations = home.get("province_abbreviations") or []
     province = (
         str(abbreviations[0]).upper() if abbreviations else str(home.get("province_label", ""))
@@ -83,6 +93,9 @@ def fill_personal_details(
     location = _home_location()
     if location:
         text = text.replace("<home city, province>", location).replace("the home city", location)
+    city = _home_city()
+    if city:
+        text = text.replace("<home city>", city)
     leftovers = [name for name in DEMO_EMPLOYERS if name in text]
     leftovers += re.findall(r"<[a-z][^<>\n]*>", text)
     if "the home city" in text:

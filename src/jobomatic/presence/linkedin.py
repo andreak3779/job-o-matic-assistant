@@ -53,7 +53,7 @@ PORTFOLIO_HOOKS = {
     "CookingTime": ".NET 10 Blazor legacy migration, layered tests, blocking CI coverage gate",
     "MoviesApp": "Angular SSR + ASP.NET Core, containerized with Docker Compose",
     "job-o-matic-assistant": "Python MCP server and CLI with tests and CI gates",
-    "Resume_Site": "GitHub Actions CI/CD",
+    "Resume_Site": "GitHub Actions deployment with data and privacy checks",
     "awk_linux_scripts": "Linux maintenance scripts",
 }
 # Terms that matter when screening a resume-style bullet but aren't LinkedIn
