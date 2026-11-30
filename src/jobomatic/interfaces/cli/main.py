@@ -361,7 +361,7 @@ def _run(argv: list[str] | None = None) -> int:
 
     site_parser = subparsers.add_parser(
         "export-resume-site",
-        help="Export the course list for the resume website (writes nothing without --apply)",
+        help="Export the resume website's data (writes nothing without --apply)",
     )
     site_parser.add_argument(
         "--apply", action="store_true", help="Write the files (without it, nothing is written)"

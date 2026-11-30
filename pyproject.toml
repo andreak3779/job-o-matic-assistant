@@ -425,7 +425,7 @@ name = "Presence: the generators and the website export are independent and shar
 type = "layers"
 layers = [
     "jobomatic.presence.github | jobomatic.presence.job_board | jobomatic.presence.jobgether | jobomatic.presence.linkedin | jobomatic.presence.pluralsight | jobomatic.presence.resume_site",
-    "jobomatic.presence.draft | jobomatic.presence.resume_freshness | jobomatic.presence.skill_text",
+    "jobomatic.presence.draft | jobomatic.presence.resume_freshness | jobomatic.presence.resume_site_content | jobomatic.presence.skill_text",
     "jobomatic.presence.personal_details",
 ]
 

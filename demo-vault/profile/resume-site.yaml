@@ -1,0 +1,24 @@
+# What `jobo export-resume-site` puts on the resume website (ADR 0040). The picks select from the
+# public view of the profile; the tagline, highlights and cards are written for the website only.
+version: 1
+# Verification links are published only when this is true.
+certification_links: true
+tagline: Software that is easier to change than the system it replaced
+highlights:
+  - Modernizes legacy enterprise systems into service-oriented applications
+  - Owns features from database schema to deployment pipeline
+cards:
+  - label: Focus
+    value: Enterprise apps
+    text: Full-stack delivery, integrations and testing.
+skills:
+  - category: Backend
+    items: ["C#", ASP.NET Core, Entity Framework Core]
+  - category: Frontend
+    items: [TypeScript, RxJS]
+roles:
+  # A role not listed here shows every bullet. Each pick is the beginning of one bullet.
+  - title: Senior Full-Stack Developer
+    bullets:
+      - Led migration
+      - Built RESTful APIs
