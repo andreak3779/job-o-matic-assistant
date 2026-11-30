@@ -675,6 +675,12 @@ def _prose_candidates(sentence: str) -> list[str]:
     return candidates
 
 
+# An activity in one line, an industry in another: in "background in maintenance or industrial
+# software" the word names a field of business, which doing maintenance work does not show.
+_INDUSTRY_LINE_RE = re.compile(r"\b(?:industry|industries|industrial|sector)\b", re.IGNORECASE)
+_ACTIVITY_OR_INDUSTRY = frozenset({"compliance", "maintenance"})
+
+
 _CAPITALISED_WORD_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z][A-Za-z0-9.+#]*")
 
 
@@ -699,7 +705,10 @@ def _has_prose_skill(
     a genuine gap.
     """
     best: tuple[MatchStatus, str] = ("gap", "no evidence")
+    names_an_industry = _INDUSTRY_LINE_RE.search(sentence) is not None
     for phrase in _prose_candidates(sentence):
+        if names_an_industry and phrase in _ACTIVITY_OR_INDUSTRY:
+            continue
         status, evidence = _has_skill(profile, phrase, back_end)
         if _STATUS_RANK[status] > _STATUS_RANK[best[0]]:
             best = (status, f"{evidence} [{phrase}]" if status != "gap" else evidence)

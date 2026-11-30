@@ -155,6 +155,13 @@ _NICE_HEADING_RE = re.compile(
     r"ideal\s+candidate\s+(?:would\s+)?also)",
     re.IGNORECASE,
 )
+# "Target annual bonus based on performance" is about pay: it holds the word "bonus" but opens no
+# list of optional skills, as "Bonus Points" does.
+_PAY_BONUS_RE = re.compile(
+    r"\b(?:annual|yearly|quarterly|performance|discretionary|target|signing|sign[\s-]on|referral|"
+    r"retention|year[\s-]end)(?:[\s-]+\w+)?[\s-]+bonus(?:es)?\b|\bbonus(?:es)?\s+based\s+on\b",
+    re.IGNORECASE,
+)
 # "Experience with .NET / C# is a strong asset" states one skill is optional. It is a list item,
 # not a heading that opens the nice-to-have section.
 _ASSET_STATEMENT_RE = re.compile(
@@ -537,6 +544,15 @@ _OPENING_COMPANY_RE = re.compile(
     r"(?:(?:is|are) (?:the|a|an|one of)\b|was founded\b)",
     re.MULTILINE,
 )
+# "At Example Co, we build…": the other way a posting opens by naming the employer.
+_AT_COMPANY_RE = re.compile(
+    r"^At ([A-Z][A-Za-z0-9&'.-]*(?: [A-Z][A-Za-z0-9&'.-]*){0,3}), (?:we\b|we['\u2019]|our\b)",
+    re.MULTILINE,
+)
+# "At Every Level, we…" names no employer
+_NOT_AN_AT_COMPANY = frozenset(
+    {"a", "all", "an", "each", "every", "first", "its", "present", "scale", "times"}
+)
 _NOT_AN_OPENING_COMPANY = frozenset(
     {"we", "it", "this", "that", "there", "our", "you", "your", "position", "role", "job", "team"}
 )
@@ -555,11 +571,19 @@ _INSTITUTION_RE = re.compile(
 
 def _company_from_text(text: str, title: str = "") -> str:
     """The employer's name when the posting never labels it: a first sentence of the form
-    "<Name> is the…", else a capitalised word (not a skill) that appears in the text at least
-    three times, mid-sentence. Empty when neither is found."""
+    "<Name> is the…" or "At <Name>, we…", else a capitalised word (not a skill) that appears in
+    the text at least three times, mid-sentence. Empty when neither is found."""
     for match in _OPENING_COMPANY_RE.finditer(text):
         name = match.group(1).strip()
         if name.split()[0].lower() not in _NOT_AN_OPENING_COMPANY:
+            return name
+    for match in _AT_COMPANY_RE.finditer(text):
+        name = match.group(1).strip()
+        first = name.split()[0].lower()
+        # "At The Example Group" names an employer, "At The Heart" does not
+        if first == "the" and not _COMPANY_WORD_RE.search(name):
+            continue
+        if first not in _NOT_AN_OPENING_COMPANY | _NOT_AN_AT_COMPANY:
             return name
     institutions: dict[str, int] = {}
     for found in _INSTITUTION_RE.finditer(text):
@@ -1275,6 +1299,11 @@ def parse_jd(text: str) -> ParsedJD:
         # "qualifications", and must not be read as required skills.
         if keyword_heading and _SOFT_HEADING_RE.search(lower) and "technical" not in lower:
             section = "soft"
+            list_is_marked = False
+            flat_items_ok = False
+            continue
+        if keyword_heading and _PAY_BONUS_RE.search(stripped):
+            section = None
             list_is_marked = False
             flat_items_ok = False
             continue
