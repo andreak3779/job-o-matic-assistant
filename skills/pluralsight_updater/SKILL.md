@@ -66,6 +66,15 @@ course that was in progress last time and is finished now simply shows up as new
    Report the line it prints (for example "13 new, 1 removed"). If Ollama is not running, say
    so and leave the index as it is; the evidence search is advisory and a later build catches up.
 
+9. **Resume website** (only if the candidate keeps one fed by this tool, ADR 0040). It lists the
+   completed courses, so offer to update it:
+   `python -m jobomatic export-resume-site --site-dir <website checkout>`
+   This is a dry run: show what it adds, removes and changes, and any privacy finding. On the
+   user's yes, add `--apply`. It also writes the resume when the vault has
+   `profile/resume-site.yaml`; then run the website's render script
+   (`python3 scripts/render_resume.py` in that checkout). Show the diff. Commit, push and deploy
+   only when the user asks; the export never runs git.
+
 ## A single completion mentioned in chat
 
 Ask for the export. If the user has none and insists, do not invent an item: say what is missing

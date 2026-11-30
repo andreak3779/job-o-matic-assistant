@@ -1,7 +1,6 @@
 # 0040 — The resume website is fed by a JSON export from the vault
 
-**Status:** Accepted. Both exports and the curation file are built, and the website shows the
-course list; it does not yet render the resume.
+**Status:** Accepted. Built.
 
 ## Context
 
@@ -84,3 +83,5 @@ Considered and rejected:
 - An export with no items is an error, so empty learning data cannot blank the website.
 - The checks catch known values and patterns only. Reading the diff before committing is still
   needed.
+- There is no MCP tool for the export. It writes into a checkout of another repository, and its
+  result is meant to be read as a diff before it is committed, so it runs from the command line.
