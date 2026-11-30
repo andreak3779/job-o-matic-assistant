@@ -1207,3 +1207,100 @@ def test_an_overview_only_core_skill_lowers_the_rating() -> None:
 def test_a_resolved_gap_cannot_be_overview_only() -> None:
     with pytest.raises(ValueError, match="overview"):
         Gap(skill="Scala", severity="resolved", evidence="overview")
+
+
+# ── Skills that are a gap on the back end only (ADR 0041) ─────────────────────
+
+_FRONT_END_BULLET = "Built Angular components with TypeScript and Node.js tooling"
+
+
+def _back_end_profile(**overrides) -> Profile:
+    fields = {
+        "experience": [
+            WorkExperience(title="Dev", company="Acme", bullets=[_FRONT_END_BULLET, "C# APIs"])
+        ],
+        "ats_keywords": {"backend": ["Node.js (tooling; Express course-level)", "TypeScript"]},
+        "known_genuine_gaps": [
+            Gap(
+                skill="Node.js / TypeScript",
+                severity="genuine",
+                evidence="course",
+                applies_to="back-end",
+            )
+        ],
+        "portfolio_projects": [
+            Project(name="Demo", url="https://example.com", stack=["TypeScript"], description="UI")
+        ],
+    }
+    fields.update(overrides)
+    return _minimal_profile(**fields)
+
+
+def _asked(skill: str, profile: Profile, *back_end: str) -> SkillMatch:
+    return rate_fit([skill], [], profile, back_end_skills=frozenset(back_end)).required[0]
+
+
+@pytest.mark.parametrize("skill", ["Node.js", "NodeJS", "TypeScript"])
+def test_a_back_end_ask_counts_only_coursework_for_a_back_end_gap(skill: str) -> None:
+    match = _asked(skill, _back_end_profile(), skill.lower())
+    assert (match.status, match.evidence) == (
+        "course",
+        "coursework or self-study (other use is not back end)",
+    )
+
+
+@pytest.mark.parametrize("skill", ["Node.js", "TypeScript"])
+def test_a_back_end_gap_changes_nothing_for_any_other_ask(skill: str) -> None:
+    assert _asked(skill, _back_end_profile()).status == "match"
+
+
+def test_without_the_mark_production_counts_for_a_back_end_ask() -> None:
+    profile = _back_end_profile(known_genuine_gaps=[])
+    assert _asked("Node.js", profile, "node.js").status == "match"
+
+
+def test_an_unmarked_skill_asked_for_the_back_end_is_read_as_before() -> None:
+    assert _asked("C#", _back_end_profile(), "c#").status == "match"
+
+
+def test_another_alternative_still_counts_beside_a_back_end_gap() -> None:
+    match = _asked("node.js / c#", _back_end_profile(), "node.js", "c#")
+    assert match.status == "match"
+
+
+def test_a_back_end_gap_lowers_the_names_in_a_some_of_list() -> None:
+    row = _asked(
+        "some of: Node.js / TypeScript / C#",
+        _back_end_profile(),
+        "node.js",
+        "typescript",
+    )
+    assert {m.skill: m.status for m in row.members} == {
+        "node.js": "course",
+        "typescript": "course",
+        "c#": "match",
+    }
+    assert row.rating_status == "course"
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"severity": "resolved"},
+        {"severity": "genuine", "evidence": "production"},
+        {"severity": "genuine", "evidence": "portfolio"},
+    ],
+)
+def test_only_a_genuine_gap_without_work_evidence_can_be_scoped(fields: dict[str, str]) -> None:
+    with pytest.raises(ValueError, match="applies_to"):
+        Gap(skill="Node.js", applies_to="back-end", **fields)
+
+
+@pytest.mark.parametrize("written", ["Postgres", "PostgreSQL"])
+def test_postgres_and_postgresql_are_one_skill(written: str) -> None:
+    profile = _minimal_profile(
+        ats_keywords={"database": ["PostgreSQL (course-level)"]}, portfolio_projects=[]
+    )
+    assert _asked(written, profile).status == "course"
+    profile = _minimal_profile(ats_keywords={"database": ["Postgres"]}, portfolio_projects=[])
+    assert _asked(written, profile).status == "course"

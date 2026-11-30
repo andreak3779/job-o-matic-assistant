@@ -20,7 +20,7 @@ from jobomatic.fit.terms import (
     strip_skill_punctuation,
     umbrella_parts,
 )
-from jobomatic.profile.model import EvidenceLevel, Gap, Profile
+from jobomatic.profile.model import EvidenceLevel, Gap, GapScope, Profile
 
 MatchStatus = Literal["match", "portfolio", "course", "legacy", "gap"]
 Rating = Literal["Strong", "Good", "Worth a try", "Stretch", "Pass"]
@@ -284,8 +284,8 @@ def _gap_names(gap: str) -> set[str]:
     return {head, *(part.strip() for part in head.split("/") if len(part.strip()) > 1)}
 
 
-def _overview_only_names(gaps: list[Gap]) -> set[str]:
-    """The skills, with their aliases, that the user has only seen from above (ADR 0039)."""
+def _names_with_aliases(gaps: list[Gap]) -> set[str]:
+    """The skills these gaps name, with their aliases."""
     names = set().union(*(_gap_names(gap.skill) for gap in gaps))
     for key, aliases in _ALIASES.items():
         if names & {key, *aliases}:
@@ -293,10 +293,24 @@ def _overview_only_names(gaps: list[Gap]) -> set[str]:
     return names
 
 
-def _has_skill(profile: Profile, raw_skill: str) -> tuple[MatchStatus, str]:
-    """Return (status, evidence) for a single skill against the profile."""
+def _without(terms: list[str], names: set[str]) -> list[str]:
+    """``terms`` less those whose every part is in ``names``, so "scala / python" is still met by
+    python when only scala is named."""
+    return [term for term in terms if not set(_split_compound(term) or [term]) <= names]
+
+
+def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tuple[MatchStatus, str]:
+    """Return (status, evidence) for a single skill against the profile.
+
+    ``back_end`` says the posting asks for the skill on the back end: work with a skill the profile
+    marks as a back-end gap then does not count, only coursework does (ADR 0041)."""
     skill_lower = _normalize(raw_skill)
     skill_terms = skill_match_terms(raw_skill)
+    worked_terms = skill_terms
+    if back_end:
+        scoped = [g for g in profile.genuine_gaps if g.applies_to is GapScope.BACK_END]
+        worked_terms = _without(skill_terms, _names_with_aliases(scoped))
+    note = "" if worked_terms == skill_terms else " (other use is not back end)"
 
     # Production experience: resume bullets mention it. Entries with no
     # company (e.g. "Professional Development & Portfolio Building" — a
@@ -309,12 +323,12 @@ def _has_skill(profile: Profile, raw_skill: str) -> tuple[MatchStatus, str]:
         if not exp.company:
             continue
         joined = " ".join(exp.bullets + [exp.title, exp.company]).lower()
-        if _match_terms(skill_terms, joined):
+        if _match_terms(worked_terms, joined):
             return "match", f"{exp.company}: production"
 
     # Resolved framing gaps are always matches
     resolved = set().union(*map(_gap_names, profile.resolved_gap_names))
-    if skill_lower in resolved or any(term in resolved for term in skill_terms):
+    if any(term in resolved for term in worked_terms):
         return "match", "resolved framing gap"
 
     # Portfolio evidence
@@ -322,21 +336,19 @@ def _has_skill(profile: Profile, raw_skill: str) -> tuple[MatchStatus, str]:
         parts = [project.name, " ".join(project.stack), _built_only(project.description)]
         parts += [_built_only(line) for line in project.skills_evidence]
         text = " ".join(parts).lower()
-        if _match_terms(skill_terms, text):
+        if _match_terms(worked_terms, text):
             return "portfolio", f"{project.name}: portfolio"
 
     # Known genuine gaps with portfolio evidence
     for gap in profile.genuine_gaps:
-        if gap.evidence.value == "portfolio" and _match_terms(skill_terms, gap.skill.lower()):
+        if gap.evidence.value == "portfolio" and _match_terms(worked_terms, gap.skill.lower()):
             return "portfolio", f"tracked gap (portfolio): {gap.skill}"
 
     # An overview-only skill earns nothing from coursework or keywords (ADR 0039). A term goes
     # when every name in it is overview-only, so "scala / python" is still met by python.
     overview_gaps = [g for g in profile.genuine_gaps if g.evidence is EvidenceLevel.OVERVIEW]
-    overview = _overview_only_names(overview_gaps)
-    course_terms = [
-        term for term in skill_terms if not set(_split_compound(term) or [term]) <= overview
-    ]
+    overview = _names_with_aliases(overview_gaps)
+    course_terms = _without(skill_terms, overview)
 
     # Coursework evidence via ATS keywords / technical skills
     skill_pool = []
@@ -346,13 +358,13 @@ def _has_skill(profile: Profile, raw_skill: str) -> tuple[MatchStatus, str]:
         skill_pool.extend(values)
     all_skills_text = " ".join(skill_pool).lower()
     if _match_terms(course_terms, all_skills_text):
-        return "course", "coursework or self-study"
+        return "course", f"coursework or self-study{note}"
 
     # Known genuine gaps may already be partially addressed by coursework
     gap_pool = [g.skill for g in profile.genuine_gaps if g not in overview_gaps]
     all_gaps_text = " ".join(gap_pool).lower()
     if _match_terms(course_terms, all_gaps_text):
-        return "course", "tracked gap — partial coursework"
+        return "course", f"tracked gap — partial coursework{note}"
 
     # Last resort: legacy employment deliberately kept off the resume. Only
     # reached when every tier above missed, so it never scans old history for
@@ -361,7 +373,7 @@ def _has_skill(profile: Profile, raw_skill: str) -> tuple[MatchStatus, str]:
         if not exp.company:
             continue
         joined = " ".join(exp.bullets + [exp.title, exp.company]).lower()
-        if _match_terms(skill_terms, joined):
+        if _match_terms(worked_terms, joined):
             return "legacy", (
                 f"{exp.company} ({exp.dates or 'legacy'}): legacy experience, "
                 "not on the active resume — surface only by explicit per-application "
@@ -443,6 +455,7 @@ def rate_fit(
     soft_requirements: tuple[SoftRequirement, ...] = (),
     core_skills: frozenset[str] = frozenset(),
     required_line_count: int = 0,
+    back_end_skills: frozenset[str] = frozenset(),
 ) -> FitResult:
     """Rate how well ``profile`` matches a JD with the given required and nice skills.
 
@@ -466,11 +479,15 @@ def rate_fit(
         required_names.update(some_of_members(name) or ())
     nice_to_have = [s for s in nice_to_have if s.strip().lower() not in required_names]
     required_matches = [
-        replace(_classify(skill, profile, case_of.get(skill)), core=skill in core_skills)
+        replace(
+            _classify(skill, profile, case_of.get(skill), back_end_skills),
+            core=skill in core_skills,
+        )
         for skill in _tokenize(required)
     ]
     nice_matches = [
-        _classify(skill, profile, case_of.get(skill)) for skill in _tokenize(nice_to_have)
+        _classify(skill, profile, case_of.get(skill), back_end_skills)
+        for skill in _tokenize(nice_to_have)
     ]
     skill_rating, rationale = _derive_rating(required_matches, nice_matches)
     rating = skill_rating
@@ -522,15 +539,18 @@ def rate_parsed_jd(parsed: ParsedJD, profile: Profile) -> FitResult:
         soft_requirements=parsed.soft_requirements,
         core_skills=parsed.core_skills,
         required_line_count=parsed.required_line_count,
+        back_end_skills=parsed.back_end_skills,
     )
 
 
-def _has_umbrella(profile: Profile, parts: tuple[str, ...]) -> tuple[MatchStatus, str]:
+def _has_umbrella(
+    profile: Profile, parts: tuple[str, ...], back_end: bool = False
+) -> tuple[MatchStatus, str]:
     """The best evidence among the parts of an umbrella skill (ADR 0022), naming the part that
     earned it. The umbrella's own word never counts: "AI" in a project description proves nothing."""
     best: tuple[MatchStatus, str, str] | None = None
     for part in parts:
-        status, evidence = _has_skill(profile, part)
+        status, evidence = _has_skill(profile, part, back_end)
         if status == "gap":
             continue
         if best is None or _STATUS_RANK[status] > _STATUS_RANK[best[0]]:
@@ -544,11 +564,13 @@ def _has_umbrella(profile: Profile, parts: tuple[str, ...]) -> tuple[MatchStatus
 SOME_OF_PRODUCTION_NEEDED = 2
 
 
-def _classify_some_of(skill: str, names: list[str], profile: Profile) -> SkillMatch:
+def _classify_some_of(
+    skill: str, names: list[str], profile: Profile, back_end_skills: frozenset[str]
+) -> SkillMatch:
     """One row for a "some of" list: ✅ with two or more names in production, 🟡 with any other
     current evidence, 🕰️ with legacy evidence only, 🔴 with none. A name with no evidence is never
     a gap of its own."""
-    rows = tuple(_classify(name, profile) for name in names)
+    rows = tuple(_classify(name, profile, back_end_skills=back_end_skills) for name in names)
     production = [m for m in rows if m.status == "match"]
     current = [m for m in rows if m.status in ("match", "portfolio", "course")]
     legacy = [m for m in rows if m.status == "legacy"]
@@ -579,17 +601,24 @@ def _classify_some_of(skill: str, names: list[str], profile: Profile) -> SkillMa
     )
 
 
-def _classify(skill: str, profile: Profile, original: str | None = None) -> SkillMatch:
+def _classify(
+    skill: str,
+    profile: Profile,
+    original: str | None = None,
+    back_end_skills: frozenset[str] = frozenset(),
+) -> SkillMatch:
     if (names := some_of_members(skill)) is not None:
-        return _classify_some_of(skill, names, profile)
+        return _classify_some_of(skill, names, profile, back_end_skills)
+    # "node.js / golang" is asked for the back end when either name is
+    back_end = not back_end_skills.isdisjoint({skill, *skill.split(" / ")})
     parts = umbrella_parts(skill)
     if parts is not None:
-        status, evidence = _has_umbrella(profile, parts)
+        status, evidence = _has_umbrella(profile, parts, back_end)
         return SkillMatch(skill=skill, status=status, evidence=evidence)
     if is_prose_requirement(skill):
-        status, evidence = _has_prose_skill(profile, skill, original)
+        status, evidence = _has_prose_skill(profile, skill, original, back_end)
     else:
-        status, evidence = _has_skill(profile, skill)
+        status, evidence = _has_skill(profile, skill, back_end)
     return SkillMatch(skill=skill, status=status, evidence=evidence)
 
 
@@ -660,7 +689,7 @@ def _only_skill_names_capitalised(sentence: str) -> bool:
 
 
 def _has_prose_skill(
-    profile: Profile, sentence: str, original: str | None = None
+    profile: Profile, sentence: str, original: str | None = None, back_end: bool = False
 ) -> tuple[MatchStatus, str]:
     """Rate a prose requirement by the best evidence found for any phrase in it.
 
@@ -671,7 +700,7 @@ def _has_prose_skill(
     """
     best: tuple[MatchStatus, str] = ("gap", "no evidence")
     for phrase in _prose_candidates(sentence):
-        status, evidence = _has_skill(profile, phrase)
+        status, evidence = _has_skill(profile, phrase, back_end)
         if _STATUS_RANK[status] > _STATUS_RANK[best[0]]:
             best = (status, f"{evidence} [{phrase}]" if status != "gap" else evidence)
     # A sentence whose only capitalised words are skill names ("Experience building frontend
@@ -682,7 +711,7 @@ def _has_prose_skill(
             for term in entry.split(" / "):
                 if umbrella_parts(term) is not None:
                     continue
-                status, evidence = _has_skill(profile, term)
+                status, evidence = _has_skill(profile, term, back_end)
                 if _STATUS_RANK[status] > _STATUS_RANK[best[0]]:
                     best = (status, f"{evidence} [{term}]" if status != "gap" else evidence)
     # An umbrella the sentence names ("Experience using AI-assisted software development tools"
@@ -693,7 +722,7 @@ def _has_prose_skill(
             parts = umbrella_parts(term)
             if parts is None:
                 continue
-            status, evidence = _has_umbrella(profile, parts)
+            status, evidence = _has_umbrella(profile, parts, back_end)
             if _STATUS_RANK[status] > _STATUS_RANK[best[0]]:
                 best = (status, f"{evidence} [{term}]" if status != "gap" else evidence)
     return best

@@ -1803,3 +1803,39 @@ def test_an_optional_front_end_line_is_a_nice_to_have() -> None:
         "- Experience building front end applications is a plus\n"
     )
     assert parsed.nice_for_rating == ["front end application"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Backend development using Node.js and TypeScript",
+        "Experience with Node.js and TypeScript on the back end",
+        "Server-side TypeScript with Node.js",
+        "React on the web; back-end services in Node.js and TypeScript",
+    ],
+)
+def test_a_back_end_line_asks_for_its_skills_on_the_back_end(line: str) -> None:
+    parsed = parse_jd(f"Developer\n\n## Requirements\n- {line}\n")
+    assert {"node.js", "typescript"} <= parsed.back_end_skills
+    assert "react" not in parsed.back_end_skills
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Experience with Node.js and TypeScript",
+        "Front-end and back-end development using Node.js and TypeScript",
+        "Full-stack work, including back-end TypeScript and Node.js",
+    ],
+)
+def test_other_lines_do_not_ask_for_the_back_end(line: str) -> None:
+    parsed = parse_jd(f"Developer\n\n## Requirements\n- {line}\n")
+    assert not {"node.js", "typescript"} & parsed.back_end_skills
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"), [("Back End Developer", True), ("Full-Stack Developer", False)]
+)
+def test_a_back_end_title_asks_for_every_skill_on_the_back_end(title: str, expected: bool) -> None:
+    parsed = parse_jd(f"# {title}\n\n## Requirements\n- Node.js\n")
+    assert ("node.js" in parsed.back_end_skills) is expected

@@ -32,6 +32,7 @@ from jobomatic.fit.terms import (
     reduce_to_terms,
     some_of_item,
     some_of_list,
+    some_of_members,
     strip_skill_punctuation,
 )
 
@@ -76,6 +77,8 @@ class ParsedJD:
     # or more lines of the posting. Soft-skill lines are never core. Pass to ``rate_fit`` as
     # ``core_skills``; ``rate_parsed_jd`` does.
     core_skills: frozenset[str] = frozenset()
+    # Lowercased skill names the posting asks for on the back end (ADR 0041).
+    back_end_skills: frozenset[str] = frozenset()
     # Same items as ``required`` / ``nice_to_have``, except that a long prose
     # requirement ("Solid backend programming experience in C#/.NET, or a
     # comparable language such as Java") stays one whole item instead of being
@@ -1013,6 +1016,34 @@ def _core_skills(items: list[str], positional: set[str], title: str, text: str) 
     return frozenset(core)
 
 
+_BACK_END_RE = re.compile(r"\b(?:back[- ]?end|server[- ]side)\b", re.IGNORECASE)
+# Words that ask for the other side too: such a clause or title is not a back-end ask
+_OTHER_SIDE_RE = re.compile(r"\b(?:front[- ]?end|client[- ]side|full[- ]?stack)\b", re.IGNORECASE)
+
+
+def _is_back_end_only(text: str) -> bool:
+    return bool(_BACK_END_RE.search(text)) and not _OTHER_SIDE_RE.search(text)
+
+
+def _back_end_skills(title: str, text: str, skills: list[str]) -> frozenset[str]:
+    """The lowercased skill names asked for on the back end (ADR 0041): every skill under a
+    back-end title, else those in a sentence or clause that says back end and not front end."""
+    if _is_back_end_only(title):
+        asked = list(skills)
+    else:
+        asked = [skill for skill in skills if _is_back_end_only(skill)]
+        for line in text.splitlines():
+            for sentence in _SENTENCE_SPLIT_RE.split(line):
+                for clause in sentence.split(";"):
+                    if _is_back_end_only(clause):
+                        asked += extract_skill_terms(clause)
+    names: set[str] = set()
+    for entry in asked:
+        for item in [entry, *(some_of_members(entry) or ())]:
+            names.update({item.lower(), *item.lower().split(" / ")})
+    return frozenset(names)
+
+
 # "we're seeing a growing amount of .NET work, so if you've got .NET experience, we especially
 # want to hear from you": what a posting says it especially wants is a requirement, even when the
 # list below calls it an asset.
@@ -1519,6 +1550,7 @@ def parse_jd(text: str) -> ParsedJD:
         soft_requirements=tuple(soft),
         required_line_count=required_lines_total,
         core_skills=_core_skills(required_items or required, positional_core, title, text),
+        back_end_skills=_back_end_skills(title, text, [*required, *nice]),
         required_items=required_items,
         nice_items=nice_items,
     )
