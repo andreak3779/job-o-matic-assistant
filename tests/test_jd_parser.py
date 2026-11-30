@@ -1839,3 +1839,66 @@ def test_other_lines_do_not_ask_for_the_back_end(line: str) -> None:
 def test_a_back_end_title_asks_for_every_skill_on_the_back_end(title: str, expected: bool) -> None:
     parsed = parse_jd(f"# {title}\n\n## Requirements\n- Node.js\n")
     assert ("node.js" in parsed.back_end_skills) is expected
+
+
+@pytest.mark.parametrize(
+    "opening",
+    [
+        "At Example Marine, we build software for ports.",
+        "At Example Marine, we're hiring.",
+        "At Example Marine, our customers come first.",
+    ],
+)
+def test_the_company_is_taken_from_an_opening_that_starts_with_at(opening: str) -> None:
+    # the product name repeats more often than the employer's, and must not win
+    text = (
+        f"Developer\n\n{opening}\nTeams run on Example HARBOUR and love HARBOUR.\n"
+        "Our HARBOUR users are everywhere.\n\n## Requirements\n- Git\n"
+    )
+
+    assert parse_jd(text).company == "Example Marine"
+
+
+@pytest.mark.parametrize(
+    "opening",
+    [
+        "At Every Level, we learn.",
+        "At The Heart, we are people.",
+        "At Our Core, we are builders.",
+    ],
+)
+def test_a_figure_of_speech_after_at_is_not_the_company(opening: str) -> None:
+    parsed = parse_jd(f"Developer\n\n{opening}\n\n## Requirements\n- Git\n")
+
+    assert parsed.company == "Unknown Company"
+
+
+def test_a_company_name_starting_with_the_is_still_read_after_at() -> None:
+    parsed = parse_jd("Developer\n\nAt The Example Group, we build.\n\n## Requirements\n- Git\n")
+
+    assert parsed.company == "The Example Group"
+
+
+@pytest.mark.parametrize(
+    "pay_line",
+    [
+        "Target annual bonus based on individual and company performance",
+        "Performance bonus",
+        "Eligible for a bonus based on results",
+    ],
+)
+def test_a_pay_bonus_line_does_not_open_the_optional_list(pay_line: str) -> None:
+    parsed = parse_jd(
+        "Developer\n\n## Requirements\n- Git\n\n## Perks\n"
+        f"{pay_line}\n\nPaid vacation, floating days and your birthday off.\n"
+    )
+
+    assert parsed.required_for_rating == ["Git"]
+    assert parsed.nice_for_rating == []
+
+
+@pytest.mark.parametrize("heading", ["Bonus Points", "Bonus Skills", "Bonus"])
+def test_a_bonus_skills_heading_still_opens_the_optional_list(heading: str) -> None:
+    parsed = parse_jd(f"Developer\n\n## Requirements\n- Git\n\n{heading}\n\n- Docker\n")
+
+    assert parsed.nice_for_rating == ["Docker"]

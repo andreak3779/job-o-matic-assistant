@@ -1304,3 +1304,26 @@ def test_postgres_and_postgresql_are_one_skill(written: str) -> None:
     assert _asked(written, profile).status == "course"
     profile = _minimal_profile(ats_keywords={"database": ["Postgres"]}, portfolio_projects=[])
     assert _asked(written, profile).status == "course"
+
+
+@pytest.mark.parametrize(
+    "line,status",
+    [
+        # "maintenance" names a field of business here, so doing maintenance work is not it
+        ("Background in marine, maintenance, compliance, or industrial software", "gap"),
+        # and an activity here
+        ("Experience with ongoing application support and maintenance", "match"),
+    ],
+)
+def test_an_activity_word_is_not_evidence_of_an_industry(line: str, status: str) -> None:
+    role = WorkExperience(
+        title="Developer",
+        company="Example Co",
+        dates="2020-2024",
+        bullets=["Handled maintenance of internal applications"],
+    )
+    profile = _minimal_profile(experience=[role])
+
+    result = rate_fit([line], [], profile)
+
+    assert result.required[0].status == status
