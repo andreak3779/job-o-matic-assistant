@@ -18,6 +18,7 @@
     "windows presentation foundation": ["wpf"],
     "jira agile": ["jira"],
     "nodejs": ["node.js"],
+    "postgresql": ["postgres"],
     "nextjs": ["next.js"],
     "html5": ["html"],
     "css3": ["css"],
