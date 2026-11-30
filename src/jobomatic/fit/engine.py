@@ -20,7 +20,14 @@ from jobomatic.fit.terms import (
     strip_skill_punctuation,
     umbrella_parts,
 )
-from jobomatic.profile.model import EvidenceLevel, Gap, GapScope, ProductionUse, Profile
+from jobomatic.profile.model import (
+    EvidenceLevel,
+    Gap,
+    GapScope,
+    ProductionUse,
+    Profile,
+    Project,
+)
 
 MatchStatus = Literal["match", "portfolio", "course", "legacy", "gap"]
 Rating = Literal["Strong", "Good", "Worth a try", "Stretch", "Pass"]
@@ -299,6 +306,33 @@ def _without(terms: list[str], names: set[str]) -> list[str]:
     return [term for term in terms if not set(_split_compound(term) or [term]) <= names]
 
 
+def _showcase_first(projects: list[Project], terms: list[str]) -> list[Project]:
+    """``projects`` with those that showcase one of ``terms`` ahead; otherwise in profile order."""
+    return sorted(projects, key=lambda p: not _match_terms(terms, " ".join(p.showcases).lower()))
+
+
+def showcase_order(projects: list[Project], skills: list[str]) -> list[Project]:
+    """The order in which to cite ``projects`` for ``skills`` (ADR 0043)."""
+    return _showcase_first(projects, [term for s in skills for term in skill_match_terms(s)])
+
+
+def _rudimentary_names(profile: Profile) -> set[str]:
+    """The skills, with their aliases, whose production use is rudimentary (ADR 0042)."""
+    slight = [g for g in profile.genuine_gaps if g.production_use is ProductionUse.RUDIMENTARY]
+    return _names_with_aliases(slight)
+
+
+def without_rudimentary(profile: Profile, requirements: list[str]) -> list[str]:
+    """``requirements`` less the names whose production use is rudimentary: what may choose the
+    work a document quotes (ADR 0043). An "A / B" entry keeps its other names."""
+    slight = _rudimentary_names(profile)
+    kept = (
+        " / ".join(name for name in entry.split(" / ") if _normalize(name) not in slight)
+        for entry in requirements
+    )
+    return [entry for entry in kept if entry]
+
+
 def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tuple[MatchStatus, str]:
     """Return (status, evidence) for a single skill against the profile.
 
@@ -311,8 +345,7 @@ def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tupl
     if back_end:
         scoped = [g for g in profile.genuine_gaps if g.applies_to is GapScope.BACK_END]
         worked_terms = _without(skill_terms, _names_with_aliases(scoped))
-    slight = [g for g in profile.genuine_gaps if g.production_use is ProductionUse.RUDIMENTARY]
-    employed_terms = _without(worked_terms, _names_with_aliases(slight))
+    employed_terms = _without(worked_terms, _rudimentary_names(profile))
     if worked_terms != skill_terms:
         note = " (other use is not back end)"
     elif employed_terms != skill_terms:
@@ -340,7 +373,7 @@ def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tupl
         return "match", "resolved framing gap"
 
     # Portfolio evidence
-    for project in profile.projects:
+    for project in _showcase_first(profile.projects, worked_terms):
         parts = [project.name, " ".join(project.stack), _built_only(project.description)]
         parts += [_built_only(line) for line in project.skills_evidence]
         text = " ".join(parts).lower()

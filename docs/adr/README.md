@@ -56,3 +56,4 @@ status below says so.
 | [0040](0040-resume-site-export.md) | The resume website is fed by a JSON export from the vault, chosen by a curation file and checked for private values before anything is written | Accepted |
 | [0041](0041-back-end-only-skills.md) | A gap marked `applies_to: back-end` gets only coursework when a posting asks for the skill on the back end | Accepted |
 | [0042](0042-rudimentary-production-use.md) | A gap marked `production_use: rudimentary` gets nothing from employment; portfolio work and coursework still count | Accepted |
+| [0043](0043-project-showcases.md) | A project can list the skills it `showcases`; it is then cited first for them | Accepted |

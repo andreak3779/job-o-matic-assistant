@@ -249,6 +249,9 @@ class Project(Record):
     stack: list[str] = Field(default_factory=list, json_schema_extra=PUBLIC)
     description: str = Field(json_schema_extra=PUBLIC)
     skills_evidence: list[str] = Field(default_factory=list, json_schema_extra=PUBLIC)
+    # The skills this project is the example to cite for, ahead of other projects that name them
+    # (ADR 0043). It orders the evidence and is never evidence itself.
+    showcases: list[str] = Field(default_factory=list, json_schema_extra=PRIVATE)
     # The GitHub repo is private: its URL will not open for a recruiter, so link lists skip
     # it. The project itself is still public evidence. Not the same as ``visibility``.
     repo_private: bool = Field(default=False, json_schema_extra=PUBLIC)

@@ -170,7 +170,7 @@ def _hook_for(title: str, required: list):
     parsed = SimpleNamespace(
         title=title, required=[spelled.get(m.skill, m.skill) for m in required], nice_to_have=[]
     )
-    profile = SimpleNamespace(projects=[], resume_roles=[])
+    profile = SimpleNamespace(projects=[], resume_roles=[], genuine_gaps=[])
     return _select_evidence(profile, parsed, "Acme", result)["hook"]
 
 

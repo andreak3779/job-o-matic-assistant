@@ -11,17 +11,23 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from docx import Document
 
 from jobomatic.commands.cover_letter import (
     _names_skill,
+    draft_letter,
 )
 from jobomatic.commands.resume import (
     generate_resume,
 )
+from jobomatic.fit.engine import rate_parsed_jd, without_rudimentary
+from jobomatic.fit.parser import parse_jd
+from jobomatic.profile.model import Gap
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_JD = REPO_ROOT / "tests" / "fixtures" / "sample-jd.md"
+from tests.profile_fixtures import Project, WorkExperience, make_profile
 
 
 def _generate(tmp_path: Path) -> Path:
@@ -108,3 +114,37 @@ def test_a_combined_requirement_matches_a_bullet_naming_either_part() -> None:
     assert _names_skill("Scrum / Kanban", bullet)
     assert not _names_skill("Kanban / Lean", bullet)
     assert _names_skill("agile", bullet)
+
+
+@pytest.mark.parametrize(
+    ("production_use", "highlighted"),
+    [("rudimentary", ["Side Project (portfolio)"]), (None, ["Acme", "Side Project (portfolio)"])],
+)
+def test_a_rudimentary_skill_chooses_no_work_highlight(
+    production_use: str | None, highlighted: list[str]
+) -> None:
+    profile = make_profile(
+        experience=[WorkExperience(title="Dev", company="Acme", bullets=["Wrote Python scripts"])],
+        ats_keywords={},
+        known_genuine_gaps=[Gap(skill="Python", severity="genuine", production_use=production_use)],
+        portfolio_projects=[
+            Project(
+                name="Side Project", url="https://example.com", stack=["Python"], description="A"
+            )
+        ],
+    )
+    parsed = parse_jd("# Developer\n\n## Requirements\n- Python\n")
+
+    letter, _ = draft_letter(profile, parsed, rate_parsed_jd(parsed, profile), "Example Co")
+
+    assert [item.label.split(" (recent)")[0] for item in letter.highlights] == highlighted
+
+
+def test_a_rudimentary_skill_is_dropped_from_a_choice_but_the_others_stay() -> None:
+    profile = make_profile(
+        known_genuine_gaps=[Gap(skill="Python", severity="genuine", production_use="rudimentary")]
+    )
+
+    kept = without_rudimentary(profile, ["Python", "Python / C#", "SQL"])
+
+    assert kept == ["C#", "SQL"]
