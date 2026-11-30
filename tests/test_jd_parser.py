@@ -1902,3 +1902,10 @@ def test_a_bonus_skills_heading_still_opens_the_optional_list(heading: str) -> N
     parsed = parse_jd(f"Developer\n\n## Requirements\n- Git\n\n{heading}\n\n- Docker\n")
 
     assert parsed.nice_for_rating == ["Docker"]
+
+
+def test_a_sentence_rated_whole_is_marked_back_end_under_its_own_text() -> None:
+    line = "Back-end development with Node.js and TypeScript"
+    parsed = parse_jd(f"Developer\n\n## Requirements\n- {line}\n")
+    assert len(parsed.required_for_rating) == 1  # rated as one line, not as two names
+    assert {item.lower() for item in parsed.required_for_rating} <= parsed.back_end_skills

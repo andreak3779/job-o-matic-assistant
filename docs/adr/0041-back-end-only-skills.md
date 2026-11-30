@@ -1,6 +1,6 @@
 # 0041 — A skill can be a gap on the back end only
 
-**Status:** Accepted. Built.
+**Status:** Accepted. Built. Amended by [0044](0044-back-end-asks-in-sentences-and-quotes.md).
 
 ## Context
 

@@ -1,6 +1,6 @@
 # 0043 — A project can showcase a skill
 
-**Status:** Accepted. Built.
+**Status:** Accepted. Built. Amended by [0044](0044-back-end-asks-in-sentences-and-quotes.md).
 
 ## Context
 

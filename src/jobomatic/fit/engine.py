@@ -300,6 +300,22 @@ def _names_with_aliases(gaps: list[Gap]) -> set[str]:
     return names
 
 
+def _back_end_gap_names(profile: Profile) -> set[str]:
+    """The skills, with their aliases, that are gaps on the back end only (ADR 0041)."""
+    scoped = [g for g in profile.genuine_gaps if g.applies_to is GapScope.BACK_END]
+    return _names_with_aliases(scoped)
+
+
+def _asked_on_back_end(skill: str, back_end_skills: frozenset[str]) -> bool:
+    """True when the posting asks for ``skill`` on the back end, under that spelling or an alias.
+    "node.js / golang" is asked for the back end when either name is."""
+    names = {skill, *skill.split(" / ")}
+    for key, aliases in _ALIASES.items():
+        if names & {key, *aliases}:
+            names |= {key, *aliases}
+    return not back_end_skills.isdisjoint(names)
+
+
 def _without(terms: list[str], names: set[str]) -> list[str]:
     """``terms`` less those whose every part is in ``names``, so "scala / python" is still met by
     python when only scala is named."""
@@ -322,15 +338,32 @@ def _rudimentary_names(profile: Profile) -> set[str]:
     return _names_with_aliases(slight)
 
 
-def without_rudimentary(profile: Profile, requirements: list[str]) -> list[str]:
-    """``requirements`` less the names whose production use is rudimentary: what may choose the
-    work a document quotes (ADR 0043). An "A / B" entry keeps its other names."""
-    slight = _rudimentary_names(profile)
+def _drop_names(requirements: list[str], dropped: Callable[[str], bool]) -> list[str]:
+    """``requirements`` less the names ``dropped`` accepts; an "A / B" entry keeps its others."""
     kept = (
-        " / ".join(name for name in entry.split(" / ") if _normalize(name) not in slight)
+        " / ".join(name for name in entry.split(" / ") if not dropped(_normalize(name)))
         for entry in requirements
     )
     return [entry for entry in kept if entry]
+
+
+def without_rudimentary(profile: Profile, requirements: list[str]) -> list[str]:
+    """``requirements`` less the names whose production use is rudimentary: what may choose the
+    work a document quotes (ADR 0043)."""
+    slight = _rudimentary_names(profile)
+    return _drop_names(requirements, lambda name: name in slight)
+
+
+def without_back_end_gaps(
+    profile: Profile, requirements: list[str], back_end_skills: frozenset[str]
+) -> list[str]:
+    """``requirements`` less the back-end gaps the posting asks for on the back end: what may
+    choose the work or the project a document quotes (ADR 0044)."""
+    scoped = _back_end_gap_names(profile)
+    return _drop_names(
+        requirements,
+        lambda name: name in scoped and _asked_on_back_end(name, back_end_skills),
+    )
 
 
 def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tuple[MatchStatus, str]:
@@ -343,8 +376,7 @@ def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tupl
     skill_terms = skill_match_terms(raw_skill)
     worked_terms = skill_terms
     if back_end:
-        scoped = [g for g in profile.genuine_gaps if g.applies_to is GapScope.BACK_END]
-        worked_terms = _without(skill_terms, _names_with_aliases(scoped))
+        worked_terms = _without(skill_terms, _back_end_gap_names(profile))
     employed_terms = _without(worked_terms, _rudimentary_names(profile))
     if worked_terms != skill_terms:
         note = " (other use is not back end)"
@@ -650,14 +682,13 @@ def _classify(
 ) -> SkillMatch:
     if (names := some_of_members(skill)) is not None:
         return _classify_some_of(skill, names, profile, back_end_skills)
-    # "node.js / golang" is asked for the back end when either name is
-    back_end = not back_end_skills.isdisjoint({skill, *skill.split(" / ")})
+    back_end = _asked_on_back_end(skill, back_end_skills)
     parts = umbrella_parts(skill)
     if parts is not None:
         status, evidence = _has_umbrella(profile, parts, back_end)
         return SkillMatch(skill=skill, status=status, evidence=evidence)
     if is_prose_requirement(skill):
-        status, evidence = _has_prose_skill(profile, skill, original, back_end)
+        status, evidence = _has_prose_skill(profile, skill, original, back_end, back_end_skills)
     else:
         status, evidence = _has_skill(profile, skill, back_end)
     return SkillMatch(skill=skill, status=status, evidence=evidence)
@@ -736,9 +767,16 @@ def _only_skill_names_capitalised(sentence: str) -> bool:
 
 
 def _has_prose_skill(
-    profile: Profile, sentence: str, original: str | None = None, back_end: bool = False
+    profile: Profile,
+    sentence: str,
+    original: str | None = None,
+    back_end: bool = False,
+    back_end_skills: frozenset[str] = frozenset(),
 ) -> tuple[MatchStatus, str]:
     """Rate a prose requirement by the best evidence found for any phrase in it.
+
+    ``back_end`` says the whole sentence is a back-end ask; ``back_end_skills`` names the skills
+    asked for on the back end elsewhere in the posting (ADR 0044).
 
     A sentence-style requirement usually lists alternatives or examples
     ("C#/.NET, or a comparable language such as Java"), so one well-evidenced
@@ -750,7 +788,8 @@ def _has_prose_skill(
     for phrase in _prose_candidates(sentence):
         if names_an_industry and phrase in _ACTIVITY_OR_INDUSTRY:
             continue
-        status, evidence = _has_skill(profile, phrase, back_end)
+        scoped = back_end or _asked_on_back_end(phrase, back_end_skills)
+        status, evidence = _has_skill(profile, phrase, scoped)
         if _STATUS_RANK[status] > _STATUS_RANK[best[0]]:
             best = (status, f"{evidence} [{phrase}]" if status != "gap" else evidence)
     # A sentence whose only capitalised words are skill names ("Experience building frontend
@@ -761,7 +800,8 @@ def _has_prose_skill(
             for term in entry.split(" / "):
                 if umbrella_parts(term) is not None:
                     continue
-                status, evidence = _has_skill(profile, term, back_end)
+                scoped = back_end or _asked_on_back_end(term.lower(), back_end_skills)
+                status, evidence = _has_skill(profile, term, scoped)
                 if _STATUS_RANK[status] > _STATUS_RANK[best[0]]:
                     best = (status, f"{evidence} [{term}]" if status != "gap" else evidence)
     # An umbrella the sentence names ("Experience using AI-assisted software development tools"
@@ -772,7 +812,8 @@ def _has_prose_skill(
             parts = umbrella_parts(term)
             if parts is None:
                 continue
-            status, evidence = _has_umbrella(profile, parts, back_end)
+            scoped = back_end or _asked_on_back_end(term.lower(), back_end_skills)
+            status, evidence = _has_umbrella(profile, parts, scoped)
             if _STATUS_RANK[status] > _STATUS_RANK[best[0]]:
                 best = (status, f"{evidence} [{term}]" if status != "gap" else evidence)
     return best
