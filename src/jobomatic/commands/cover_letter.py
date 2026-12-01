@@ -36,6 +36,7 @@ from jobomatic.fit.engine import (
     profile_has_skill_text,
     rate_parsed_jd,
     showcase_order,
+    without_back_end_gaps,
     without_rudimentary,
 )
 from jobomatic.fit.parser import parse_jd
@@ -125,11 +126,14 @@ def _select_evidence(
         None,
     )
 
+    # a back-end gap asked for on the back end quotes no work and no project (ADR 0044)
+    citable = without_back_end_gaps(profile, parsed.required, parsed.back_end_skills)
+
     # Portfolio projects that match required skills (alias-aware).
     matching_projects: list[Any] = []
-    for project in showcase_order(profile.projects, parsed.required):
+    for project in showcase_order(profile.projects, citable):
         text = f"{project.name} {' '.join(project.stack)} {project.description}"
-        if profile_has_skill_text(" ".join(parsed.required), text):
+        if profile_has_skill_text(" ".join(citable), text):
             matching_projects.append(project)
 
     # WHAT-I-BRING: grounded required first, then grounded nice-to-have.
@@ -143,7 +147,7 @@ def _select_evidence(
     # Highlights: up to 2 employers / portfolio projects with required-skill overlap.
     highlights: list[dict[str, str]] = []
     # a skill only slightly used at work never chooses which work is quoted (ADR 0043)
-    quotable = without_rudimentary(profile, parsed.required)
+    quotable = without_rudimentary(profile, citable)
     for exp in profile.resume_roles:
         if not exp.company:  # e.g. the self-directed learning block, not an employer
             continue

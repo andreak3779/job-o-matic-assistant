@@ -54,6 +54,7 @@ status below says so.
 | [0038](0038-some-of-lists-and-especially-wanted-skills.md) | A "some of" list is one requirement shown name by name; a skill the posting says it especially wants is required | Accepted |
 | [0039](0039-overview-only-skills-are-not-evidence.md) | A gap marked `evidence: overview` gets nothing from coursework or keywords; real work still counts | Accepted |
 | [0040](0040-resume-site-export.md) | The resume website is fed by a JSON export from the vault, chosen by a curation file and checked for private values before anything is written | Accepted |
-| [0041](0041-back-end-only-skills.md) | A gap marked `applies_to: back-end` gets only coursework when a posting asks for the skill on the back end | Accepted |
+| [0041](0041-back-end-only-skills.md) | A gap marked `applies_to: back-end` gets only coursework when a posting asks for the skill on the back end | Accepted; amended by [0044](0044-back-end-asks-in-sentences-and-quotes.md) |
 | [0042](0042-rudimentary-production-use.md) | A gap marked `production_use: rudimentary` gets nothing from employment; portfolio work and coursework still count | Accepted |
-| [0043](0043-project-showcases.md) | A project can list the skills it `showcases`; it is then cited first for them | Accepted |
+| [0043](0043-project-showcases.md) | A project can list the skills it `showcases`; it is then cited first for them | Accepted; amended by [0044](0044-back-end-asks-in-sentences-and-quotes.md) |
+| [0044](0044-back-end-asks-in-sentences-and-quotes.md) | A back-end ask also covers a line rated whole, and chooses no work or project for a cover letter | Accepted |

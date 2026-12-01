@@ -16,12 +16,13 @@ from docx import Document
 
 from jobomatic.commands.cover_letter import (
     _names_skill,
+    _select_evidence,
     draft_letter,
 )
 from jobomatic.commands.resume import (
     generate_resume,
 )
-from jobomatic.fit.engine import rate_parsed_jd, without_rudimentary
+from jobomatic.fit.engine import rate_parsed_jd, without_back_end_gaps, without_rudimentary
 from jobomatic.fit.parser import parse_jd
 from jobomatic.profile.model import Gap
 
@@ -148,3 +149,54 @@ def test_a_rudimentary_skill_is_dropped_from_a_choice_but_the_others_stay() -> N
     kept = without_rudimentary(profile, ["Python", "Python / C#", "SQL"])
 
     assert kept == ["C#", "SQL"]
+
+
+def _front_end_typescript_profile():
+    return make_profile(
+        experience=[
+            WorkExperience(title="Dev", company="Acme", bullets=["Built screens in TypeScript"]),
+            WorkExperience(title="Dev", company="Globex", bullets=["Built C# APIs"]),
+        ],
+        ats_keywords={"backend": ["TypeScript"]},
+        known_genuine_gaps=[
+            Gap(skill="TypeScript", severity="genuine", evidence="course", applies_to="back-end")
+        ],
+        portfolio_projects=[
+            Project(
+                name="Screens", url="https://example.com", stack=["TypeScript"], description="A UI"
+            )
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    ("title", "highlighted"),
+    [("Back-End Developer", ["Globex"]), ("Developer", ["Acme", "Globex"])],
+)
+def test_a_back_end_gap_chooses_no_work_highlight(title: str, highlighted: list[str]) -> None:
+    profile = _front_end_typescript_profile()
+    parsed = parse_jd(f"# {title}\n\n## Requirements\n- TypeScript\n- C#\n")
+
+    letter, _ = draft_letter(profile, parsed, rate_parsed_jd(parsed, profile), "Example Co")
+
+    assert [item.label.split(" (recent)")[0] for item in letter.highlights] == highlighted
+
+
+@pytest.mark.parametrize(("title", "quoted"), [("Back-End Developer", False), ("Developer", True)])
+def test_a_back_end_gap_chooses_no_project(title: str, quoted: bool) -> None:
+    profile = _front_end_typescript_profile()
+    parsed = parse_jd(f"# {title}\n\n## Requirements\n- TypeScript\n")
+
+    evidence = _select_evidence(profile, parsed, "Example Co", rate_parsed_jd(parsed, profile))
+
+    labels = [item["label"] for item in evidence["highlights"]]
+    assert ("Screens (portfolio)" in labels) is quoted
+    assert ("Screens" in evidence["hook"]) is (quoted and not evidence["bring"])
+
+
+def test_a_back_end_gap_is_dropped_only_when_asked_for_on_the_back_end() -> None:
+    profile = _front_end_typescript_profile()
+    asked = ["TypeScript / C#", "SQL"]
+
+    assert without_back_end_gaps(profile, asked, frozenset({"typescript", "c#"})) == ["C#", "SQL"]
+    assert without_back_end_gaps(profile, asked, frozenset()) == asked

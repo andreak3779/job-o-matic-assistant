@@ -1579,7 +1579,10 @@ def parse_jd(text: str) -> ParsedJD:
         soft_requirements=tuple(soft),
         required_line_count=required_lines_total,
         core_skills=_core_skills(required_items or required, positional_core, title, text),
-        back_end_skills=_back_end_skills(title, text, [*required, *nice]),
+        # whole sentence items too: a line rated whole is looked up under its own text
+        back_end_skills=_back_end_skills(
+            title, text, [*required, *nice, *required_items, *nice_items]
+        ),
         required_items=required_items,
         nice_items=nice_items,
     )

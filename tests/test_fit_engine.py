@@ -1254,6 +1254,29 @@ def test_a_back_end_gap_changes_nothing_for_any_other_ask(skill: str) -> None:
     assert _asked(skill, _back_end_profile()).status == "match"
 
 
+@pytest.mark.parametrize(
+    "posting",
+    [
+        "# Developer\n\n## Requirements\n- Back-end development with Node.js and TypeScript\n",
+        "# Developer\n\n## Requirements\n- Node.js and TypeScript back-end development experience\n",
+        # the back end is named in one place, the line rated whole stands in another
+        "# Developer\n\nYou will build back-end services in Node.js and TypeScript.\n\n"
+        "## Requirements\n- Building APIs with Node.js and TypeScript\n",
+    ],
+)
+def test_a_sentence_rated_whole_counts_only_coursework_for_a_back_end_gap(posting: str) -> None:
+    from jobomatic.fit.engine import rate_parsed_jd
+    from jobomatic.fit.parser import parse_jd
+
+    result = rate_parsed_jd(parse_jd(posting), _back_end_profile())
+    assert [m.status for m in result.required] == ["course"]
+
+
+@pytest.mark.parametrize(("asked", "named"), [("Node.js", "nodejs"), ("NodeJS", "node.js")])
+def test_a_back_end_ask_is_read_under_either_spelling(asked: str, named: str) -> None:
+    assert _asked(asked, _back_end_profile(), named).status == "course"
+
+
 def test_without_the_mark_production_counts_for_a_back_end_ask() -> None:
     profile = _back_end_profile(known_genuine_gaps=[])
     assert _asked("Node.js", profile, "node.js").status == "match"
