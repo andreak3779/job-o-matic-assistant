@@ -46,7 +46,7 @@ that names no font never falls back to a serif face. Colours: blue `2E6DA4` for 
 | Later-page header | 8.5pt | no | `NAME \| contact \| links` over a gray rule; page 1 has none |
 
 The letter has no "Dear ..." line: date, `Re:`, hook, WHAT I BRING, highlights, closing, `Sincerely,`,
-name. The date has no zero-padded day (`November 5, 2026`).
+name in title case, as written in the profile (the letterhead name stays in capitals). The date has no zero-padded day (`November 5, 2026`).
 
 **Gaps are written on one side only.** The template spaced blocks with empty paragraphs. The
 generator uses real spacing instead (heading: 19.5pt above, 14.6pt below; next role: 16pt above;
