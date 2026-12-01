@@ -243,5 +243,5 @@ class DocxTailoredCoverLetter:
 
         add_paragraph(doc, content.closing, size=LETTER_BODY_SIZE, space_before=Pt(14))
         add_paragraph(doc, "Sincerely,", size=LETTER_BODY_SIZE, space_before=Pt(17.6))
-        add_paragraph(doc, content.contact.name.upper(), size=LETTER_BODY_SIZE, space_before=Pt(34))
+        add_paragraph(doc, content.contact.name, size=LETTER_BODY_SIZE, space_before=Pt(34))
         return doc
