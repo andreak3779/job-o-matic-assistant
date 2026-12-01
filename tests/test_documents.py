@@ -176,7 +176,7 @@ def test_render_cover_letter_keeps_its_parts_in_order(tmp_path: Path) -> None:
         "WHAT I BRING",
         "RELEVANT HIGHLIGHT",  # the fixture has one highlight
         "Sincerely,",
-        "SARAH ASHFORD",
+        "Sarah Ashford",
     ]
     positions = [lines.index(item) for item in order[:-1]] + [
         len(lines) - 1 - lines[::-1].index(order[-1])

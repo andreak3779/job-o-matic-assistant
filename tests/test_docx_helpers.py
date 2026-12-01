@@ -137,7 +137,7 @@ class TestLetterFooter:
         contact = Contact(name="Jane Doe", email="", phone="")
         letter_footer(doc, contact)
         # The signature line is the last paragraph.
-        assert doc.paragraphs[-1].text == "JANE DOE"
+        assert doc.paragraphs[-1].text == "Jane Doe"
 
     def test_falls_back_to_default(self) -> None:
         from tests.profile_fixtures import Contact
@@ -145,7 +145,7 @@ class TestLetterFooter:
         doc = Document()
         contact = Contact(name="", email="", phone="")
         letter_footer(doc, contact)
-        assert doc.paragraphs[-1].text == DEFAULT_SIGNATURE_NAME.upper()
+        assert doc.paragraphs[-1].text == DEFAULT_SIGNATURE_NAME
 
 
 class TestParseJDRoundTripLooksUnknown:

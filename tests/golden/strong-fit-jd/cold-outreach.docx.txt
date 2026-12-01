@@ -12,4 +12,4 @@ WHY I’M A FIT
 A recent example is CookingTime, built with C#, .NET 10. Legacy modernization demo.
 I'd like to hear what Northgate Insurance Group is working on and where I might help. Would you have 15 minutes for an intro call?
 Sincerely,
-SARAH ASHFORD
+Sarah Ashford
