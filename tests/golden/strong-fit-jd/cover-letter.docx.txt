@@ -17,4 +17,4 @@ TWO RELEVANT HIGHLIGHTS
 •  Aerotech Industries Ltd. (September 2019 – October 2022): Built a real-time integration service in C#/ASP.NET Core reconciling sales lead data between the CRM and an ERP system, eliminating a recurring manual data-entry reconciliation process
 I'd enjoy talking through how my C# and ASP.NET Core experience could help Northgate Insurance Group. Do you have time for a short call this week or next?
 Sincerely,
-SARAH ASHFORD
+Sarah Ashford

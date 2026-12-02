@@ -12,4 +12,4 @@ TWO RELEVANT HIGHLIGHTS
 •  Meridian Benefits Group (October 2022 – Present): Owned GitLab CI/CD pipeline for the claims platform, adding automated test gates that caught regressions before they reached staging
 I'd enjoy talking through how my CD experience could help Adventure Works UI. Do you have time for a short call this week or next?
 Sincerely,
-SARAH ASHFORD
+Sarah Ashford

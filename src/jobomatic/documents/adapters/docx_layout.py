@@ -342,11 +342,11 @@ def letter_footer(
     close_space_before: Any = Pt(12),
     name_space_before: Any = Pt(18),
 ) -> None:
-    """Render the canonical closing block: ``Sincerely,`` + uppercase name."""
+    """Render the canonical closing block: ``Sincerely,`` + name in title case as written in the profile."""
     add_paragraph(doc, close_phrase, size=BODY_SIZE, space_before=close_space_before)
     add_paragraph(
         doc,
-        (contact.name or DEFAULT_SIGNATURE_NAME).upper(),
+        contact.name or DEFAULT_SIGNATURE_NAME,
         size=BODY_SIZE,
         space_before=name_space_before,
     )
