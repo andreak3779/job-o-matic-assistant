@@ -9,6 +9,18 @@ Applies to every project, skill, tool and generator in this repo (resumes, cover
 - Confirmation is per posting. A past yes does not carry over.
 - Do not write the user's personal characteristics into repo files. Keep this rule generic; the user's details stay in private memory, not in committed files.
 
+## When a branch needs an ADR
+
+Add one under `docs/adr/`, in the same PR as the change, when the branch:
+
+- changes how a fit rating or gate behaves
+- changes where data lives, what is public, or what a privacy check covers
+- adds, removes or replaces a dependency, interface, command or tool
+- changes a module boundary or a stored data format
+- reverses or amends an earlier ADR
+
+Bug fixes that restore documented behaviour, docs corrections, tests, refactors with no behaviour change and dependency version bumps do not need one. Every PR description says either `ADR: NNNN` or `No ADR: <reason>`. If unsure, ask before opening the PR.
+
 # Skills, reference and templates
 
 `skills/` holds one folder per workflow (`SKILL.md`), `reference/` the material their steps load, and `templates/` layout notes and examples. `skills/README.md` lists them. `.claude/skills/<name>` are symlinks to `skills/<name>`. Personal data is never here; it lives in the vault.
