@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -38,6 +39,41 @@ from jobomatic.fit.parser import looks_unknown, parse_jd
 from jobomatic.provenance import write_sidecar
 from jobomatic.results import CommandResult, Message, emit
 
+DEFAULT_COMPANY = "Your Company"  # stands in for the agency when none is given; never printed
+
+
+def _has_company(company: str) -> bool:
+    return bool(company) and company != DEFAULT_COMPANY
+
+
+def _re_line(role_type: str | None) -> str | None:
+    """``Re: Full-Stack .NET Developer roles`` (a role type that already ends in "roles",
+    "positions" or "opportunities" is not given "Opportunities" again)."""
+    if not role_type:
+        return None
+    last = role_type.strip().split()[-1].lower().strip(".")
+    suffix = "" if last in {"roles", "positions", "opportunities", "jobs"} else " Opportunities"
+    return f"Re: {role_type.strip()}{suffix}"
+
+
+_GENERIC_ROLE_WORDS = {"role", "roles", "position", "positions", "developer", "engineer", "senior"}
+
+
+def _pick_project(projects: list[Any], role_type: str | None) -> Any | None:
+    """The project to cite: public repos only, and the one that mentions most of the role type's
+    key words (``.NET``, ``Azure``...) in its stack and description. The first public one wins ties."""
+    shown = [p for p in projects if not p.repo_private]
+    if not shown:
+        return None
+    terms = (w.rstrip(".,") for w in re.split(r"[\s/]+", (role_type or "").lower()))
+    words = [w for w in terms if w and w not in _GENERIC_ROLE_WORDS]
+
+    def score(project: Any) -> int:
+        text = f"{' '.join(project.stack)} {project.description}".lower()
+        return sum(1 for w in words if w in text)
+
+    return max(shown, key=score)  # max keeps the first of equals
+
 
 def _read_target_description(jd_path: Path | None) -> tuple[str, str]:
     """Return (company, description) from a target file if one is supplied (see ``_describe``)."""
@@ -53,17 +89,17 @@ def _describe(text: str | None, source: Path | None) -> tuple[str, str]:
     ``--recruiter-name``/``--role-type`` on ``main()``). If it is markdown (a ``.md`` file, or text
     that was pasted in, which has no file name) with a real company and title, parse it like a JD
     to get those fields. Otherwise the description is empty (or the raw text, if one was given) and
-    the company defaults to ``"Your Company"``.
+    the company defaults to ``DEFAULT_COMPANY``.
     """
     if text is None:
-        return "Your Company", ""
+        return DEFAULT_COMPANY, ""
     if source is None or source.suffix.lower() in (".md", ".markdown"):
         parsed = parse_jd(text)
         # If parse_jd found a real company AND a real title, treat it as a proper JD. A blank
         # ``**Company:**`` line parses to "" which we treat the same as "Unknown Company".
         if not looks_unknown(parsed.company) and not looks_unknown(parsed.title):
             return parsed.company, text
-    return "Your Company", text
+    return DEFAULT_COMPANY, text
 
 
 def _portfolio_highlight(project: Any) -> str:
@@ -98,17 +134,30 @@ def _select_evidence(profile: Any, company: str, role_type: str | None = None) -
     has_differentiators = bool(top_differentiators)
 
     role_clause = f" for {role_type}" if role_type else ""
+    named = _has_company(company)
 
     role = _spoken_role(profile.identity.headline)
+    # The bullets below carry the differentiators, so the hook does not repeat them.
     if has_differentiators or has_portfolio:
-        hook = (
-            f"I'm a {role}, and {company} looks like a place where my work "
-            f"could fit. I wanted to introduce myself in case you're hiring{role_clause}."
-        )
-    else:
+        if named:
+            hook = (
+                f"I'm a {role}, and {company} looks like a place where my work could fit. "
+                f"I wanted to introduce myself in case you're hiring{role_clause}."
+            )
+        else:
+            hook = (
+                f"I'm a {role}. I wanted to introduce myself in case you're "
+                f"recruiting{role_clause}."
+            )
+    elif named:
         hook = (
             f"I'm a {role}, and I'm interested in what {company} is building. "
             f"I'd like a quick chat about opportunities{role_clause} where my background could help."
+        )
+    else:
+        hook = (
+            f"I'm a {role}. I'd like a quick chat about opportunities{role_clause} "
+            "where my background could help."
         )
 
     # Bring: top differentiators split into (label, body) using the shared
@@ -127,17 +176,17 @@ def _select_evidence(profile: Any, company: str, role_type: str | None = None) -
         skills = ", ".join(cat.skills[:4])
         bring.append({"label": cat.category, "body": f"Background includes {skills}."})
 
-    # Portfolio highlight (one only, cold letters stay short).
-    portfolio_highlight = _portfolio_highlight(profile.projects[0]) if has_portfolio else ""
+    # Portfolio highlight (one only, cold letters stay short). The letter invites the reader to
+    # look, so it names a project whose repository opens for them; a private repo is skipped.
+    project = _pick_project(profile.projects, role_type)
+    portfolio_highlight = _portfolio_highlight(project) if project else ""
 
-    closing = (
-        f"I'd like to hear what {company} is working on and where I might help. "
-        f"Would you have 15 minutes for an intro call?"
-    )
+    target = f"what {company} is working on" if named else "what roles you're working on"
+    closing = f"I'd like to hear {target} and where I might help. Do you have 15 minutes this week?"
 
     evidence_sources = []
-    if has_portfolio:
-        evidence_sources.append(profile.projects[0].name)
+    if project:
+        evidence_sources.append(project.name)
     evidence_sources.extend(
         label for label, _ in (split_label_body(d) for d in top_differentiators)
     )
@@ -235,9 +284,11 @@ def generate_cold_call_letter_from_text(
 
     evidence = _select_evidence(profile, company, role_type)
 
+    # With no agency named, the folder is the recruiter's name, or "recruiters" for a general letter.
+    folder = company if _has_company(company) else (recruiter_name or "recruiters")
     if out_path is None:
         out_path = (
-            paths.output_dir("outreach", day=date.today(), company=company) / "cold-outreach.docx"
+            paths.output_dir("outreach", day=date.today(), company=folder) / "cold-outreach.docx"
         )
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -248,7 +299,7 @@ def generate_cold_call_letter_from_text(
         company=company,
         tagline=profile.identity.headline,
         salutation=f"Dear {recruiter_name}," if recruiter_name else "Dear Hiring Team,",
-        re_line=f"Re: {role_type} Opportunities" if role_type else None,
+        re_line=_re_line(role_type),
     )
 
     add_paragraph(doc, evidence["hook"], size=BODY_SIZE, space_before=Pt(8))
