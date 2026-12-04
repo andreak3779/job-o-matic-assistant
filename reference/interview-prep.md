@@ -1,5 +1,7 @@
 # Interview Preparation — .NET / Azure Developer
-Last updated: May 1, 2026
+Generic topics only. Personal talking points are in the vault's interview guide,
+`outputs/interview/interview-prep.md`, when there is one; otherwise draw them from
+`python -m jobomatic profile show full`.
 
 Load this file when preparing for a specific interview stage. Tailor to the role.
 
@@ -7,12 +9,10 @@ Load this file when preparing for a specific interview stage. Tailor to the role
 
 ## Phone Screen / HR
 
-| Question | Talking point |
-|---|---|
-| "Tell me about your .NET experience." | ASP.NET Core path (Big Picture → Fundamentals → MVC → EF Core → Debugging), anchor with labs. |
-| "What Azure services have you worked with?" | AZ-900 certification; call out hands-on labs specifically. |
-| "Pursuing certifications?" | AZ-900 complete. |
-| "Why this company/role?" | 2 specific reasons — prep per company, don't generalize. |
+- "Tell me about your .NET experience." Lead with production work, then portfolio, then coursework.
+- "What Azure services have you worked with?" Keep work use apart from courses and labs.
+- "Pursuing certifications?" Answer from the profile's cert table.
+- "Why this company/role?" Prepare two specific reasons for each company.
 
 ---
 
@@ -61,5 +61,3 @@ Pre-build answers for:
 - Improving the team's development process
 - Disagreeing with a technical decision — and what happened
 - Mentoring or helping a colleague
-
-> Leverage the {leadership_course_count} leadership/communication Pluralsight courses as evidence of intentional professional development — not just technical skills.

@@ -21,7 +21,8 @@ description: >
 > Run `python -m jobomatic profile show facts`
 > before any positioning, gap, or AI-200 work. Do NOT load the learning data wholesale —
 > course-level detail is not needed here.
-> **Interview prep**: `interview-prep.md` — load when preparing for a specific interview stage.
+> **Interview prep**: `interview-prep.md` (generic topics) and, if it exists, the vault's
+> `outputs/interview/interview-prep.md` (personal talking points) — load for a specific stage.
 > Any `{fragment_name}` placeholder below must be filled from the facts output above's
 > **Copy Fragments** section before presenting output — never leave a literal
 > `{fragment_name}` in delivered text.
@@ -64,9 +65,11 @@ For DOCX output → use the **create-a-cover-letter-and-tailored-resume-for-job-
 → Use the **create-a-cover-letter-and-tailored-resume-for-job-description** skill.
 
 ## Workflow 4 — Interview Preparation
-Load `interview-prep.md` → tailor to specific role and stage.
+Load `interview-prep.md`, plus the vault's `outputs/interview/interview-prep.md` if it exists → tailor to specific role and stage.
 
 ## Workflow 5 — AI-200 Cert Prep
+Check AI-200 in the facts output's Cert Registry first. If it is on hold or not being pursued, say so and ask before planning for it.
+
 Map domain coverage (from the facts output's AI-200 Domain Coverage table) → identify gaps → suggest courses or MS Learn modules → generate practice scenario questions for weak areas.
 
 **Domains**: Azure AI Services (OpenAI, Computer Vision, Document Intelligence) · Vector databases and RAG · Azure AI Search · Prompt engineering and agentic patterns · Responsible AI.

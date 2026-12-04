@@ -54,7 +54,7 @@ Consult the fit rating from the gap analysis output:
 | 2 | 🟡 Framing gaps; course-level skills; important nice-to-haves | Before tech screen |
 | 3 | Differentiators; interview depth; elevates good to exceptional | Before final round |
 
-Rules: active application → P1 within 1–2 weeks · AI-200 domain gaps → P2/P3 (exam live but no imminent deadline) · resolved resume gaps → P2/P3 (vocabulary only, not P1).
+Rules: active application → P1 within 1–2 weeks · domain gaps for a certification the Cert Registry shows as actively pursued → P2/P3 (a certification on hold or not being pursued adds no priority) · resolved resume gaps → P2/P3 (vocabulary only, not P1).
 
 **Mapping from gap analysis fit rating:**
 - Gap analysis "**Pass**" → All Priority 1 (strongly recommend rethinking the application or committing to major reskilling)
@@ -114,16 +114,14 @@ value of `output` inside the JSON, not derived from the filename).
 
 ### Certification urgency
 
-Read current status from
-`python -m jobomatic profile show section "Cert Registry"`
-— don't load the full ~11.5K-token `profile show` just for this)
-at generation time rather than assuming the row below is still accurate — a cert shown
-here as "in progress" may since have been passed, and the row must change accordingly:
+Read current status from `python -m jobomatic profile show section "Cert Registry"` — don't load
+the full ~11.5K-token `profile show` just for this. Never carry a status or date over from memory.
 
-| Cert | Deadline | Action |
-|---|---|---|
-| AZ-900 | Passed April 18, 2026 | Note in plan header as complete |
-| AI-200 | Live July 2026 | Phase 2/3 for Azure roles; no imminent deadline — **if the profile shows this cert as passed, replace this row with "Note in plan header as complete" instead** |
+| Registry status | Action in the plan |
+|---|---|
+| Certified | Note in the plan header as complete |
+| Actively pursued | Phase 2/3 for roles that ask for it, unless there is a nearer deadline |
+| On hold or not pursuing | Leave it out of the phases and deadlines; do not call it in progress |
 
 ---
 
