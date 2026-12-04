@@ -242,7 +242,10 @@ def _normalize(skill: str) -> str:
     """Lowercase and strip noisy years-of-experience prefixes and parenthetical ranges."""
     s = skill.strip().lower()
     s = re.sub(
-        r"^\d+\s*(?:[-+]|to\s*\d+)?\s*(?:years?|yrs?)\s*(?:of\s*)?", "", s, flags=re.IGNORECASE
+        r"^\d+(?:\.\d+)?\s*(?:[-+]|to\s*\d+(?:\.\d+)?)?\s*(?:years?|yrs?)\s*(?:of\s*)?",
+        "",
+        s,
+        flags=re.IGNORECASE,
     )
     s = re.sub(r"^\+\s*", "", s)
     s = re.sub(r"^(?:years?|yrs?)\s*(?:of\s*)?", "", s, flags=re.IGNORECASE)

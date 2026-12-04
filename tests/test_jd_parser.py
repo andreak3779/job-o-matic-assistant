@@ -1909,3 +1909,16 @@ def test_a_sentence_rated_whole_is_marked_back_end_under_its_own_text() -> None:
     parsed = parse_jd(f"Developer\n\n## Requirements\n- {line}\n")
     assert len(parsed.required_for_rating) == 1  # rated as one line, not as two names
     assert {item.lower() for item in parsed.required_for_rating} <= parsed.back_end_skills
+
+
+def test_what_we_look_for_opens_the_requirements() -> None:
+    for heading in ("What We Look For", "What we look for:", "What we're looking for"):
+        parsed = parse_jd(f"# Dev\n\n## {heading}\n- Experience with C# and Angular\n")
+        assert parsed.required, heading
+
+
+def test_a_decimal_years_figure_is_read_whole() -> None:
+    parsed = parse_jd("# Dev\n\n## Requirements\n- 1.5+ years of experience with C#\n- Angular\n")
+    years = [s for s in parsed.soft_requirements if s.kind == "years"]
+    assert [(s.minimum_years, s.note) for s in years] == [(1.5, "minimum 1.5 years")]
+    assert not any("5+" in item or item.startswith("1.") for item in parsed.required_for_rating)
