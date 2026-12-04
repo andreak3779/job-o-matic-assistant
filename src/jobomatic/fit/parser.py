@@ -101,7 +101,7 @@ class ParsedJD:
 
 _REQUIRED_HEADING_RE = re.compile(
     r"(requirements?|must[\s-]haves?|what you.*need|what you.?ll bring|"
-    r"(?:what|things) we.?re looking for|essential|required skills?|"
+    r"(?:what|things) we.?re looking for|what we look for|essential|required skills?|"
     r"(?:required|minimum|basic|key) (?:qualifications?|skills?|experience)|"
     r"desired (?:skills?|qualifications?|experience)|"
     r"qualifications|you have|who you are|"
@@ -443,14 +443,15 @@ _COLON_HEADING_MAX_WORDS = 16
 _ELIGIBILITY_LINE_MAX_WORDS = 40
 _SENTENCE_PUNCT_RE = re.compile(r"(?<!\.)[.!?][\"'\u201d\u2019)]*\s*$")
 _YEARS_PREFIX_RE = re.compile(
-    r"^\d+\s*\+?\s*(?:(?:[-–—]|to)\s*\d+\s*\+?\s*)?(?:years?|yrs?)\s*(?:of\s*)?",
+    r"^\d+(?:\.\d+)?\s*\+?\s*(?:(?:[-–—]|to)\s*\d+(?:\.\d+)?\s*\+?\s*)?"
+    r"(?:years?|yrs?)\s*(?:of\s*)?",
     re.IGNORECASE,
 )
 # The list marker only ("- ", "• ", "1. ", "2) "); digits that belong to the line stay.
 _BULLET_MARKER_RE = re.compile(r"^(?:[-•*●○◦▪▫‣]+\s*|\d+[.)]\s+)")
 _LEADING_PLUS_RE = re.compile(r"^\+\s*")
 _BARE_YEARS_RE = re.compile(r"^(?:years?|yrs?)\s*(?:of\s*)?", re.IGNORECASE)
-_PAREN_YEARS_RE = re.compile(r"\(\d+\+?\s*years?.*\)", re.IGNORECASE)
+_PAREN_YEARS_RE = re.compile(r"\(\d+(?:\.\d+)?\+?\s*years?.*\)", re.IGNORECASE)
 # "CI/CD" is one practice, so its slash is not a split point (ADR 0009).
 _SPLIT_COMPOUND_RE = re.compile(r"(?<!(?i:\bci))/(?!(?i:cd\b))|;|\s+or\s+|\s+and\s+")
 # "SQL Server 2008 or later", "Java 11 or higher": the "or" is a version floor, not a second skill.
