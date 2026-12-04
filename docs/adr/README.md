@@ -28,7 +28,7 @@ status below says so.
 | [0012](0012-evidence-retrieval-advisory.md) | Evidence retrieval (embeddings + keywords) is advisory and never changes the fit rating | Accepted; implementation replaced by [0019](0019-retrieval-module-and-sqlite-index.md) |
 | [0013](0013-code-and-vault-split-into-two-repos.md) | Code and personal data live in two repos (private vault + code repo) | Accepted |
 | [0014](0014-typed-profile-store-and-rag-index-replace-bundles.md) | A typed profile store plus a retrieval index replace bundles | Accepted |
-| [0015](0015-single-outputs-hierarchy.md) | One outputs hierarchy, built by one module | Accepted |
+| [0015](0015-single-outputs-hierarchy.md) | One outputs hierarchy, built by one module | Accepted; amended by [0046](0046-one-current-draft-per-platform.md) (profile drafts) |
 | [0016](0016-modular-monolith-ports-and-adapters.md) | Modular monolith built as ports and adapters | Accepted |
 | [0017](0017-learning-import-pipeline.md) | Learning history comes from imports, not hand-kept markdown | Accepted |
 | [0018](0018-visibility-declared-in-the-model.md) | Visibility is declared in the model, not repeated in the data | Accepted |
@@ -59,3 +59,4 @@ status below says so.
 | [0043](0043-project-showcases.md) | A project can list the skills it `showcases`; it is then cited first for them | Accepted; amended by [0044](0044-back-end-asks-in-sentences-and-quotes.md) |
 | [0044](0044-back-end-asks-in-sentences-and-quotes.md) | A back-end ask also covers a line rated whole, and chooses no work or project for a cover letter | Accepted |
 | [0045](0045-personal-reference-material-lives-in-the-vault.md) | Reference material that describes the candidate lives in the vault; the repo keeps a template and a fictional example | Accepted |
+| [0046](0046-one-current-draft-per-platform.md) | One current draft per platform, committed to the vault by the generator | Accepted |

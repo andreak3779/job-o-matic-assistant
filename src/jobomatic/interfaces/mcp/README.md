@@ -119,7 +119,8 @@ How that content comes back depends on the tool:
   draft plus its provenance sidecars) comes back as a text `EmbeddedResource`
   (`text/markdown` or `application/json`). In Claude Desktop the model
   receives that as plain text (tested Nov 2026); it does not show as a
-  download card.
+  download card. Without `out`, the draft is the platform's `current.md` and the
+  tool commits it in the vault, without pushing (ADR 0046).
 - **Everything else that produces markdown/text/JSON** (gap analyses,
   provenance `.meta.json` sidecars from other tools) comes back as inline
   text — that content is meant to be read and discussed directly in the

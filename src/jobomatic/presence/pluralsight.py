@@ -104,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--out",
         type=Path,
-        help="Output markdown file (default: pluralsight-profile-update-draft.md)",
+        help="Output markdown file (default: current.md in the vault)",
     )
     args = parser.parse_args(argv)
     return emit(run(args.out))
