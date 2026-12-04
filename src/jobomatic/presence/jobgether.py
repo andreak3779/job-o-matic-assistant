@@ -150,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="generate-jobgether", description="Generate Jobgether profile copy"
     )
     parser.add_argument(
-        "--out", type=Path, help="Output markdown file (default: jobgether-profile-update-draft.md)"
+        "--out", type=Path, help="Output markdown file (default: current.md in the vault)"
     )
     args = parser.parse_args(argv)
     return emit(run(args.out))

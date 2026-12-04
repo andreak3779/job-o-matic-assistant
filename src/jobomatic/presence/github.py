@@ -193,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="generate-github", description="Generate GitHub profile copy"
     )
     parser.add_argument(
-        "--out", type=Path, help="Output markdown file (default: github-profile-update-draft.md)"
+        "--out", type=Path, help="Output markdown file (default: current.md in the vault)"
     )
     args = parser.parse_args(argv)
     return emit(run(args.out))

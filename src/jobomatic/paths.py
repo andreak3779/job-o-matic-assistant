@@ -185,7 +185,7 @@ def part_time_data_dir() -> Path:
 #   outputs/applications/<date>_<company>_<role>/   one folder per application
 #   outputs/part-time/<date>_<employer>/            same pattern, non-developer jobs
 #   outputs/outreach/<date>_<recruiter>/            cold letters, no posting involved
-#   outputs/profiles/<platform>/<date>.md           LinkedIn, GitHub, ...
+#   outputs/profiles/<platform>/current.md          LinkedIn, GitHub, ... (ADR 0046)
 #   outputs/learning-plans/  outputs/research/  outputs/templates/
 #
 # This is the only place that builds one of those paths. A generator never makes its own.

@@ -323,8 +323,12 @@ Portfolio Projects table changes):
 ## Step 8 — Write the Draft Document
 
 After presenting Steps 1–7 in the conversation, also write the full paste-ready
-output to `outputs/profiles/linkedin/<date>.md` in the vault (`python -m jobomatic generate-linkedin` writes the same file) (create it if
+output to `outputs/profiles/linkedin/current.md` in the vault (`python -m jobomatic generate-linkedin` writes the same file) (create it if
 missing, overwrite if present — it's a generated draft, not hand-maintained).
+The file has one name, and the vault's git history keeps the earlier versions
+(ADR 0046). The command commits for you. If you write the file yourself, first
+commit any uncommitted changes to it in the vault, then commit your new version.
+Commit only that file, and do not push.
 This gives the candidate a single file to work through in the candidate's own time instead of
 having to copy content back out of chat history.
 

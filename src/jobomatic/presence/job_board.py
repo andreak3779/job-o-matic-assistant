@@ -159,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         prog="generate-job-board", description="Generate Indeed & ZipRecruiter profile copy"
     )
     parser.add_argument(
-        "--out", type=Path, help="Output markdown file (default: job-board-profile-update-draft.md)"
+        "--out", type=Path, help="Output markdown file (default: current.md in the vault)"
     )
     args = parser.parse_args(argv)
     return emit(run(args.out))
