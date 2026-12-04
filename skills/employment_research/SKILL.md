@@ -55,7 +55,7 @@ This skill focuses on **your core strengths and near-term opportunities** where 
 **Your Strongest Lanes (Best Job Fit → Apply Now or with Quick Learning):**
 - **C# / ASP.NET Core** — ~25% of roles; 8,000+ positions in Canada; 10+ years production
 - **SQL Server / T-SQL** — Every enterprise role; 4,000+ specialized positions; your expertise is rare
-- **Azure** — Top 5 hiring with 25–35% salary premium; AZ-900 certified
+- **Azure** — Top 5 hiring with 25–35% salary premium; take cert status from the profile
 - **Full-stack backend** — API design + microservices; architect/senior-level positioning
 - **GitHub Copilot** — {github_copilot_course_count} courses; rare differentiator
 
