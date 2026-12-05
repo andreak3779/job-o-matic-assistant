@@ -17,7 +17,7 @@ status: ok
   "skills": [
     {
       "label": "Backend Development",
-      "skills": "C#, ASP.NET Core, Entity Framework Core, Web API, REST, microservices, .NET Framework, LINQ, dependency injection, event-driven architecture, distributed systems, OOP, design patterns, SOLID principles, secure development, async/await"
+      "skills": "C#, ASP.NET Core, Entity Framework Core, Web API, REST, .NET Framework, LINQ, dependency injection, event-driven architecture, microservices, distributed systems, OOP, design patterns, SOLID principles, secure development, async/await"
     },
     {
       "label": "Frontend & UI",

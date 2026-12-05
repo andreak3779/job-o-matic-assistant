@@ -944,9 +944,40 @@ def test_an_acronym_posting_line_matches_the_spelled_out_name_and_back():
     assert "dynamics 365" in skill_match_terms("Microsoft Dynamics CRM")
 
 
-def test_mvp_is_an_alias_of_aspnet_web_forms() -> None:
-    aliases = _load_aliases()
-    assert "asp.net web forms" in aliases["mvp"]
+# ADR 0049: a broader or neighbouring wording is not the same skill.
+@pytest.mark.parametrize(
+    "asked,in_profile",
+    [
+        ("microservices", "rest api"),
+        ("microservices", "event-driven"),
+        ("microservices", "message queue"),
+        ("openai", "azure ai"),
+        ("mvp", "asp.net web forms"),
+    ],
+)
+def test_a_neighbouring_skill_does_not_meet_a_requirement(asked: str, in_profile: str) -> None:
+    profile = _minimal_profile(ats_keywords={"x": [in_profile]}, portfolio_projects=[])
+    (row,) = rate_fit(required=[asked], nice_to_have=[], profile=profile).required
+    assert row.status == "gap"
+
+
+@pytest.mark.parametrize(
+    "asked,in_profile",
+    [
+        ("distributed systems", "event-driven"),
+        ("distributed software systems", "microservices"),
+        ("Azure AI / OpenAI integration", "azure ai"),
+        ("REST API design and microservices architecture", "rest api"),
+        ("microservices architecture", "microservices"),
+        ("MVP architectures", "model-view-presenter"),
+        ("message queue", "rabbitmq"),
+        ("message queues", "service bus"),
+    ],
+)
+def test_a_broad_wording_is_still_met_by_its_parts(asked: str, in_profile: str) -> None:
+    profile = _minimal_profile(ats_keywords={"x": [in_profile]}, portfolio_projects=[])
+    (row,) = rate_fit(required=[asked], nice_to_have=[], profile=profile).required
+    assert row.status == "course"
 
 
 def test_mvc_razor_architectures_is_keyed_by_its_normalized_form() -> None:
