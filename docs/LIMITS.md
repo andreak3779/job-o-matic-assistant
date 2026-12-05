@@ -29,6 +29,10 @@ self-labelled to support more than an indication that retrieval works. The test 
 recall floor on the fictional demo data with recorded vectors; the figure for the real learning
 history is measured by hand with `scripts/eval_retrieval.py`. Retrieval is advisory.
 
+The same script also sends short skill terms over every kind of evidence, as the `evidence`
+command does, with some queries that should return nothing. Those labels are a rule on words, so
+they count a mention as evidence; the demo data is too small to show much with them.
+
 ## The fit rating
 
 - The cut-offs for Strong, Good, Worth a try, Stretch and Pass are starting values, chosen by the
