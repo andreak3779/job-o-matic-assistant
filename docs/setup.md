@@ -321,8 +321,9 @@ cannot open a Word file. If you already use the Flatpak build of LibreOffice, ru
 
 ### Evidence search (Ollama)
 
-`jobo evidence` and `jobo search` find the closest course, project and resume evidence for a skill.
-They need a local [Ollama](https://ollama.com) server:
+`jobo evidence` and `jobo search` find the closest evidence for a skill and list it as work,
+portfolio and coursework, up to two of each (`--k` changes that). They note a skill your profile
+marks as overview only or rudimentary. They need a local [Ollama](https://ollama.com) server:
 
 ```bash
 ollama pull nomic-embed-text

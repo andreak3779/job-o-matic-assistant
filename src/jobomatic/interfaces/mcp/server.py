@@ -990,11 +990,13 @@ _CLOUD_SAFE_KINDS = ("course", "lab", "module", "learning_path", "project")
 @mcp.tool(
     description=(
         "Find the closest evidence in the user's courses, labs, Microsoft Learn items and projects "
-        "for a skill or requirement (advisory; similarity is not proof of experience). Resume "
-        "bullets and interview stories are not searched. Needs the local Ollama service."
+        "for a skill or requirement (advisory; similarity is not proof of experience). Projects "
+        "and coursework are listed apart, up to k of each, with a note when the profile marks the "
+        "skill as overview only or rudimentary. Resume bullets and interview stories are not "
+        "searched. Needs the local Ollama service."
     )
 )
-def search_evidence(query: str, k: int = 3) -> str:
+def search_evidence(query: str, k: int = 2) -> str:
     if not query.strip():
         raise ToolError("query must not be empty")
     return _tool_text(

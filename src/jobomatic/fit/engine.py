@@ -341,6 +341,23 @@ def _rudimentary_names(profile: Profile) -> set[str]:
     return _names_with_aliases(slight)
 
 
+def evidence_limits(profile: Profile, requirement: str) -> list[tuple[str, str]]:
+    """``(skill, limit)`` for each genuine gap that ``requirement`` names and the profile marks as
+    ``"overview"`` only (ADR 0039) or ``"rudimentary"`` in production (ADR 0042). It is for saying
+    so beside a list of evidence (ADR 0047) and rates nothing."""
+    text = _normalize(requirement)
+    limits: list[tuple[str, str]] = []
+    for gap in profile.genuine_gaps:
+        if not _match_terms(sorted(_names_with_aliases([gap])), text):
+            continue
+        name = re.split(r"\s+[—–-]\s+", _PAREN_QUALIFIER_RE.sub("", gap.skill))[0].strip()
+        if gap.evidence is EvidenceLevel.OVERVIEW:
+            limits.append((name, "overview"))
+        if gap.production_use is ProductionUse.RUDIMENTARY:
+            limits.append((name, "rudimentary"))
+    return limits
+
+
 def _drop_names(requirements: list[str], dropped: Callable[[str], bool]) -> list[str]:
     """``requirements`` less the names ``dropped`` accepts; an "A / B" entry keeps its others."""
     kept = (

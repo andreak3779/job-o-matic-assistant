@@ -28,7 +28,10 @@ FIXTURES = ROOT / "tests" / "fixtures" / "retrieval"
 HYBRID_RECALL_AT_3_FLOOR = 18
 # Production use on the demo vault, as measured: raise them when it improves, never lower them.
 OWN_WORK_SHOWN_FLOOR = 13  # of 13 queries with work or portfolio evidence
-RELEVANT_SHARE_FLOOR = 0.94  # 35 of 37 returned items
+# Re-measured when results were grouped (ADR 0047): 37 of 45 returned items, from 35 of 37. Each
+# group fills its own places, so more relevant items show and the share of relevant ones is lower.
+RELEVANT_SHOWN_FLOOR = 37
+RELEVANT_SHARE_FLOOR = 0.82
 LEFT_EMPTY_FLOOR = 10  # of 10 queries that should return nothing
 
 
@@ -77,6 +80,7 @@ def test_production_use_meets_the_floors(indexed):
     assert result["stale"] == [], "these labels match no demo chunk"
     assert result["unknown_exclusions"] == []
     assert result["shown"]["own"] >= OWN_WORK_SHOWN_FLOOR, result
+    assert result["relevant_returned"] >= RELEVANT_SHOWN_FLOOR, result
     assert result["relevant_returned"] / result["returned"] >= RELEVANT_SHARE_FLOOR, result
     assert result["empty"] >= LEFT_EMPTY_FLOOR, result
 
@@ -97,9 +101,8 @@ def test_a_changed_label_makes_the_baseline_incomparable():
     module = _evaluate()
     labels = _load("demo_production_queries.json")
     changed = {**labels, "expect_nothing": [*labels["expect_nothing"], "one more"]}
-    assert module.fingerprint(labels, 3) != module.fingerprint(changed, 3)
-    assert module.fingerprint(labels, 3) != module.fingerprint(labels, 5)
-    assert module.fingerprint(labels, 3) == module.fingerprint({**labels, "_comment": "x"}, 3)
+    assert module.fingerprint(labels) != module.fingerprint(changed)
+    assert module.fingerprint(labels) == module.fingerprint({**labels, "_comment": "x"})
 
 
 def test_a_label_that_matches_nothing_is_reported_not_scored(indexed):

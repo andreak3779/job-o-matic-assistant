@@ -3,7 +3,8 @@
 
 Two evaluations are printed. The first scores ranking on long phrases over courses, labs and
 modules. The second ("production use") asks what the ``evidence`` command asks: short skill
-terms over every kind of chunk, at the default cutoff, plus queries that should return nothing.
+terms, with results grouped by source at the default cutoff, plus queries that should return
+nothing. ``--k`` applies to the first evaluation only.
 
 Usage:
   python scripts/eval_retrieval.py                 # your real vault (needs Ollama running)
@@ -113,15 +114,15 @@ def unknown_exclusions(chunks, labels: dict) -> list[str]:
     return [i for case in labels["queries"] for i in case.get("exclude", []) if i not in ids]
 
 
-def production_hits(store, query: str, embedder, k: int, min_score: float | None):
+def production_hits(store, query: str, embedder, per_group: int, min_score: float | None):
     """What the ``evidence`` command shows for ``query``. Change this when the command changes."""
     from jobomatic.retrieval import service
 
     cutoff = {} if min_score is None else {"min_score": min_score}
-    return service.search(store, query, embedder, k=k, **cutoff)
+    return service.search_groups(store, query, embedder, per_group=per_group, **cutoff)
 
 
-def evaluate_production(store, embedder, labels: dict, k: int = 3, min_score=None) -> dict:
+def evaluate_production(store, embedder, labels: dict, k: int = 2, min_score=None) -> dict:
     """How the results for short skill terms look to the person reading them.
 
     ``shown`` and ``available`` count, per group, the queries that have relevant evidence in that
@@ -218,19 +219,23 @@ def summary(result: dict) -> dict[str, str]:
     return rows
 
 
-def fingerprint(labels: dict, k: int) -> str:
-    """Changes when the queries, words, exclusions or ``k`` do, so results stop being comparable."""
-    scored = {"queries": labels["queries"], "expect_nothing": labels["expect_nothing"], "k": k}
+def fingerprint(labels: dict) -> str:
+    """Changes when the queries, words or exclusions do, so results stop being comparable.
+
+    How many results are shown is part of what is being measured, so it is not included."""
+    scored = {"queries": labels["queries"], "expect_nothing": labels["expect_nothing"]}
     return hashlib.sha256(json.dumps(scored, sort_keys=True).encode()).hexdigest()[:12]
 
 
 def print_production(
-    store, embedder, labels: dict, k: int, details: bool, baseline: dict | None = None
+    store, embedder, labels: dict, details: bool, baseline: dict | None = None
 ) -> dict:
     """Print the production-use results and return them in the form a baseline is saved in."""
-    result = evaluate_production(store, embedder, labels, k)
-    now = {"fingerprint": fingerprint(labels, k), "measures": summary(result)}
-    print(f"\nProduction use (short terms, every kind, default cutoff, k={k})")
+    from jobomatic.retrieval.service import PER_GROUP
+
+    result = evaluate_production(store, embedder, labels, PER_GROUP)
+    now = {"fingerprint": fingerprint(labels), "measures": summary(result)}
+    print(f"\nProduction use (short terms, default cutoff, {PER_GROUP} results per group)")
     if baseline is None:
         print("| Measure | Result |")
         print("| --- | --- |")
@@ -242,7 +247,7 @@ def print_production(
         for label, value in now["measures"].items():
             print(f"| {label} | {baseline['measures'].get(label, '-')} | {value} |")
         if baseline["fingerprint"] != now["fingerprint"]:
-            print("\nThe labels or k changed since the baseline, so the columns do not compare.")
+            print("\nThe labels changed since the baseline, so the columns do not compare.")
 
     projects = {i: v for i, v in result["items"].items() if v["kind"] == "project"}
     if projects:
@@ -261,7 +266,7 @@ def print_production(
     print("| Cutoff | Work or portfolio shown | Relevant returned | Left empty |")
     print("| --- | --- | --- | --- |")
     for cutoff in (0.55, 0.60, 0.65, 0.70):
-        r = evaluate_production(store, embedder, labels, k, cutoff)
+        r = evaluate_production(store, embedder, labels, PER_GROUP, cutoff)
         print(
             f"| {cutoff:.2f} | {r['shown']['own']}/{r['available']['own']} | "
             f"{r['relevant_returned']}/{r['returned']} | {r['empty']}/{r['expect_nothing']} |"
@@ -365,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
         baseline = None
         if saved is not None and saved.is_file():
             baseline = json.loads(saved.read_text(encoding="utf-8"))
-        now = print_production(store, embedder, labels, args.k, args.details, baseline)
+        now = print_production(store, embedder, labels, args.details, baseline)
         if args.save_baseline:
             saved.write_text(json.dumps(now, indent=2) + "\n", encoding="utf-8")
             print(f"\nBaseline saved to {saved}")
