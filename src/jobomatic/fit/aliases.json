@@ -22,6 +22,7 @@
     "third party integrations": ["with third-party api", "with third-party web api", "third-party api integration", "third-party integration"],
     "third-party api integration": ["with third-party api", "with third-party web api", "third-party api integration", "third-party integration"],
     "third-party api integrations": ["with third-party api", "with third-party web api", "third-party api integration", "third-party integration"],
+    "oracle pl/sql": ["pl/sql"],
     "message queue": ["rabbitmq", "service bus"],
     "message queues": ["rabbitmq", "service bus"]
   },

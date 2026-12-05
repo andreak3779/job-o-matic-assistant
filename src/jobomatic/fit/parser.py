@@ -19,6 +19,7 @@ from jobomatic.fit.soft_requirements import (
 )
 from jobomatic.fit.soft_skills import is_soft_skill
 from jobomatic.fit.terms import (
+    LINE_SLASH,
     conjoined_terms,
     extract_skill_terms,
     find_possible_typos,
@@ -397,14 +398,16 @@ _BENEFIT_LINE_RE = re.compile(
     r"(?:flexible|unlimited)\s+(?:paid\s+)?(?:time[\s-]off|pto|vacation))\b",
     re.IGNORECASE,
 )
-# "Hybrid or remote" under a requirements heading says where the work is done, not what it needs:
-# the whole line is arrangement words.
+# "Hybrid or remote" or "Remote, distributed team experience" under a requirements heading says
+# how the work is done, not what skill it needs (ADR 0051): the whole line is arrangement words.
 _ARRANGEMENT = (
-    r"(?:hybrid|remote|on[\s-]?site|in[\s-](?:the[\s-])?office|work(?:ing)?[\s-]from[\s-]home|wfh)"
+    r"(?:hybrid|remote|on[\s-]?site|in[\s-](?:the[\s-])?office|work(?:ing)?[\s-]from[\s-]home|wfh|"
+    r"distributed[\s-]teams?)"
 )
 _WORK_ARRANGEMENT_LINE_RE = re.compile(
     rf"^(?=.*\b{_ARRANGEMENT}\b)(?:(?:{_ARRANGEMENT}|work|position|role|schedule|model|arrangement|"
-    r"environment|setting|flexible|and|or|an?|this|is)(?![A-Za-z])[\s,/&.:()-]*)+$",
+    r"environment|setting|flexible|experience|teams?|working|in|and|or|an?|this|is)"
+    r"(?![A-Za-z])[\s,/&.:()-]*)+$",
     re.IGNORECASE,
 )
 # "Knowledge of X, or the ability to learn it quickly": X is welcome but not asked for up front.
@@ -452,8 +455,7 @@ _BULLET_MARKER_RE = re.compile(r"^(?:[-•*●○◦▪▫‣]+\s*|\d+[.)]\s+)")
 _LEADING_PLUS_RE = re.compile(r"^\+\s*")
 _BARE_YEARS_RE = re.compile(r"^(?:years?|yrs?)\s*(?:of\s*)?", re.IGNORECASE)
 _PAREN_YEARS_RE = re.compile(r"\(\d+(?:\.\d+)?\+?\s*years?.*\)", re.IGNORECASE)
-# "CI/CD" is one practice, so its slash is not a split point (ADR 0009).
-_SPLIT_COMPOUND_RE = re.compile(r"(?<!(?i:\bci))/(?!(?i:cd\b))|;|\s+or\s+|\s+and\s+")
+_SPLIT_COMPOUND_RE = re.compile(LINE_SLASH + r"|;|\s+or\s+|\s+and\s+")
 # "SQL Server 2008 or later", "Java 11 or higher": the "or" is a version floor, not a second skill.
 _VERSION_FLOOR_RE = re.compile(r"\s+or\s+(?:later|higher|newer|above|greater)\b", re.IGNORECASE)
 # After a comma these words qualify the skill ("Azure experience, strongly preferred") instead of

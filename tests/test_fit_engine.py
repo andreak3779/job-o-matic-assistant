@@ -726,6 +726,13 @@ def test_other_api_wording_is_not_integration_work(bullet: str) -> None:
     assert row.status == "gap"
 
 
+@pytest.mark.parametrize("asked", ["PL/SQL", "Oracle PL/SQL"])
+def test_sql_work_does_not_meet_a_pl_sql_requirement(asked: str) -> None:
+    profile = _worked("Wrote SQL stored procedures")
+    (row,) = rate_fit(required=[asked], nice_to_have=[], profile=profile).required
+    assert row.status == "gap"
+
+
 # ── Prose requirements ──────────────────────────────────────────────────────
 # Sentence-style requirements ("Solid backend programming experience in C#/.NET,
 # or a comparable language such as Java") used to be chopped into fragments, each
