@@ -61,3 +61,4 @@ status below says so.
 | [0045](0045-personal-reference-material-lives-in-the-vault.md) | Reference material that describes the candidate lives in the vault; the repo keeps a template and a fictional example | Accepted |
 | [0046](0046-one-current-draft-per-platform.md) | One current draft per platform, committed to the vault by the generator | Accepted |
 | [0047](0047-evidence-grouped-by-source.md) | Evidence results are listed as work, portfolio and coursework, with the profile's overview-only and rudimentary marks | Accepted |
+| [0048](0048-higher-bar-without-a-searched-word.md) | A retrieval result that holds none of the searched words needs a higher score | Accepted |

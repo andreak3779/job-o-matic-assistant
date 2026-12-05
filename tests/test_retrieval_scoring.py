@@ -42,6 +42,11 @@ def test_tokens_of_nothing_is_empty():
     assert scoring.tokens("the and with") == set()
 
 
+def test_tokens_fold_the_plural_of_api_but_leave_other_words_ending_in_is():
+    assert scoring.tokens("REST APIs") == {"rest", "api"}
+    assert scoring.tokens("Redis analysis") == {"redis", "analysis"}
+
+
 # ── keyword_score ────────────────────────────────────────────────────────────
 
 
@@ -103,7 +108,9 @@ def test_rank_drops_everything_under_the_cutoff_so_empty_means_no_evidence():
 
 
 def test_a_score_exactly_at_the_cutoff_is_kept():
-    hits = scoring.rank("zzz", [(_chunk("a", "words"), 0.60)], k=3, min_score=0.60)
+    hits = scoring.rank(
+        "words", [(_chunk("a", "words"), 0.60)], k=3, min_score=0.60, keyword_weight=0.0
+    )
     assert [h.chunk.id for h in hits] == ["a"]
 
 
@@ -126,3 +133,71 @@ def test_ties_do_not_depend_on_the_order_of_the_input():
 
 def test_rank_of_no_candidates_is_empty():
     assert scoring.rank("anything", [], k=3) == []
+
+
+# ── a candidate that holds none of the searched words (ADR 0048) ─────────────
+
+
+def _ids(hits) -> list[str]:
+    return [h.chunk.id for h in hits]
+
+
+def test_a_candidate_with_none_of_the_words_needs_a_higher_score():
+    candidates = [(_chunk("under", "other"), 0.67), (_chunk("at", "other"), 0.68)]
+    assert _ids(scoring.rank("java", candidates, k=3, min_score=0.60)) == ["at"]
+
+
+def test_one_of_the_words_is_enough_for_the_ordinary_cutoff():
+    hits = scoring.rank("java spring", [(_chunk("a", "java"), 0.55)], k=3, min_score=0.60)
+    assert _ids(hits) == ["a"]  # 0.55 + 0.15 * 0.5
+
+
+def test_a_dropped_candidate_does_not_use_up_a_place():
+    candidates = [(_chunk("bare", "other"), 0.67), (_chunk("word", "java"), 0.50)]
+    hits = scoring.rank("java", candidates, k=1, min_score=0.60)
+    assert _ids(hits) == ["word"]  # 0.65, ranked below the dropped 0.67
+
+
+def test_the_higher_bar_follows_the_cutoff():
+    candidates = [(_chunk("under", "other"), 0.47), (_chunk("over", "other"), 0.49)]
+    assert _ids(scoring.rank("java", candidates, k=3, min_score=0.40)) == ["over"]
+
+
+def test_no_cutoff_still_keeps_everything():
+    assert _ids(scoring.rank("java", [(_chunk("a", "other"), 0.01)], min_score=-1.0)) == ["a"]
+
+
+def test_keyword_only_mode_has_no_higher_bar():
+    hits = scoring.rank("java", [(_chunk("a", "other"), 0.0)], min_score=0.0, semantic=False)
+    assert _ids(hits) == ["a"]
+
+
+# ── a narrower name holds the broader ones (ADR 0048) ────────────────────────
+
+
+@pytest.mark.parametrize(
+    ("query", "text"),
+    [
+        ("linux", "Administered an Ubuntu server"),
+        ("debian", "Administered an Ubuntu server"),
+        ("linux", "Packaged for Debian"),
+        ("linux", "Installed Zorin OS"),
+        ("ubuntu", "Installed Zorin OS"),
+    ],
+)
+def test_a_narrower_name_in_the_text_matches_a_broader_query(query: str, text: str):
+    hits = scoring.rank(query, [(_chunk("a", text), 0.55)], k=3, min_score=0.60)
+    assert [h.keyword for h in hits] == [1.0]
+
+
+@pytest.mark.parametrize(
+    ("query", "text"),
+    [
+        ("ubuntu", "Wrote Linux shell scripts"),
+        ("debian", "Wrote Linux shell scripts"),
+        ("zorin", "Administered an Ubuntu server"),
+    ],
+)
+def test_a_broader_name_does_not_match_a_narrower_query(query: str, text: str):
+    hits = scoring.rank(query, [(_chunk("a", text), 0.90)], k=3, min_score=0.0)
+    assert [h.keyword for h in hits] == [0.0]
