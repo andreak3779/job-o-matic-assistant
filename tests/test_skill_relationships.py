@@ -85,6 +85,12 @@ def test_a_listed_relationship_meets_the_requirement(wording: str, requirement: 
         ("secure coding", "api security"),
         ("OWASP", "api security"),
         ("OWASP", "vulnerability assessments"),
+        # ADR 0055: following guidance or reviewing code is not security testing
+        ("a security review against the OWASP Top 10", "penetration testing"),
+        ("OWASP guidance", "penetration testing"),
+        ("OWASP guidance", "vulnerability discovery"),
+        ("secure coding", "penetration testing"),
+        ("application security", "vulnerability discovery"),
     ],
 )
 def test_a_wording_does_not_meet_a_requirement_it_does_not_show(
