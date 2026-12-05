@@ -49,6 +49,10 @@ def _status(wording: str, requirement: str) -> str:
         ("gRPC", "protocol buffers"),
         ("REST API", "api design"),
         ("Azure VMs", "azure"),
+        ("the OWASP Top 10", "owasp"),
+        ("OWASP", "secure coding"),
+        ("a security review against the OWASP Top 10", "vulnerability assessments"),
+        ("API security", "secure coding"),
     ],
 )
 def test_a_listed_relationship_meets_the_requirement(wording: str, requirement: str) -> None:
@@ -73,6 +77,14 @@ def test_a_listed_relationship_meets_the_requirement(wording: str, requirement: 
         ("web application security", "api security"),
         ("API security", "web application security"),
         ("Protocol Buffers", "api design"),
+        # ADR 0054: only the name shows OWASP, and general security wording is not API security
+        ("secure coding", "owasp"),
+        ("API security", "owasp"),
+        ("application security", "owasp"),
+        ("penetration testing", "owasp"),
+        ("secure coding", "api security"),
+        ("OWASP", "api security"),
+        ("OWASP", "vulnerability assessments"),
     ],
 )
 def test_a_wording_does_not_meet_a_requirement_it_does_not_show(

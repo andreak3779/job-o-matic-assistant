@@ -62,7 +62,8 @@
     "unit testing": ["testing"],
     "integration testing": ["testing"],
     "grpc": ["api design", "protocol buffers"],
-    "graphql": ["api design"]
+    "graphql": ["api design"],
+    "review against the owasp": ["vulnerability assessment", "vulnerability assessments"]
   },
   "never": {
     "sql server": ["t-sql", "transact-sql", "tsql", "sybase"],
@@ -73,7 +74,10 @@
     "c#": [".net", "dotnet"],
     "integration testing": ["testing"],
     "web application security": ["api security"],
-    "api security": ["web application security", "application security", "web security"]
+    "api security": ["web application security", "application security", "web security", "owasp", "secure coding", "secure coding practices", "secure development"],
+    "owasp": ["secure coding", "secure coding practices", "secure development", "api security", "web application security", "application security", "web security", "vulnerability assessment", "vulnerability assessments", "vulnerability discovery", "penetration testing"],
+    "vulnerability assessment": ["owasp"],
+    "vulnerability assessments": ["owasp"]
   },
   "never_inside": {
     "sql server": ["sybase sql server"],

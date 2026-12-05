@@ -67,3 +67,4 @@ status below says so.
 | [0051](0051-arrangement-lines-and-slash-names.md) | A work-arrangement line is not a skill, and "PL/SQL" is one name | Accepted |
 | [0052](0052-list-rows-claim-evidenced-names.md) | A list requirement claims only the names with evidence | Accepted |
 | [0053](0053-shared-skill-links.md) | One list of how skill names relate, read by the rating and by search | Accepted |
+| [0054](0054-owasp-needs-its-name.md) | Only its name shows OWASP, and general security wording is not API security | Accepted |
