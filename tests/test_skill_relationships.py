@@ -1,0 +1,106 @@
+"""The shared list of how skill names relate (ADR 0053), as the fit rating and search read it."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from jobomatic import skill_links
+from jobomatic.fit.engine import rate_fit
+from jobomatic.profile.model import Profile
+from jobomatic.retrieval import scoring
+from tests.profile_fixtures import WorkExperience, make_profile
+
+
+def _worked(bullet: str) -> Profile:
+    role = WorkExperience(
+        title="Developer", company="Contoso", location="", dates="2020", bullets=[bullet]
+    )
+    return make_profile(experience=[role], portfolio_projects=[], ats_keywords={})
+
+
+def _status(wording: str, requirement: str) -> str:
+    (row,) = rate_fit([requirement], [], _worked(f"Worked with {wording} daily")).required
+    return row.status
+
+
+@pytest.mark.parametrize(
+    "wording,requirement",
+    [
+        ("Zorin OS", "linux"),
+        ("Podman", "containers"),
+        ("AKS", "kubernetes"),
+        ("K8s", "kubernetes"),
+        ("EF Core", "orm"),
+        ("WinForms", "windows forms"),
+        ("Azure AD", "microsoft entra id"),
+        ("Sybase", "sql"),
+        ("Sybase", "t-sql"),
+        ("SQL Server", "t-sql"),
+        ("Sybase and Microsoft SQL Server", "sql server"),
+        ("MongoDB", "nosql"),
+        (".NET 8", ".net core"),
+        ("xUnit", "testing"),
+        ("Karma", "unit testing"),
+        ("integration testing", "testing"),
+        ("gRPC", "api design"),
+        ("GraphQL", "api design"),
+        ("gRPC", "protocol buffers"),
+        ("REST API", "api design"),
+        ("Azure VMs", "azure"),
+    ],
+)
+def test_a_listed_relationship_meets_the_requirement(wording: str, requirement: str) -> None:
+    assert _status(wording, requirement) == "match"
+
+
+@pytest.mark.parametrize(
+    "wording,requirement",
+    [
+        ("Sybase SQL Server", "sql server"),
+        ("T-SQL", "sql server"),
+        ("containers", "docker"),
+        ("NoSQL", "mongodb"),
+        ("Azure DevOps", "azure"),
+        ("GitHub Copilot", "git"),
+        (".NET Framework 4.8", ".net core"),
+        (".NET Framework", "asp.net core"),
+        (".NET", "c#"),
+        ("REST API", "asp.net core web api"),
+        ("Web API", "asp.net core web api"),
+        ("testing", "integration testing"),
+        ("web application security", "api security"),
+        ("API security", "web application security"),
+        ("Protocol Buffers", "api design"),
+    ],
+)
+def test_a_wording_does_not_meet_a_requirement_it_does_not_show(
+    wording: str, requirement: str
+) -> None:
+    # not as work: the test profile's own skill list may still show it as coursework
+    assert _status(wording, requirement) != "match"
+
+
+def test_search_holds_a_broader_name_only_when_the_query_asks_for_it() -> None:
+    text = "an app storing data in sqlite"
+    assert "sql" in scoring._words_held(text, skill_links.names_asked("sql"))
+    assert "sql" not in scoring._words_held(text, skill_links.names_asked("sql server"))
+    assert "linux" in scoring._words_held("ran zorin os", skill_links.names_asked("linux admin"))
+    assert "zorin" not in scoring._words_held("ran linux", skill_links.names_asked("zorin os"))
+
+
+@pytest.mark.parametrize(
+    "raw,message",
+    [
+        ('{"same": [["a", "b"], ["b", "c"]]}', "twice"),
+        ('{"same": [[]]}', "non-empty list"),
+        ('{"shows": []}', "must be an object"),
+        ('{"never": {"a": "b"}}', "non-empty list"),
+    ],
+)
+def test_a_bad_entry_fails_loudly(tmp_path: Path, raw: str, message: str) -> None:
+    path = tmp_path / "links.json"
+    path.write_text(raw, encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        skill_links.load(path)

@@ -11,7 +11,7 @@ status: ok
 | sql server | ✅ | Meridian Benefits Group, production |
 | entity framework core | ✅ | Meridian Benefits Group, production |
 | rest api design | ✅ | Meridian Benefits Group, production |
-| azure | ✅ | Aerotech Industries Ltd., production |
+| azure | 🟡 | coursework or self-study |
 | ci/cd | ✅ | Meridian Benefits Group, production |
 | agile / scrum | ✅ | work: agile (Vantage Technology Solutions); coursework: scrum |
 
@@ -28,7 +28,7 @@ status: ok
 - Level — senior title — check this yourself: Senior Full-Stack .NET Developer
 
 **Fit Rating: Pass**
-Outside job-search constraints — Quebec-based role (Montreal, QC) — Quebec is excluded. Skills alone would rate Strong: All 9 required skills covered (0 course/portfolio-only); 4 nice-to-have(s) present.
+Outside job-search constraints — Quebec-based role (Montreal, QC) — Quebec is excluded. Skills alone would rate Strong: All 9 required skills covered (1 course/portfolio-only); 4 nice-to-have(s) present.
 
 **Location & work arrangement**
 - 🚫 Quebec-based role (Montreal, QC) — Quebec is excluded

@@ -66,3 +66,4 @@ status below says so.
 | [0050](0050-integration-wording-and-name-variants.md) | Integration work, "SOA" and plural "APIs" are matched | Accepted |
 | [0051](0051-arrangement-lines-and-slash-names.md) | A work-arrangement line is not a skill, and "PL/SQL" is one name | Accepted |
 | [0052](0052-list-rows-claim-evidenced-names.md) | A list requirement claims only the names with evidence | Accepted |
+| [0053](0053-shared-skill-links.md) | One list of how skill names relate, read by the rating and by search | Accepted |

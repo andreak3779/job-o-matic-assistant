@@ -1,6 +1,6 @@
 status: ok
 --- text
-Fit Rating: Strong — All 9 required skills covered (0 course/portfolio-only); 4 nice-to-have(s) present.
+Fit Rating: Strong — All 9 required skills covered (1 course/portfolio-only); 4 nice-to-have(s) present.
 Logged as drafted (not applied): application <TODAY>_northgate-insurance-group_senior-full-stack-net-developer
 Wrote <TMP>/out/cover.docx
 Wrote <TMP>/out/cover.docx.meta.json
@@ -21,7 +21,6 @@ non-empty
   "fit_rating": "Strong",
   "command": "<COMMAND>",
   "evidence_sources": [
-    "Aerotech Industries Ltd.",
     "Meridian Benefits Group",
     "Vantage Technology Solutions"
   ],

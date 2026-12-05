@@ -331,9 +331,7 @@ class TestAliasRegistry:
         assert aliases == {}
 
     def test_expand_terms_uses_loaded_aliases(self) -> None:
-        terms = _expand_terms("c#")
-        assert ".net" in terms
-        assert "dotnet" in terms
+        assert "claude code" in _expand_terms("claudecode")
 
     def test_all_values_are_nonempty_lists_of_strings(self) -> None:
         aliases = _load_aliases()
@@ -1145,7 +1143,8 @@ def test_the_python_row_is_not_matched_through_the_word_work() -> None:
 
 def test_cloud_native_is_met_by_azure_but_azure_is_not_met_by_cloud_native() -> None:
     result = _rated(["cloud-native", "Azure"])
-    assert result.required[0].status == "match"
+    # the demo profile's only Azure work wording is "Azure DevOps", which is not Azure (ADR 0053)
+    assert [row.status for row in result.required] == ["course", "course"]
     assert "via" in result.required[0].evidence
 
 
