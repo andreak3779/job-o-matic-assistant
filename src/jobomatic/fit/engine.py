@@ -52,6 +52,15 @@ class SkillMatch:
     """The status the rating counts when it differs from the evidence: one production tool out of a
     "some of" list is truthfully ``match`` but counts as 🟡."""
 
+    listed: tuple[SkillMatch, ...] = ()
+    """The names of a list requirement whose names do not all share one kind of evidence, each
+    rated on its own (ADR 0052). ``skill`` then names only those that share the evidence shown."""
+
+    @property
+    def asked(self) -> str:
+        """The requirement with every name it lists, whether or not a name has evidence."""
+        return " / ".join(m.skill for m in self.listed) if self.listed else self.skill
+
     @property
     def rating_status(self) -> MatchStatus:
         """What the rating and the fit table count: ``rated_as`` when set, else ``status``."""
@@ -186,7 +195,11 @@ class FitResult:
         line so labels stay short and sidecars remain readable.
         """
         labels: set[str] = set()
-        for m in self.required + self.nice_to_have:
+        rows: list[SkillMatch] = []
+        for row in self.required + self.nice_to_have:
+            # a list row's evidence may join several sources: take each name's own
+            rows.extend((n for n in row.listed if n.status == row.status) if row.listed else [row])
+        for m in rows:
             if not m.is_grounded:
                 continue
             raw = (m.evidence or "").strip()
@@ -698,6 +711,45 @@ def _classify_some_of(
     )
 
 
+def _without_phrase(evidence: str) -> str:
+    """``evidence`` less the "[matched phrase]" a sentence rating appends."""
+    return evidence.split(" [")[0]
+
+
+def _one_source_line(evidence: list[str]) -> str:
+    """One evidence string for several names: "Contoso: production" and "Fabrikam: production"
+    become "Contoso and Fabrikam: production"."""
+    sources = list(dict.fromkeys(_without_phrase(e) for e in evidence))
+    if len(sources) == 1 or not all(":" in s for s in sources):
+        return sources[0]
+    labels = [s.rsplit(":", 1)[0] for s in sources]
+    kind = sources[0].rsplit(":", 1)[1]
+    return f"{', '.join(labels[:-1])} and {labels[-1]}:{kind}"
+
+
+def _name_only_the_evidenced(
+    match: SkillMatch, profile: Profile, back_end_skills: frozenset[str]
+) -> SkillMatch:
+    """An "A / B" requirement naming only the names that have the kind of evidence it shows
+    (ADR 0052), so a document never gives one name's work experience to the rest. The status, and
+    so the rating, does not change."""
+    rows = tuple(
+        _classify_one(name, profile, back_end_skills=back_end_skills)
+        for name in dict.fromkeys(match.skill.split(" / "))
+    )
+    best = [m for m in rows if m.status == match.status]
+    if match.status == "gap" or not best:
+        return match
+    if len(best) == len(rows) and len({_without_phrase(m.evidence) for m in rows}) == 1:
+        return match
+    return replace(
+        match,
+        skill=" / ".join(m.skill for m in best),
+        evidence=_one_source_line([m.evidence for m in best]),
+        listed=rows,
+    )
+
+
 def _classify(
     skill: str,
     profile: Profile,
@@ -706,6 +758,18 @@ def _classify(
 ) -> SkillMatch:
     if (names := some_of_members(skill)) is not None:
         return _classify_some_of(skill, names, profile, back_end_skills)
+    match = _classify_one(skill, profile, original, back_end_skills)
+    if " / " in skill:
+        return _name_only_the_evidenced(match, profile, back_end_skills)
+    return match
+
+
+def _classify_one(
+    skill: str,
+    profile: Profile,
+    original: str | None = None,
+    back_end_skills: frozenset[str] = frozenset(),
+) -> SkillMatch:
     back_end = _asked_on_back_end(skill, back_end_skills)
     parts = umbrella_parts(skill)
     if parts is not None:
@@ -963,11 +1027,40 @@ def row_label(match: SkillMatch) -> str:
     """The requirement's name in a table: a "some of" row says how many names it stands for."""
     if match.members:
         return f"some of {len(match.members)} listed"
-    return match.skill
+    return match.asked
+
+
+_LEVEL_LABELS: tuple[tuple[MatchStatus, str], ...] = (
+    ("match", "work"),
+    ("portfolio", "portfolio"),
+    ("course", "coursework"),
+    ("legacy", "old history"),
+    ("gap", "none"),
+)
+
+
+def _by_level(listed: tuple[SkillMatch, ...]) -> str:
+    """ "work: git (Contoso); coursework: terraform": which listed names have which evidence."""
+    parts = []
+    for status, label in _LEVEL_LABELS:
+        names = []
+        for m in listed:
+            if m.status != status:
+                continue
+            # only work and portfolio name their source: old history stays unnamed
+            grounded = m.is_grounded and ":" in m.evidence
+            source = f" ({m.evidence.rsplit(':', 1)[0]})" if grounded else ""
+            names.append(f"{m.skill}{source}")
+        if names:
+            parts.append(f"{label}: {', '.join(names)}")
+    return "; ".join(parts)
 
 
 def row_evidence(match: SkillMatch, evidence: str) -> str:
-    """``evidence`` for a table row: a "some of" row counts its names instead."""
+    """``evidence`` for a table row: a "some of" row counts its names instead, and a list row
+    says which names have which evidence."""
+    if match.listed:
+        return _by_level(match.listed)
     if not match.members:
         return evidence
     production = sum(1 for m in match.members if m.status == "match")

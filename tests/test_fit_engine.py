@@ -16,6 +16,8 @@ from jobomatic.fit.engine import (
     humanize_evidence,
     rate_fit,
     render_fit_table,
+    row_evidence,
+    row_label,
     skill_match_terms,
 )
 from jobomatic.profile.model import Gap, Profile
@@ -132,7 +134,7 @@ def test_alias_matching_expands_co_occurring_terms() -> None:
         nice_to_have=["kubernetes / container orchestration"],
         profile=profile,
     )
-    statuses = {m.skill: m.status for m in result.required + result.nice_to_have}
+    statuses = {m.asked: m.status for m in result.required + result.nice_to_have}
     assert statuses["c# / .net core / asp.net core web api"] != "gap"
     assert statuses["legacy system modernization"] != "gap"
     assert statuses["docker"] != "gap"
@@ -731,6 +733,46 @@ def test_sql_work_does_not_meet_a_pl_sql_requirement(asked: str) -> None:
     profile = _worked("Wrote SQL stored procedures")
     (row,) = rate_fit(required=[asked], nice_to_have=[], profile=profile).required
     assert row.status == "gap"
+
+
+# ADR 0052: an "A / B" requirement claims only the names that have the evidence it shows.
+def _two_employers_and_a_course():
+    roles = [
+        WorkExperience(title="Developer", company=c, location="", dates="2020", bullets=[b])
+        for c, b in (("Contoso", "Used Git daily"), ("Fabrikam", "Built CI/CD pipelines"))
+    ]
+    return _minimal_profile(
+        experience=roles, portfolio_projects=[], ats_keywords={"cloud": ["Terraform"]}
+    )
+
+
+def test_a_list_row_names_only_the_evidenced_names_and_keeps_its_rating() -> None:
+    result = rate_fit(
+        required=["git / ci/cd / terraform / pulumi"],
+        nice_to_have=[],
+        profile=_two_employers_and_a_course(),
+    )
+    (row,) = result.required
+    assert (row.skill, row.status) == ("git / ci/cd", "match")
+    assert row.evidence == "Contoso and Fabrikam: production"
+    assert [(m.skill, m.status) for m in row.listed] == [
+        ("git", "match"),
+        ("ci/cd", "match"),
+        ("terraform", "course"),
+        ("pulumi", "gap"),
+    ]
+    assert row_label(row) == "git / ci/cd / terraform / pulumi"
+    assert row_evidence(row, row.evidence) == (
+        "work: git (Contoso), ci/cd (Fabrikam); coursework: terraform; none: pulumi"
+    )
+    assert result.evidence_sources() == ["Contoso", "Fabrikam"]
+
+
+@pytest.mark.parametrize("asked", ["git / used git", "pulumi / nomad"])
+def test_a_list_row_with_one_kind_of_evidence_is_unchanged(asked: str) -> None:
+    profile = _two_employers_and_a_course()
+    (row,) = rate_fit(required=[asked], nice_to_have=[], profile=profile).required
+    assert (row.skill, row.listed) == (asked, ())
 
 
 # ── Prose requirements ──────────────────────────────────────────────────────

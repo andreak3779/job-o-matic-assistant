@@ -65,3 +65,4 @@ status below says so.
 | [0049](0049-neighbouring-skills-are-not-the-same-skill.md) | A broader or neighbouring wording is not the same skill | Accepted |
 | [0050](0050-integration-wording-and-name-variants.md) | Integration work, "SOA" and plural "APIs" are matched | Accepted |
 | [0051](0051-arrangement-lines-and-slash-names.md) | A work-arrangement line is not a skill, and "PL/SQL" is one name | Accepted |
+| [0052](0052-list-rows-claim-evidenced-names.md) | A list requirement claims only the names with evidence | Accepted |

@@ -13,7 +13,7 @@ status: ok
 | rest api design | ✅ | Meridian Benefits Group, production |
 | azure | ✅ | Aerotech Industries Ltd., production |
 | ci/cd | ✅ | Meridian Benefits Group, production |
-| agile / scrum | ✅ | Vantage Technology Solutions, production |
+| agile / scrum | ✅ | work: agile (Vantage Technology Solutions); coursework: scrum |
 
 **Nice-to-Haves**
 | Skill | Status | Evidence |
