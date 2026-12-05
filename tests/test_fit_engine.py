@@ -691,6 +691,41 @@ def test_registered_synonyms_resolve_to_profile_evidence(jd_skill: str, profile_
     assert result.required[0].status == "course"
 
 
+# ADR 0050: integration work is worded in many ways, and short and plural names are the same name.
+def _worked(bullet: str):
+    role = WorkExperience(
+        title="Developer", company="Contoso", location="", dates="2020", bullets=[bullet]
+    )
+    return _minimal_profile(experience=[role], portfolio_projects=[], ats_keywords={})
+
+
+@pytest.mark.parametrize(
+    "asked,bullet",
+    [
+        ("API integration", "Integrated desktop applications with third-party APIs"),
+        ("API integrations", "Built integrations with third-party APIs"),
+        ("Third-party integrations", "Integrated web services with third-party Web APIs"),
+        ("third party integrations", "Owned a third-party integration for billing"),
+        ("REST APIs", "Developed RESTful APIs"),
+        ("SOA", "Worked in a service-oriented architecture"),
+        ("service oriented architecture", "Worked in a service-oriented architecture"),
+    ],
+)
+def test_integration_and_spelling_variants_meet_the_requirement(asked: str, bullet: str) -> None:
+    (row,) = rate_fit(required=[asked], nice_to_have=[], profile=_worked(bullet)).required
+    assert row.status == "match"
+
+
+@pytest.mark.parametrize(
+    "bullet",
+    ["Built a prototype against a third-party REST API", "Developed internal APIs"],
+)
+def test_other_api_wording_is_not_integration_work(bullet: str) -> None:
+    profile = _worked(bullet)
+    (row,) = rate_fit(required=["API integration"], nice_to_have=[], profile=profile).required
+    assert row.status == "gap"
+
+
 # ── Prose requirements ──────────────────────────────────────────────────────
 # Sentence-style requirements ("Solid backend programming experience in C#/.NET,
 # or a comparable language such as Java") used to be chopped into fragments, each
