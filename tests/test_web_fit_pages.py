@@ -169,3 +169,13 @@ def test_the_profile_page_changes_nothing(browser: Browser) -> None:
     before = {p: p.read_bytes() for p in profile_dir.rglob("*") if p.is_file()}
     browser.post("/profile")
     assert before == {p: p.read_bytes() for p in profile_dir.rglob("*") if p.is_file()}
+
+
+def test_a_list_with_mixed_evidence_shows_every_name(browser: Browser) -> None:
+    posting = _posting(STRONG)
+    fit = fit_check.run(posting).data.fit
+    row = next(m for m in [*fit.required, *fit.nice_to_have] if m.listed)
+    page = _page(browser.post("/fit", {"posting": posting}))
+    assert html.escape(row.asked) in page and "Met by any one name listed." in page
+    for part in row.listed:
+        assert f"listed:</span> {html.escape(part.skill)}" in page

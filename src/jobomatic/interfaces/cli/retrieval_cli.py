@@ -111,7 +111,7 @@ def _skills_for(target: str, include_all: bool) -> list[tuple[str, str]]:
 
     fit = rate_parsed_jd(parsed, profile)
     matches = fit.required if include_all else fit.ungrounded_required
-    return [(m.skill, m.status) for m in matches]
+    return [(m.asked, m.status) for m in matches]
 
 
 def run(args: argparse.Namespace) -> int:

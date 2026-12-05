@@ -46,7 +46,10 @@ from jobomatic.results import CommandResult, Message, emit
 
 def _display_skill(skill: str, parsed: Any) -> str:
     """Return the skill as the JD wrote it (``.NET``, ``SQL Server``), not the lower-cased match key."""
-    originals = {o.lower(): o for o in parsed.required + parsed.nice_to_have}
+    asked = parsed.required + parsed.nice_to_have
+    # each name of an "A / B" entry too: a list row names only the evidenced ones (ADR 0052)
+    originals = {part.lower(): part for entry in asked for part in entry.split(" / ")}
+    originals |= {o.lower(): o for o in asked}
     parts = skill.lower().split(" / ")
     if skill.lower() in originals:
         skill = originals[skill.lower()]
