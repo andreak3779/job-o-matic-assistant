@@ -2,13 +2,13 @@
 
 The author wrote this module; Claude Code reviews it. The additions of ADR 0048 (the broader
 names, the higher bar without a searched word and the plural of "api") were written by Claude Code
-at the author's request.
+at the author's request, as was the change to the shared skill list (ADR 0053).
 The old implementation is ``shared/evidence.py`` (``_tokens``, ``keyword_score``, ``search``), now
 only in git history: ``git show main:shared/evidence.py``;
 ADR 0012 explains why it looks the way it does. Do not copy it line by line. Write it from the
 spec below, then compare.
 
-Pure function of its inputs: no I/O, no models (ADR 0016, 0019). The store has already done
+Pure function of its inputs and the shipped skill list: no other I/O, no models (ADR 0016, 0019). The store has already done
 the vector search, so each candidate arrives with its cosine similarity (0..1, higher is closer).
 
 Spec
@@ -27,10 +27,12 @@ Spec
     For each ``(chunk, similarity)`` candidate compute the keyword score of ``query`` against
     ``chunk.text``, then the combined score.
 
-    A narrower name also holds the broader ones (ADR 0048). The chain is Linux, then Debian, then
-    Ubuntu, then Zorin OS: text naming "ubuntu" also holds "debian" and "linux", and text naming
-    "zorin" holds all three. It works one way only, and on the chunk's words only: a query for
-    "ubuntu" is not matched by text that says "linux".
+    A skill's text also holds its other names and the broader names it shows (ADR 0048, 0053),
+    from the shared ``jobomatic.skill_links`` list the fit rating reads: text naming "ubuntu" also
+    holds "debian" and "linux", and text naming "k8s" holds "kubernetes". Broader names work one
+    way only, and on the chunk's words only: a query for "ubuntu" is not matched by text that
+    says "linux". They count only when the query asks for that name: text that says "SQLite"
+    holds "sql" for a "sql" search, but not for a "sql server" search.
 
     The combined score:
 
@@ -60,6 +62,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 
+from jobomatic import skill_links
 from jobomatic.retrieval.model import Chunk, Hit
 
 # Tuned against tests/fixtures/evidence_eval_queries.json (ADR 0012).
@@ -67,13 +70,6 @@ DEFAULT_KEYWORD_WEIGHT = 0.15
 DEFAULT_MIN_SCORE = 0.60
 # How far above the cutoff a chunk with none of the searched words must score (ADR 0048).
 DEFAULT_NO_WORD_MARGIN = 0.08
-
-# What each narrower name also holds, one way only (ADR 0048): Linux, Debian, Ubuntu, Zorin OS.
-_BROADER_NAMES = {
-    "debian": {"linux"},
-    "ubuntu": {"debian", "linux"},
-    "zorin": {"ubuntu", "debian", "linux"},
-}
 
 _STOPWORDS = {
     # articles, prepositions, conjunctions, pronouns
@@ -203,9 +199,11 @@ def tokens(text: str) -> set[str]:
     return result
 
 
-def _with_broader_names(words: set[str]) -> set[str]:
-    """``words`` and the broader names that they also hold: "ubuntu" holds "linux"."""
-    return words.union(*(_BROADER_NAMES.get(word, set()) for word in words))
+def _words_held(text: str, asked: set[str]) -> set[str]:
+    """The words of ``text``, and those of each ``asked`` name that its skills also hold:
+    "ubuntu" holds "linux"."""
+    held = skill_links.names_also_held(text.lower()) & asked
+    return tokens(text).union(*map(tokens, held))
 
 
 def keyword_score(query_tokens: set[str], doc_tokens: set[str]) -> float:
@@ -245,10 +243,11 @@ def rank(
     """
     # Tokenize the query once, outside the loop.
     query_tokens = tokens(query)
+    asked = skill_links.names_asked(query.lower())
 
     hits: list[Hit] = []
     for chunk, similarity in candidates:
-        keyword = keyword_score(query_tokens, _with_broader_names(tokens(chunk.text)))
+        keyword = keyword_score(query_tokens, _words_held(chunk.text, asked))
         score = similarity + keyword_weight * keyword if semantic else keyword
         cutoff = min_score
         if semantic and not keyword:

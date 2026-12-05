@@ -187,13 +187,24 @@ def _assert_docx_created(out_file: Path) -> None:
 
 def test_generate_resume_writes_docx(tmp_path: Path) -> None:
     out_file = tmp_path / "resume.docx"
-    assert _run_cli_command("generate-resume", out_file) == 0
+    # sample-jd.md rates "Worth a try" on the demo profile, so the gate needs the yes
+    argv = ["generate-resume", str(FIXTURE_JD), "--company", "SampleCo", "--out", str(out_file)]
+    assert cli_main([*argv, "--confirm-gaps"]) == 0
     _assert_docx_created(out_file)
 
 
 def test_generate_cover_letter_writes_docx(tmp_path: Path) -> None:
     out_file = tmp_path / "cover.docx"
-    assert _run_cli_command("generate-cover-letter", out_file) == 0
+    # sample-jd.md rates "Worth a try" on the demo profile, so the gate needs the yes
+    argv = [
+        "generate-cover-letter",
+        str(FIXTURE_JD),
+        "--company",
+        "SampleCo",
+        "--out",
+        str(out_file),
+    ]
+    assert cli_main([*argv, "--confirm-gaps"]) == 0
     _assert_docx_created(out_file)
 
 
@@ -382,7 +393,7 @@ def test_generate_learning_plan_writes_pdf(tmp_path: Path) -> None:
         # Azure Functions, Cosmos DB)" was chopped into fragments that matched
         # nothing (a false gap). Rated as one requirement it is covered, which
         # leaves 2 course/portfolio-only required skills and 9 nice-to-haves.
-        ("sample-jd.md", "Strong"),
+        ("sample-jd.md", "Worth a try"),
         ("data-engineer-jd.md", "Pass"),
         # Two upstream bugs previously inflated this rating:
         # (1) _extract_experience_sections (the old markdown parser) used
@@ -452,7 +463,8 @@ def test_fit_check_scores_a_sentence_style_posting_instead_of_failing_it(capsys)
     assert fit_check_main([str(FIXTURES_DIR / "prose-qualifications-jd.md")]) == 0
     out = capsys.readouterr().out
     assert "| c# | ✅ |" in out
-    assert "| azure | ✅ |" in out
+    # the demo profile names Azure at work only as "Azure DevOps" (ADR 0053)
+    assert "| azure | 🟡 |" in out
     assert "No required skills provided" not in out
     assert "genuine gaps in required skills — critical mismatch" not in out
     assert "**Soft requirements**" in out

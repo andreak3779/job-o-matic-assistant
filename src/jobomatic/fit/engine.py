@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
 
+from jobomatic import skill_links
 from jobomatic.fit.gap_coaching import GapCoachingEntry
 from jobomatic.fit.location import LocationAssessment
 from jobomatic.fit.parser import ParsedJD, is_prose_requirement
@@ -506,6 +507,10 @@ def _expand_terms(skill: str) -> list[str]:
             terms.extend([key] + aliases)
     terms.extend(_ONE_WAY.get(skill, []))
     terms.extend(satisfied_by(skill))
+    # the other names and the narrower skills of the shared list (ADR 0053)
+    terms.extend(skill_links.met_by(skill))
+    never = skill_links.never_met_by(skill)
+    terms = [term for term in terms if term == skill or term not in never]
     # "REST APIs" asks for the same thing as "REST API" (ADR 0050).
     if skill.endswith(" apis"):
         terms.extend(_expand_terms(skill[:-1]))
@@ -517,8 +522,9 @@ def _match_terms(terms: list[str], haystack: str) -> bool:
     for term in terms:
         if len(term) <= 1:
             continue
+        searched = skill_links.without_longer_names(term, haystack)
         # Whole-token match: "rag" must not hit "storage", "ci" must not hit "Acme".
-        if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?:e?s)?(?![a-z0-9])", haystack):
+        if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?:e?s)?(?![a-z0-9])", searched):
             return True
     return False
 
