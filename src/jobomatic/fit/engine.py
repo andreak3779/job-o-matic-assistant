@@ -492,6 +492,9 @@ def _expand_terms(skill: str) -> list[str]:
             terms.extend([key] + aliases)
     terms.extend(_ONE_WAY.get(skill, []))
     terms.extend(satisfied_by(skill))
+    # "REST APIs" asks for the same thing as "REST API" (ADR 0050).
+    if skill.endswith(" apis"):
+        terms.extend(_expand_terms(skill[:-1]))
     return list(dict.fromkeys(terms))
 
 

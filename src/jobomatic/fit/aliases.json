@@ -16,10 +16,17 @@
     "azure ai / openai integration": ["azure ai", "openai", "ai services", "openai integration"],
     "rest api design and microservices architecture": ["rest api", "api design", "microservices"],
     "mvp architectures": ["mvp", "model-view-presenter"],
+    "api integration": ["with third-party api", "with third-party web api", "third-party api integration", "third-party integration"],
+    "api integrations": ["with third-party api", "with third-party web api", "third-party api integration", "third-party integration"],
+    "third-party integrations": ["with third-party api", "with third-party web api", "third-party api integration", "third-party integration"],
+    "third party integrations": ["with third-party api", "with third-party web api", "third-party api integration", "third-party integration"],
+    "third-party api integration": ["with third-party api", "with third-party web api", "third-party api integration", "third-party integration"],
+    "third-party api integrations": ["with third-party api", "with third-party web api", "third-party api integration", "third-party integration"],
     "message queue": ["rabbitmq", "service bus"],
     "message queues": ["rabbitmq", "service bus"]
   },
   "aliases": {
+    "soa": ["service-oriented architecture", "service oriented architecture"],
     "claudecode": ["claude code"],
     "windows communication foundation": ["wcf"],
     "windows presentation foundation": ["wpf"],
