@@ -14,6 +14,7 @@ from jobomatic.fit.location import LocationAssessment
 from jobomatic.fit.parser import ParsedJD, is_prose_requirement
 from jobomatic.fit.soft_requirements import LABELS, SoftRequirement, with_education_on_file
 from jobomatic.fit.terms import (
+    NAME_SLASH,
     extract_skill_terms,
     satisfied_by,
     some_of_members,
@@ -480,7 +481,7 @@ def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tupl
 
 def _split_compound(skill: str) -> list[str]:
     """Break compound phrases on '/', ';', 'and', 'or' to allow partial matches."""
-    pieces = re.split(r"[/;]|\s+or\s+|\s+and\s+", skill)
+    pieces = re.split(NAME_SLASH + r"|;|\s+or\s+|\s+and\s+", skill)
     return [strip_skill_punctuation(p) for p in pieces if len(p.strip()) > 1]
 
 

@@ -334,6 +334,17 @@ def load_subsumed(
     return result
 
 
+# A slash that separates two names. The slash inside "PL/SQL", "PL/pgSQL" or "TCP/IP" is part of
+# one name (ADR 0051).
+NAME_SLASH = (
+    r"(?!(?<=(?i:\bpl))/(?i:(?:pg)?sql\b))"
+    r"(?!(?<=(?i:\btcp))/(?i:ip\b))/"
+)
+# The same for splitting a posting line, where "CI/CD" is also one name (ADR 0009). The engine
+# still reads its two halves, so "CI/CD with GitHub Actions" keeps matching.
+LINE_SLASH = r"(?<!(?i:\bci))" + NAME_SLASH + r"(?!(?i:cd\b))"
+
+
 def strip_skill_punctuation(text: str) -> str:
     """``text`` without the spaces and punctuation around it, keeping the dot of ".NET".
 

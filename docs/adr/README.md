@@ -64,3 +64,4 @@ status below says so.
 | [0048](0048-higher-bar-without-a-searched-word.md) | A retrieval result that holds none of the searched words needs a higher score | Accepted |
 | [0049](0049-neighbouring-skills-are-not-the-same-skill.md) | A broader or neighbouring wording is not the same skill | Accepted |
 | [0050](0050-integration-wording-and-name-variants.md) | Integration work, "SOA" and plural "APIs" are matched | Accepted |
+| [0051](0051-arrangement-lines-and-slash-names.md) | A work-arrangement line is not a skill, and "PL/SQL" is one name | Accepted |
