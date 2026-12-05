@@ -30,8 +30,10 @@ HYBRID_RECALL_AT_3_FLOOR = 18
 OWN_WORK_SHOWN_FLOOR = 13  # of 13 queries with work or portfolio evidence
 # Re-measured when results were grouped (ADR 0047): 37 of 45 returned items, from 35 of 37. Each
 # group fills its own places, so more relevant items show and the share of relevant ones is lower.
-RELEVANT_SHOWN_FLOOR = 37
-RELEVANT_SHARE_FLOOR = 0.82
+# Re-measured for the higher bar without a searched word (ADR 0048): 36 of 38. The one relevant
+# item lost says "ASP.NET" for the query ".net".
+RELEVANT_SHOWN_FLOOR = 36
+RELEVANT_SHARE_FLOOR = 0.94
 LEFT_EMPTY_FLOOR = 10  # of 10 queries that should return nothing
 
 

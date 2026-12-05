@@ -1,6 +1,8 @@
 """Hybrid scoring: turn candidate chunks into a ranked, cut-off list of hits.
 
-THIS MODULE IS WRITTEN BY THE AUTHOR, not generated. Claude Code reviews it.
+The author wrote this module; Claude Code reviews it. The additions of ADR 0048 (the broader
+names, the higher bar without a searched word and the plural of "api") were written by Claude Code
+at the author's request.
 The old implementation is ``shared/evidence.py`` (``_tokens``, ``keyword_score``, ``search``), now
 only in git history: ``git show main:shared/evidence.py``;
 ADR 0012 explains why it looks the way it does. Do not copy it line by line. Write it from the
@@ -15,14 +17,22 @@ Spec
     The set of searchable words in ``text``: lower-cased, split on anything that is not a letter,
     digit, ``#``, ``+`` or ``.`` (so "C#", "C++" and "ASP.NET" survive), with stop words dropped
     and plurals folded so "queries" and "query" match. Stop words are filler such as "the", "and",
-    "experience", "strong", "skills".
+    "experience", "strong", "skills". "APIs" folds to "api" (ADR 0048); words such as "redis"
+    and "analysis" stay as they are.
 
 ``keyword_score(query_tokens, doc_tokens)``
     The share of the query's tokens found in the document, 0..1. An empty query scores 0.
 
 ``rank(query, candidates, *, k, min_score, keyword_weight, semantic)``
     For each ``(chunk, similarity)`` candidate compute the keyword score of ``query`` against
-    ``chunk.text``, then the combined score:
+    ``chunk.text``, then the combined score.
+
+    A narrower name also holds the broader ones (ADR 0048). The chain is Linux, then Debian, then
+    Ubuntu, then Zorin OS: text naming "ubuntu" also holds "debian" and "linux", and text naming
+    "zorin" holds all three. It works one way only, and on the chunk's words only: a query for
+    "ubuntu" is not matched by text that says "linux".
+
+    The combined score:
 
     * ``semantic=True``  : ``similarity + keyword_weight * keyword``
     * ``semantic=False`` : ``keyword`` alone (the baseline the evaluation compares against;
@@ -31,6 +41,13 @@ Spec
     Drop anything scoring below ``min_score`` (an empty result must mean "no evidence found",
     not "least bad match"), sort best first (ties must not depend on input order), return at most
     ``k`` ``Hit`` objects with ``score``, ``semantic`` (the similarity) and ``keyword`` filled in.
+
+    A candidate that holds none of the query's words needs more (ADR 0048). When ``semantic=True``
+    and its keyword score is 0, it is kept only if it scores at least
+    ``min_score + DEFAULT_NO_WORD_MARGIN`` (0.08, so 0.68 by default). The bar
+    follows ``min_score``, so a caller that asks for no cutoff still gets everything. It applies
+    before the cut to ``k``: a dropped candidate must not use up a place. ``semantic=False`` is
+    not affected.
 
 Floor
 -----
@@ -48,6 +65,15 @@ from jobomatic.retrieval.model import Chunk, Hit
 # Tuned against tests/fixtures/evidence_eval_queries.json (ADR 0012).
 DEFAULT_KEYWORD_WEIGHT = 0.15
 DEFAULT_MIN_SCORE = 0.60
+# How far above the cutoff a chunk with none of the searched words must score (ADR 0048).
+DEFAULT_NO_WORD_MARGIN = 0.08
+
+# What each narrower name also holds, one way only (ADR 0048): Linux, Debian, Ubuntu, Zorin OS.
+_BROADER_NAMES = {
+    "debian": {"linux"},
+    "ubuntu": {"debian", "linux"},
+    "zorin": {"ubuntu", "debian", "linux"},
+}
 
 _STOPWORDS = {
     # articles, prepositions, conjunctions, pronouns
@@ -136,8 +162,11 @@ def _stem(word: str) -> str:
 
     ``"queries"`` becomes ``"query"`` and ``"indexes"`` becomes ``"index"``.
     Words ending in ``"ss"``, ``"us"`` or ``"is"`` are left alone, so
-    ``"class"``, ``"status"`` and ``"analysis"`` survive unchanged.
+    ``"class"``, ``"status"`` and ``"analysis"`` survive unchanged. ``"apis"`` is the one
+    exception: it becomes ``"api"`` (ADR 0048).
     """
+    if word == "apis":
+        return "api"
     if len(word) > 4 and word.endswith("ies"):
         return word[:-3] + "y"
     if len(word) > 4 and word.endswith(("sses", "xes", "ches", "shes")):
@@ -174,6 +203,11 @@ def tokens(text: str) -> set[str]:
     return result
 
 
+def _with_broader_names(words: set[str]) -> set[str]:
+    """``words`` and the broader names that they also hold: "ubuntu" holds "linux"."""
+    return words.union(*(_BROADER_NAMES.get(word, set()) for word in words))
+
+
 def keyword_score(query_tokens: set[str], doc_tokens: set[str]) -> float:
     """Return the share of ``query_tokens`` that also appear in ``doc_tokens`` (0..1).
 
@@ -196,13 +230,16 @@ def rank(
     """Rank candidates by a hybrid score and return at most ``k`` hits.
 
     For each ``(chunk, similarity)`` candidate the keyword score of the query
-    against ``chunk.text`` is combined with the similarity:
+    against ``chunk.text``, with the broader names its words hold, is combined
+    with the similarity:
 
     * ``semantic=True``  : ``similarity + keyword_weight * keyword``
     * ``semantic=False`` : ``keyword`` alone (similarity is ignored)
 
     Candidates scoring below ``min_score`` are dropped, so an empty result
-    means "no evidence found" and not "least bad match". The remaining hits
+    means "no evidence found" and not "least bad match". With ``semantic=True``
+    a candidate that holds none of the query's words must reach ``min_score``
+    plus ``DEFAULT_NO_WORD_MARGIN``. The remaining hits
     are sorted best first; ties are broken by chunk id, so the order does not
     depend on the order of the input.
     """
@@ -211,9 +248,12 @@ def rank(
 
     hits: list[Hit] = []
     for chunk, similarity in candidates:
-        keyword = keyword_score(query_tokens, tokens(chunk.text))
+        keyword = keyword_score(query_tokens, _with_broader_names(tokens(chunk.text)))
         score = similarity + keyword_weight * keyword if semantic else keyword
-        if score < min_score:
+        cutoff = min_score
+        if semantic and not keyword:
+            cutoff += DEFAULT_NO_WORD_MARGIN
+        if score < cutoff:
             continue
         hits.append(Hit(chunk=chunk, score=score, semantic=similarity, keyword=keyword))
 
