@@ -105,19 +105,66 @@ def search(
     hundred chunks an exhaustive search is exact and fast) and ``scoring.rank`` decides the order
     and the cutoff. ``semantic=False`` skips the embedding call and ranks on keywords alone.
     """
-    if semantic:
-        vector = normalize(embedder.embed([query], query=True)[0])
-        candidates = store.nearest(vector, limit=len(store.hashes()), kinds=kinds)
-    else:
-        candidates = [(c, 0.0) for c in store.chunks(kinds)]
     return scoring.rank(
         query,
-        candidates,
+        _candidates(store, query, embedder, semantic, kinds),
         k=k,
         min_score=min_score,
         keyword_weight=keyword_weight,
         semantic=semantic,
     )
+
+
+def _candidates(
+    store: IndexStore,
+    query: str,
+    embedder: Embedder,
+    semantic: bool,
+    kinds: frozenset[str] | None,
+) -> list[tuple[Chunk, float]]:
+    if not semantic:
+        return [(c, 0.0) for c in store.chunks(kinds)]
+    vector = normalize(embedder.embed([query], query=True)[0])
+    return store.nearest(vector, limit=len(store.hashes()), kinds=kinds)
+
+
+# How results are shown, strongest evidence first (ADR 0047).
+GROUPS: tuple[tuple[str, frozenset[str]], ...] = (
+    ("Work", frozenset({"experience", "story"})),
+    ("Portfolio", frozenset({"project"})),
+    ("Coursework", frozenset({"course", "lab", "module", "learning_path"})),
+)
+PER_GROUP = 2
+
+
+def search_groups(
+    store: IndexStore,
+    query: str,
+    embedder: Embedder,
+    *,
+    per_group: int = PER_GROUP,
+    keyword_weight: float = scoring.DEFAULT_KEYWORD_WEIGHT,
+    min_score: float = scoring.DEFAULT_MIN_SCORE,
+    semantic: bool = True,
+    kinds: frozenset[str] | None = None,
+) -> list[Hit]:
+    """The top ``per_group`` chunks of each group in ``GROUPS``, in that order.
+
+    Each group is ranked on its own with the same cutoff, so a large number of courses cannot push
+    work or a project out of the results (ADR 0047). The query is embedded once.
+    """
+    candidates = _candidates(store, query, embedder, semantic, kinds)
+    hits: list[Hit] = []
+    for _label, group in GROUPS:
+        hits += scoring.rank(
+            query,
+            [(chunk, similarity) for chunk, similarity in candidates if chunk.kind in group],
+            k=per_group,
+            min_score=min_score,
+            keyword_weight=keyword_weight,
+            semantic=semantic,
+        )
+    return hits
 
 
 # ── rationale (optional, may call a cloud model) ─────────────────────────────
@@ -131,18 +178,20 @@ def cloud_safe_hits(hits: Sequence[Hit]) -> list[Hit]:
     return [h for h in hits if not h.chunk.local_only]
 
 
-def build_prompt(skill: str, hits: Sequence[Hit]) -> str:
+def build_prompt(skill: str, hits: Sequence[tuple[int, Hit]]) -> str:
+    """The prompt for ``(number, hit)`` pairs; the numbers are the ones the reader sees."""
     evidence = "\n".join(
         f"[{i}] ({h.chunk.kind}{', ' + h.chunk.status if h.chunk.status else ''}) "
         f"{h.chunk.title} — {h.chunk.text}"
-        for i, h in enumerate(hits, start=1)
+        for i, h in hits
     )
     return (
         "You are checking whether a candidate's record supports a job requirement.\n"
         f"Requirement: {skill}\n\n"
         f"Evidence (the only facts you may use):\n{evidence}\n\n"
         "In at most two sentences, say how the evidence relates to the requirement and cite "
-        "the evidence by number, like [1]. Do not add facts, tools, dates or years that are "
+        f"the evidence by number, like [{hits[0][0]}]. Do not add facts, tools, dates or years "
+        "that are "
         "not in the evidence. Describe a course or lab as coursework or a hands-on lab, never "
         "as work experience or production use, and say if a course is still in progress. If the "
         "evidence only partly covers the requirement, say what is missing. If none of it "
@@ -155,11 +204,12 @@ def explain(
 ) -> tuple[str | None, str | None]:
     """``(rationale, note)``: one grounded sentence or two, or ``(None, why not)``.
 
-    Only cloud-safe hits are sent. The prompt is scanned for personal data before the call
+    Only cloud-safe hits are sent, each under its position in ``hits``, so a citation points at the
+    same line of the list shown to the reader. The prompt is scanned for personal data before the call
     (``pii_scan`` returns the names of the patterns that matched), and a reply is kept only if
     every citation points at evidence that was sent.
     """
-    safe = cloud_safe_hits(hits)
+    safe = [(i, h) for i, h in enumerate(hits, start=1) if not h.chunk.local_only]
     if not safe:
         return None, "no cloud-safe evidence to explain"
     prompt = build_prompt(skill, safe)
@@ -175,7 +225,7 @@ def explain(
         return "No direct evidence.", None
     if not cited:
         return None, "rationale discarded: it cited no evidence"
-    if not cited <= set(range(1, len(safe) + 1)):
+    if not cited <= {i for i, _hit in safe}:
         return None, "rationale discarded: it cited evidence that was not provided"
     return reply, None
 
@@ -188,7 +238,7 @@ def gather(
     store: IndexStore,
     embedder: Embedder,
     *,
-    k: int = 3,
+    per_group: int = PER_GROUP,
     min_score: float = scoring.DEFAULT_MIN_SCORE,
     chat: ChatFn | None = None,
     pii_scan: PiiScan | None = None,
@@ -197,7 +247,7 @@ def gather(
     results: list[SkillEvidence] = []
     for skill, status in skills:
         item = SkillEvidence(skill=skill, engine_status=status)
-        item.hits = search(store, skill, embedder, k=k, min_score=min_score)
+        item.hits = search_groups(store, skill, embedder, per_group=per_group, min_score=min_score)
         if chat is not None and item.hits:
             item.rationale, item.rationale_note = explain(
                 skill, item.hits, chat, pii_scan or (lambda _text: [])
@@ -237,13 +287,23 @@ def render_markdown(results: Sequence[SkillEvidence]) -> str:
         if item.engine_status:
             header += f" — fit engine: {item.engine_status}"
         lines += [header, ""]
-        if not item.hits:
+        for note in item.notes:
+            lines += [f"> {note}", ""]
+        searched = [
+            (label, group) for label, group in GROUPS if item.kinds is None or item.kinds & group
+        ]
+        if item.hits:
+            numbered = list(enumerate(item.hits, start=1))
+            for label, group in searched:
+                found = [f"{i}. {_hit_line(h)}" for i, h in numbered if h.chunk.kind in group]
+                lines += [f"### {label}", "", *(found or ["Nothing above the score cutoff."]), ""]
+        else:
             lines += ["No evidence found above the score cutoff.", ""]
-            continue
-        lines += [f"{i}. {_hit_line(h)}" for i, h in enumerate(item.hits, start=1)]
+        if len(searched) < len(GROUPS):
+            left_out = ", ".join(label for label, group in GROUPS if (label, group) not in searched)
+            lines += [f"Not searched: {left_out.lower()}.", ""]
         if item.rationale:
-            lines += ["", f"Rationale (model-written, from the cited items only): {item.rationale}"]
+            lines += [f"Rationale (model-written, from the cited items only): {item.rationale}", ""]
         elif item.rationale_note:
-            lines += ["", f"Rationale: {item.rationale_note}."]
-        lines.append("")
+            lines += [f"Rationale: {item.rationale_note}.", ""]
     return "\n".join(lines).rstrip() + "\n"

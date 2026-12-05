@@ -111,7 +111,7 @@ The command line lives in [src/jobomatic/interfaces/cli/main.py](src/jobomatic/i
 ```bash
 jobo profile validate                    # load the profile and run its consistency checks
 jobo fit-check <jd.md>                   # inline fit table for a JD
-jobo evidence <jd.md|"skill">            # closest evidence in your courses/projects/resume (needs a local Ollama server with nomic-embed-text; --explain adds a short rationale written by a chat model you choose, see docs/LIMITS.md)
+jobo evidence <jd.md|"skill">            # closest work, project and course evidence, listed apart (needs a local Ollama server with nomic-embed-text; --explain adds a short rationale written by a chat model you choose, see docs/LIMITS.md)
 jobo gap-analysis <jd.md>                # markdown gap-analysis report
 jobo generate-resume <jd.md>             # tailored resume (add --confirm-gaps only after you say so)
 jobo generate-linkedin                   # LinkedIn profile copy

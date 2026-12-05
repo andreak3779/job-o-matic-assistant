@@ -76,7 +76,12 @@ def register(subparsers: Any) -> None:
 
 
 def _shared_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--k", type=int, default=3, help="results per requirement (default 3)")
+    parser.add_argument(
+        "--k",
+        type=int,
+        default=service.PER_GROUP,
+        help=f"results per group: work, portfolio, coursework (default {service.PER_GROUP})",
+    )
     parser.add_argument(
         "--min-score",
         type=float,
@@ -156,10 +161,11 @@ def _evidence(args: argparse.Namespace) -> int:
         skills,
         bootstrap.retrieval_index(),
         embedder,
-        k=args.k,
+        per_group=args.k,
         min_score=args.min_score,
         chat=chat,
         pii_scan=_pii_scan,
     )
+    search_command.add_profile_notes(results)
     print(service.render_markdown(results))
     return 0

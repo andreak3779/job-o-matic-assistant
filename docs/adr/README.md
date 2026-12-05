@@ -60,3 +60,4 @@ status below says so.
 | [0044](0044-back-end-asks-in-sentences-and-quotes.md) | A back-end ask also covers a line rated whole, and chooses no work or project for a cover letter | Accepted |
 | [0045](0045-personal-reference-material-lives-in-the-vault.md) | Reference material that describes the candidate lives in the vault; the repo keeps a template and a fictional example | Accepted |
 | [0046](0046-one-current-draft-per-platform.md) | One current draft per platform, committed to the vault by the generator | Accepted |
+| [0047](0047-evidence-grouped-by-source.md) | Evidence results are listed as work, portfolio and coursework, with the profile's overview-only and rudimentary marks | Accepted |
