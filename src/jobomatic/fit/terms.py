@@ -1378,9 +1378,26 @@ def _descriptor_settings() -> tuple[tuple[str, ...], tuple[str, ...], dict[str, 
     )
 
 
-_FRAMING_PREFIX_RE = re.compile(
-    r"^(?:experience|experienced)\s+(?:with|in|using|writing|building|developing)\s+"
-)
+@functools.lru_cache(maxsize=1)
+def _framing_prefix() -> re.Pattern[str]:
+    """ "[strong] [backend] experience with ": the lead-in of a line that only says how much of a
+    skill, and on which side of the system, is wanted (ADR 0062)."""
+    data = _vocabulary_data()
+    words: dict[str, list[str]] = {}
+    for key in ("lead_in_qualifiers", "side_words"):
+        raw = data.get(key, [])
+        if not isinstance(raw, list) or not all(isinstance(w, str) and w.strip() for w in raw):
+            raise ValueError(f"skill_vocabulary.json {key!r} must be a list of non-empty strings")
+        words[key] = sorted((w.strip().lower() for w in raw), key=len, reverse=True)
+
+    def optional(key: str) -> str:
+        names = "|".join(re.escape(w) for w in words[key])
+        return rf"(?:(?:{names})\s+)?" if names else ""
+
+    return re.compile(
+        rf"^{optional('lead_in_qualifiers')}{optional('side_words')}"
+        r"(?:experience|experienced)\s+(?:with|in|using|writing|building|developing)\s+"
+    )
 
 
 def reduced_wordings(normalized: str) -> list[str]:
@@ -1392,7 +1409,7 @@ def reduced_wordings(normalized: str) -> list[str]:
     rates the weakest. Returns ``[]`` when nothing could be dropped. Never scored here (ADR 0061).
     """
     trailing, leading, both = _descriptor_settings()
-    text = _FRAMING_PREFIX_RE.sub("", normalized.strip())
+    text = _framing_prefix().sub("", normalized.strip())
     if text in both:
         return list(both[text])
     for word in leading:

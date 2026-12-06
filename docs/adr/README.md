@@ -75,3 +75,4 @@ status below says so.
 | [0059](0059-microsoft-365-names.md) | Abbreviations of Microsoft 365 and Office 365 are the same name, not each other | Accepted |
 | [0060](0060-listed-sentences-are-separate-requirements.md) | A sentence that lists names asks for each name | Accepted |
 | [0061](0061-describing-words-and-name-pairs.md) | Describing words are not a different skill | Accepted |
+| [0062](0062-how-much-and-which-side-are-lead-in-words.md) | How much and which side are lead-in words | Accepted |
