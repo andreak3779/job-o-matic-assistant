@@ -7,6 +7,7 @@ import pytest
 from jobomatic.fit.engine import _has_skill, _normalize, rate_parsed_jd
 from jobomatic.fit.parser import parse_jd
 from jobomatic.fit.terms import database_list, reduced_wordings
+from jobomatic.profile.model import Gap
 from tests.profile_fixtures import WorkExperience, make_profile
 
 
@@ -111,3 +112,47 @@ def test_bare_sql_in_a_database_list_is_rated_as_sql_server() -> None:
 def test_sql_outside_a_database_list_stays_the_query_language() -> None:
     profile = _profile("Wrote SQL reports in MySQL.")
     assert _has_skill(profile, "SQL")[0] == "match"
+
+
+@pytest.mark.parametrize(
+    "wording",
+    [
+        "Strong backend experience with TypeScript",
+        "Good back-end experience in TypeScript",
+        "Solid frontend experience with TypeScript",
+        "Backend experience with TypeScript",
+        "Strong front end experience with TypeScript",
+    ],
+)
+def test_how_much_and_which_side_are_dropped_from_a_lead_in(wording: str) -> None:
+    assert reduced_wordings(_normalize(wording)) == ["typescript"]
+
+
+@pytest.mark.parametrize(
+    "wording",
+    [
+        "Strong full-stack experience with TypeScript",  # "full-stack" is not an approved word
+        "Strong backend skills with TypeScript",  # no "experience with" lead-in
+    ],
+)
+def test_other_lead_ins_are_not_dropped(wording: str) -> None:
+    assert reduced_wordings(_normalize(wording)) == []
+
+
+def test_a_back_end_line_counts_coursework_for_front_end_only_work() -> None:
+    # TypeScript used on the front end only: a back-end ask counts coursework, not that work (0041)
+    profile = _profile("Built Angular screens in TypeScript.")
+    profile.skills.gaps.append(
+        Gap(skill="TypeScript", severity="genuine", evidence="course", applies_to="back-end")
+    )
+    jd = "# Developer\n\n## Requirements\n\n- Strong backend experience with TypeScript\n- C#\n"
+    row = rate_parsed_jd(parse_jd(jd), profile).required[0]
+    assert row.status == "course"
+    assert row.evidence.endswith("(other use is not back end)")
+
+
+def test_a_front_end_line_counts_the_front_end_work() -> None:
+    profile = _profile("Built Angular screens in TypeScript.")
+    jd = "# Developer\n\n## Requirements\n\n- Strong frontend experience with TypeScript\n- C#\n"
+    row = rate_parsed_jd(parse_jd(jd), profile).required[0]
+    assert row.status == "match"
