@@ -74,3 +74,4 @@ status below says so.
 | [0058](0058-confirmed-name-links.md) | Names the author confirmed as the same skill | Accepted |
 | [0059](0059-microsoft-365-names.md) | Abbreviations of Microsoft 365 and Office 365 are the same name, not each other | Accepted |
 | [0060](0060-listed-sentences-are-separate-requirements.md) | A sentence that lists names asks for each name | Accepted |
+| [0061](0061-describing-words-and-name-pairs.md) | Describing words are not a different skill | Accepted |

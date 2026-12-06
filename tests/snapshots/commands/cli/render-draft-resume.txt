@@ -20,12 +20,12 @@ exit: 0
       "skills": "C#, ASP.NET Core, Entity Framework Core, Web API, REST, .NET Framework, LINQ, dependency injection, event-driven architecture, microservices, distributed systems, OOP, design patterns, SOLID principles, secure development, async/await"
     },
     {
-      "label": "Frontend & UI",
-      "skills": "Angular (v12+), TypeScript, React frontend development, RxJS, Angular Material, HTML, CSS/SASS, Jest"
+      "label": "Database & SQL",
+      "skills": "SQL Server, relational databases, T-SQL, DB2, query optimization, Entity Framework migrations"
     },
     {
-      "label": "Database & SQL",
-      "skills": "SQL Server, T-SQL, relational databases, DB2, query optimization, Entity Framework migrations"
+      "label": "Frontend & UI",
+      "skills": "Angular (v12+), TypeScript, React frontend development, RxJS, Angular Material, HTML, CSS/SASS, Jest"
     },
     {
       "label": "DevOps & CI/CD",

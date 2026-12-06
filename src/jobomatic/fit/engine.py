@@ -17,6 +17,7 @@ from jobomatic.fit.soft_requirements import LABELS, SoftRequirement, with_educat
 from jobomatic.fit.terms import (
     NAME_SLASH,
     extract_skill_terms,
+    reduced_wordings,
     satisfied_by,
     some_of_members,
     strip_skill_punctuation,
@@ -403,6 +404,27 @@ def without_back_end_gaps(
 
 def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tuple[MatchStatus, str]:
     """Return (status, evidence) for a single skill against the profile.
+
+    A wording that shows no evidence is tried again without its describing words ("Kubernetes
+    container orchestration" as Kubernetes), and a line that joins two names is rated by the
+    weaker of them ("T-SQL stored procedures"). This only lifts a gap: a wording that already
+    shows evidence is never changed (ADR 0061).
+    """
+    status, evidence = _has_skill_as_written(profile, raw_skill, back_end)
+    if status != "gap" or evidence != "no evidence":
+        return status, evidence
+    names = reduced_wordings(_normalize(raw_skill))
+    if not names:
+        return status, evidence
+    rated = [_has_skill_as_written(profile, name, back_end) for name in names]
+    weakest = min(rated, key=lambda r: _STATUS_RANK[r[0]])
+    return (status, evidence) if weakest[0] == "gap" else weakest
+
+
+def _has_skill_as_written(
+    profile: Profile, raw_skill: str, back_end: bool = False
+) -> tuple[MatchStatus, str]:
+    """Return (status, evidence) for the wording exactly as given.
 
     ``back_end`` says the posting asks for the skill on the back end: work with a skill the profile
     marks as a back-end gap then does not count, only coursework does (ADR 0041). A skill marked
