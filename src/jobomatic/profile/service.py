@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from jobomatic.profile.model import (
+    LINKEDIN_ROLE_LIMIT,
     Certification,
     CertStatus,
     GapSeverity,
@@ -162,6 +163,16 @@ def _first_year(text: str | None) -> int | None:
 
 def _check_roles(profile: Profile) -> list[Issue]:
     issues: list[Issue] = []
+    for role in profile.roles:
+        size = len("\n".join(f"- {b}" for b in role.linkedin_bullets))
+        if size > LINKEDIN_ROLE_LIMIT:
+            issues.append(
+                Issue(
+                    "error",
+                    f"roles[{role.company}].linkedin_bullets",
+                    f"are {size:,} characters, over LinkedIn's {LINKEDIN_ROLE_LIMIT:,} limit",
+                )
+            )
     window = profile.rules.resume_window_start
     if window is None:
         return issues

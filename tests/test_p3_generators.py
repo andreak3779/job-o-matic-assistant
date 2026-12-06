@@ -419,6 +419,7 @@ def test_linkedin_experience_bullets_have_no_markdown_bold() -> None:
         location="Springfield, MD",
         dates="2020 – 2021",
         bullets=["Cut the run from 8 hours to 1 — a **7× improvement** in C#"],
+        linkedin_bullets=[],
     )
     section, _ = _step3_5_experience_sync([role], ["C#"])  # type: ignore[list-item]
     assert "7× improvement" in section

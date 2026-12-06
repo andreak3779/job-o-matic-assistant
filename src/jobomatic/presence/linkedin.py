@@ -38,7 +38,7 @@ from jobomatic.presence.skill_text import section_text as _section_text
 from jobomatic.presence.skill_text import substitute_fragments as _substitute_fragments
 from jobomatic.profile.cert_status import cert_status_rows
 from jobomatic.profile.copy_fragments import compute_copy_fragments
-from jobomatic.profile.model import PresenceView, Project, Role
+from jobomatic.profile.model import LINKEDIN_ROLE_LIMIT, PresenceView, Project, Role
 from jobomatic.provenance import profile_hash
 from jobomatic.results import CommandResult, emit
 
@@ -241,7 +241,9 @@ def _curated_skills(skill_text: str) -> list[str] | None:
     return [t.strip() for t in blocks[1].split("\n") if t.strip()]
 
 
-def _trim_bullets(bullets: list[str], priority_terms: list[str], limit: int = 2000) -> list[str]:
+def _trim_bullets(
+    bullets: list[str], priority_terms: list[str], limit: int = LINKEDIN_ROLE_LIMIT
+) -> list[str]:
     """Shrink ``bullets`` to fit ``limit`` chars without cutting from the bottom.
 
     Each bullet is scored by how many of ``priority_terms`` (the skills this
@@ -274,13 +276,16 @@ def _step3_5_experience_sync(
     for role in experience:
         if role.title == "Professional Development & Portfolio Building":
             continue  # owned by Step 3
-        bullets = _trim_bullets([_plain(b) for b in role.bullets], priority_terms)
+        # Hand-written LinkedIn bullets, when the profile has them, replace the trimmed resume ones.
+        source = [_plain(b) for b in (role.linkedin_bullets or role.bullets)]
+        bullets = _trim_bullets(source, priority_terms)
         body = "\n".join(f"- {b}" for b in bullets)
-        dropped = len(role.bullets) - len(bullets)
+        dropped = len(source) - len(bullets)
         if dropped:
+            where = "linkedin_bullets" if role.linkedin_bullets else "the resume bullets"
             warnings.append(
-                f"Step 3.5 — dropped {dropped} bullet(s) for {role.title} to fit the 2,000-char "
-                "limit (fewest pinned-skill mentions first, then the shortest; re-check against the resume before pasting)"
+                f"Step 3.5 — dropped {dropped} bullet(s) for {role.title} from {where} to fit the "
+                "2,000-char limit (fewest pinned-skill mentions first, then the shortest; re-check against the resume before pasting)"
             )
         header = f"### {role.title}"
         meta = _experience_meta(role)
