@@ -104,6 +104,19 @@ def test_a_wrong_token_is_refused_and_does_not_use_up_the_right_one(client) -> N
     assert client.get(f"/?token={TOKEN}", base_url=BASE).status_code == 302
 
 
+@pytest.mark.parametrize("token", ["é", "tôken", "日本語", "a" * 5000 + "é"])
+def test_a_token_that_is_not_ascii_is_refused_not_an_error(client, token: str) -> None:  # type: ignore[no-untyped-def]
+    assert client.get("/", query_string={"token": token}, base_url=BASE).status_code == 403
+    assert client.get(f"/?token={TOKEN}", base_url=BASE).status_code == 302
+
+
+@pytest.mark.parametrize("sent", ["é", "日本語"])
+def test_a_form_token_that_is_not_ascii_is_refused_not_an_error(signed_in, sent: str) -> None:  # type: ignore[no-untyped-def]
+    assert _post(signed_in, data={"csrf": sent}).status_code == 403
+    reply = signed_in.post("/__echo", headers={"Origin": BASE, "X-CSRF-Token": "é"}, base_url=BASE)
+    assert reply.status_code == 403
+
+
 def test_the_token_is_accepted_only_at_the_front_door(client) -> None:  # type: ignore[no-untyped-def]
     assert client.get(f"/brand/tokens.css?token={TOKEN}", base_url=BASE).status_code == 403
     assert client.get(f"/?token={TOKEN}", base_url=BASE).status_code == 302
