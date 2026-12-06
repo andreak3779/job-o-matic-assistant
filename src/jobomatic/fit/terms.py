@@ -16,9 +16,11 @@ it as *unscored* rather than guessing, so nothing is silently dropped.
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 # "or comparable/similar/equivalent/other …" turns the preceding list into
 # alternatives ("GitHub Copilot, Claude Code, Windsurf, or comparable platforms"):
@@ -1317,10 +1319,17 @@ def listed_names(sentence: str) -> list[str] | None:
     three words, or an item that is not exactly one name plus filler.
     """
     text = sentence.strip().rstrip(".")
-    if "(" in text or ":" in text or _CHOICE_WORDS_RE.search(text):
+    if ":" in text:
+        return None
+    return _one_name_each(text, minimum=3)
+
+
+def _one_name_each(text: str, minimum: int) -> list[str] | None:
+    """The names of ``text`` when it is a plain list whose every item is one name plus filler."""
+    if "(" in text or _CHOICE_WORDS_RE.search(text):
         return None
     names = extract_skill_terms(text)
-    if len(names) < 3 or any(" / " in name for name in names):
+    if len(names) < minimum or any(" / " in name for name in names):
         return None
     items = [item.strip() for item in _LIST_SEPARATOR_RE.split(text) if item.strip()]
     if len(items) != len(names):
@@ -1338,3 +1347,96 @@ def listed_names(sentence: str) -> list[str] | None:
         if any(w not in _FILLER_WORDS for w in re.findall(r"[a-z0-9'-]+", around)):
             return None
     return names
+
+
+def _vocabulary_data() -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(
+        Path(__file__).with_name("skill_vocabulary.json").read_text(encoding="utf-8")
+    )
+    return data
+
+
+@functools.lru_cache(maxsize=1)
+def _descriptor_settings() -> tuple[tuple[str, ...], tuple[str, ...], dict[str, tuple[str, ...]]]:
+    data = _vocabulary_data()
+    for key in ("trailing_descriptors", "leading_descriptors"):
+        raw = data.get(key, [])
+        if not isinstance(raw, list) or not all(isinstance(w, str) for w in raw):
+            raise ValueError(f"skill_vocabulary.json {key!r} must be a list of strings")
+    both = data.get("rated_by_all", {})
+    if not isinstance(both, dict) or not all(
+        isinstance(v, list) and len(v) >= 2 and all(isinstance(n, str) for n in v)
+        for v in both.values()
+    ):
+        raise ValueError(
+            "skill_vocabulary.json 'rated_by_all' must map wording to two or more names"
+        )
+    return (
+        tuple(w.strip().lower() for w in data.get("trailing_descriptors", [])),
+        tuple(w.strip().lower() for w in data.get("leading_descriptors", [])),
+        {k.strip().lower(): tuple(n.strip().lower() for n in v) for k, v in both.items()},
+    )
+
+
+_FRAMING_PREFIX_RE = re.compile(
+    r"^(?:experience|experienced)\s+(?:with|in|using|writing|building|developing)\s+"
+)
+
+
+def reduced_wordings(normalized: str) -> list[str]:
+    """The names a requirement's wording stands for once its describing words are dropped.
+
+    "Kubernetes container orchestration" is Kubernetes, "Experience with OpenAPI specifications" is
+    OpenAPI, "HTTP API design" is API design, "Microsoft Azure App Services" is Azure App Service.
+    A line in ``rated_by_all`` gives every name it joins ("T-SQL stored procedures"): the caller
+    rates the weakest. Returns ``[]`` when nothing could be dropped. Never scored here (ADR 0061).
+    """
+    trailing, leading, both = _descriptor_settings()
+    text = _FRAMING_PREFIX_RE.sub("", normalized.strip())
+    if text in both:
+        return list(both[text])
+    for word in leading:
+        if text.startswith(word + " "):
+            text = text[len(word) + 1 :]
+    for word in trailing:
+        if text.endswith(" " + word):
+            text = text[: -len(word) - 1].strip()
+    text = re.sub(r"^microsoft\s+(?=azure\b)", "", text)
+    if text.endswith(" services"):
+        text = text[:-1]  # the plural of a service name is still that service
+    return [text] if text and text != normalized.strip() else []
+
+
+@functools.lru_cache(maxsize=1)
+def _database_settings() -> tuple[frozenset[str], frozenset[str]]:
+    data = _vocabulary_data()
+    for key in ("database_headings", "database_products"):
+        raw = data.get(key, [])
+        if not isinstance(raw, list) or not all(isinstance(w, str) for w in raw):
+            raise ValueError(f"skill_vocabulary.json {key!r} must be a list of strings")
+    known = set(load_vocabulary())
+    products = frozenset(p.strip().lower() for p in data.get("database_products", []))
+    for product in sorted(products - known):
+        raise ValueError(f"database_products {product!r} is not in 'terms'")
+    return frozenset(h.strip().lower() for h in data.get("database_headings", [])), products
+
+
+def database_list(sentence: str) -> list[str] | None:
+    """ "Relational databases: Postgres, SQL, MySQL" gives the heading and one name per product.
+
+    The heading stays its own requirement. In a list of database products a bare "SQL" means SQL
+    Server, so it is rated as SQL Server, not as the query language (ADR 0061). Returns ``None``
+    unless the heading is a known database heading and every item is one name.
+    """
+    headings, products = _database_settings()
+    head, colon, tail = sentence.strip().rstrip(".").partition(":")
+    if not colon or head.strip().lower() not in headings:
+        return None
+    names = _one_name_each(tail.strip(), minimum=2)
+    if names is None:
+        return None
+    others = [n for n in names if n.lower() in products]
+    if not others:
+        return None
+    names = ["SQL Server" if n.lower() == "sql" and others else n for n in names]
+    return [head.strip(), *dict.fromkeys(names)]

@@ -21,6 +21,7 @@ from jobomatic.fit.soft_skills import is_soft_skill
 from jobomatic.fit.terms import (
     LINE_SLASH,
     conjoined_terms,
+    database_list,
     extract_skill_terms,
     find_possible_typos,
     find_terms_to_confirm,
@@ -952,7 +953,7 @@ def _split_required_or_nice(
         # "AI-assisted automation techniques" stands for AI and workflow automation: two rows
         pieces = entries
         is_choice = True
-    elif (listed := conjoined_terms(item) or listed_names(item)) is not None:
+    elif (listed := conjoined_terms(item) or listed_names(item) or database_list(item)) is not None:
         # "Experience with Azure and REST APIs" asks for both: one row each, so a gap in one is
         # not hidden by evidence for the other. A list of three or more short items does the same
         # (ADR 0060). Kept out of the whole-sentence path below.
