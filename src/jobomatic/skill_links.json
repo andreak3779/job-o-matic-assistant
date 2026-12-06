@@ -2,6 +2,9 @@
   "description": "How skill names relate, read by both the fit rating and evidence search (ADR 0053). 'same': names for one thing, either way. 'shows': evidence of the key is evidence of each value, never the reverse, and it follows on (Zorin OS, Ubuntu, Debian, Linux). 'never': a fit requirement for the key is not met by these wordings, whatever another list says. 'never_inside': the key's wording inside this longer name does not count as the key. Lower case.",
   "same": [
     ["kubernetes", "k8s"],
+    ["sdlc", "software development lifecycle", "software development life cycle", "full software development lifecycle"],
+    ["ai-assisted development", "ai-assisted coding"],
+    ["mcp server", "mcp servers"],
     ["aks", "azure kubernetes service"],
     ["azure ad", "microsoft entra id", "entra id"],
     ["gh", "github cli"],
@@ -21,6 +24,8 @@
     ["web application security", "application security", "web security"]
   ],
   "shows": {
+    "release management": ["sdlc"],
+    "production support": ["production debugging"],
     "zorin os": ["ubuntu"],
     "ubuntu": ["debian"],
     "debian": ["linux"],
