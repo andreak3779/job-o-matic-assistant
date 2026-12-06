@@ -31,8 +31,9 @@ _NUMBER_WORDS = {
 }
 # "a four year degree" is the length of a programme, not years of experience
 _NOT_A_PROGRAMME = r"(?!\s*(?:degree|diploma|programme?|certificate|course|college|university)\b)"
+# (?<!\d): a figure is tried only from the start of its digits, not from every digit in a long run
 _YEARS_RE = re.compile(
-    r"(?:\b[A-Za-z]+\s*\(\s*)?(\d+(?:\.\d+)?)\s*(?:\+|plus)?\)?\s*"
+    r"(?:\b[A-Za-z]+\s*\(\s*)?(?<!\d)(\d+(?:\.\d+)?)\s*(?:\+|plus)?\)?\s*"
     r"(?:(?:[-–—]|to)\s*\d+(?:\.\d+)?\s*\+?\s*)?"
     r"(?:years?|yrs?)\b" + _NOT_A_PROGRAMME,
     re.IGNORECASE,
