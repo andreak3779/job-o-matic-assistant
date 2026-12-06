@@ -1400,6 +1400,17 @@ def _framing_prefix() -> re.Pattern[str]:
     )
 
 
+@functools.lru_cache(maxsize=1)
+def bare_prose_words() -> frozenset[str]:
+    """Words that name no skill when they stand alone as one phrase of a sentence (ADR 0063)."""
+    raw = _vocabulary_data().get("bare_prose_words", [])
+    if not isinstance(raw, list) or not all(isinstance(w, str) and w.strip() for w in raw):
+        raise ValueError(
+            "skill_vocabulary.json 'bare_prose_words' must be a list of non-empty strings"
+        )
+    return frozenset(w.strip().lower() for w in raw)
+
+
 def reduced_wordings(normalized: str) -> list[str]:
     """The names a requirement's wording stands for once its describing words are dropped.
 

@@ -76,3 +76,4 @@ status below says so.
 | [0060](0060-listed-sentences-are-separate-requirements.md) | A sentence that lists names asks for each name | Accepted |
 | [0061](0061-describing-words-and-name-pairs.md) | Describing words are not a different skill | Accepted |
 | [0062](0062-how-much-and-which-side-are-lead-in-words.md) | How much and which side are lead-in words | Accepted |
+| [0063](0063-a-word-that-names-no-skill-does-not-carry-a-line.md) | A word that names no skill does not carry a line | Accepted |

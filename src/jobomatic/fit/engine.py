@@ -16,6 +16,7 @@ from jobomatic.fit.parser import ParsedJD, is_prose_requirement
 from jobomatic.fit.soft_requirements import LABELS, SoftRequirement, with_education_on_file
 from jobomatic.fit.terms import (
     NAME_SLASH,
+    bare_prose_words,
     extract_skill_terms,
     reduced_wordings,
     satisfied_by,
@@ -828,6 +829,7 @@ _PROSE_SPLIT_RE = re.compile(
 _PROSE_FILLER = (
     "a|an|the|solid|strong|previous|proven|good|deep|extensive|hands-on|working|comparable|"
     "related|modern|other|complex|production-safe|critically|writing|using|diagnosing|"
+    "building|designing|developing|implementing|integrating|creating|maintaining|"
     "experience|knowledge|skills?|ability|understanding|foundation|proficiency|familiarity|"
     "background|expertise|exposure|competenc(?:y|ies)|equivalent|similar|preferred|"
     "in|with|of|on|for|to|as|such|or|and|their|output|rather|than|accepting|it|at|face|value|"
@@ -861,6 +863,18 @@ def _prose_candidates(sentence: str) -> list[str]:
         if len(piece) >= 2 and piece not in candidates:
             candidates.append(piece)
     return candidates
+
+
+def _specific_phrases(candidates: list[str]) -> list[str]:
+    """The phrases of a sentence that can name a skill (ADR 0063).
+
+    "Backend experience with Kubernetes cluster administration" splits into "backend" and
+    "kubernetes cluster administration"; the sentence is rated by its best phrase, and "backend"
+    alone matched any back-end work. A phrase that names no skill by itself ("backend",
+    "building") is left out when another phrase remains, and kept when it is the only one."""
+    bare = bare_prose_words()
+    specific = [c for c in candidates if c not in bare]
+    return specific or candidates
 
 
 # An activity in one line, an industry in another: in "background in maintenance or industrial
@@ -901,7 +915,7 @@ def _has_prose_skill(
     """
     best: tuple[MatchStatus, str] = ("gap", "no evidence")
     names_an_industry = _INDUSTRY_LINE_RE.search(sentence) is not None
-    for phrase in _prose_candidates(sentence):
+    for phrase in _specific_phrases(_prose_candidates(sentence)):
         if names_an_industry and phrase in _ACTIVITY_OR_INDUSTRY:
             continue
         scoped = back_end or _asked_on_back_end(phrase, back_end_skills)
