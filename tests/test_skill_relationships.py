@@ -63,6 +63,13 @@ def _status(wording: str, requirement: str) -> str:
         ("MCP server", "mcp servers"),
         ("MCP servers", "mcp server"),
         ("production support", "production debugging"),
+        # ADR 0059: abbreviations of the same product name
+        ("O365", "office 365"),
+        ("Office 365", "o365"),
+        ("M365", "microsoft 365"),
+        ("Microsoft 365", "m365"),
+        ("MS Teams", "microsoft teams"),
+        ("Microsoft Teams", "ms teams"),
     ],
 )
 def test_a_listed_relationship_meets_the_requirement(wording: str, requirement: str) -> None:
@@ -107,6 +114,14 @@ def test_a_listed_relationship_meets_the_requirement(wording: str, requirement: 
         ("production debugging", "production support"),
         ("debugging", "production debugging"),
         ("Office 365", "microsoft 365"),
+        # ADR 0059: Office 365 and Microsoft 365 are different products (Microsoft 365 includes
+        # Office 365 and more), and the installed Office apps are a third thing
+        ("O365", "microsoft 365"),
+        ("M365", "office 365"),
+        ("Microsoft 365", "office 365"),
+        ("Office 365", "microsoft 365 apps"),
+        ("Microsoft 365", "microsoft 365 apps"),
+        ("teams", "microsoft teams"),
     ],
 )
 def test_a_wording_does_not_meet_a_requirement_it_does_not_show(
