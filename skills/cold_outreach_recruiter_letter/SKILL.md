@@ -35,7 +35,7 @@ or agency, as a DOCX file with a PDF copy.
 Ask the user for anything not already provided:
 
 - **Recruiter name** (or omit — defaults to "Hiring Team")
-- **Agency/company name** (optional — omit to default to "Your Company"; ask if it materially changes the letter)
+- **Agency/company name** (optional — without one the letter names no company and talks about the roles the recruiter is placing; ask if it materially changes the letter)
 - **Target role type** — e.g. "Senior .NET Developer roles", "cloud/Azure-focused roles" (omit the Re: line entirely if not provided)
 - **Contact channel** (optional context only — email vs LinkedIn message; doesn't change the letter content)
 
@@ -75,12 +75,13 @@ Code). Open the generated file and visually confirm formatting — page count,
 section headings, no broken layout — before delivering it.
 
 The script writes `cold-outreach.docx` into
-`outputs/outreach/<date>_<recruiter>/` automatically (pass `--out` to override). Confirm both files' paths
+`outputs/outreach/<date>_<company>/` automatically, or `<date>_<recruiter>/` when no company is given
+(`<date>_recruiters/` with neither; pass `--out` to override). Confirm both files' paths
 (DOCX and PDF) and tell the user.
 
 Inline summary: differentiators/portfolio evidence used · any low-confidence
 warning from Step 1 · assumptions made (e.g. recruiter name defaulted to
-"Hiring Team", company defaulted to "Your Company").
+"Hiring Team", no company named).
 
 ## Writing style
 

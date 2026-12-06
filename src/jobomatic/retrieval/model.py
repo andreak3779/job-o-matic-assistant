@@ -47,6 +47,10 @@ class SkillEvidence:
     hits: list[Hit] = field(default_factory=list)
     rationale: str | None = None
     rationale_note: str | None = None
+    # What was searched, or None for every kind: a source that was not searched is not "empty".
+    kinds: frozenset[str] | None = None
+    # What the reader should know before claiming any of it (ADR 0047).
+    notes: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

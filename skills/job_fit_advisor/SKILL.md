@@ -23,7 +23,7 @@ hardcoded role lists.
 Load both before writing any output:
 
 - `python -m jobomatic profile show facts` — cert status, differentiators, resolved and genuine gaps, current ATS keyword stack, tech categories (everything `profile show` has before `## Resume`; this skill never needs the resume/career-history prose, so don't load the full profile)
-- `JobSearch_KeywordStrategy.md` — existing primary/secondary/stretch role groupings
+- the vault's `profile/JobSearch_KeywordStrategy.md` — existing primary/secondary/stretch role groupings (if it does not exist, derive the tiers from `profile show` alone)
 
 ---
 

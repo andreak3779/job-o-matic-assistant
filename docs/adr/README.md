@@ -28,7 +28,7 @@ status below says so.
 | [0012](0012-evidence-retrieval-advisory.md) | Evidence retrieval (embeddings + keywords) is advisory and never changes the fit rating | Accepted; implementation replaced by [0019](0019-retrieval-module-and-sqlite-index.md) |
 | [0013](0013-code-and-vault-split-into-two-repos.md) | Code and personal data live in two repos (private vault + code repo) | Accepted |
 | [0014](0014-typed-profile-store-and-rag-index-replace-bundles.md) | A typed profile store plus a retrieval index replace bundles | Accepted |
-| [0015](0015-single-outputs-hierarchy.md) | One outputs hierarchy, built by one module | Accepted |
+| [0015](0015-single-outputs-hierarchy.md) | One outputs hierarchy, built by one module | Accepted; amended by [0046](0046-one-current-draft-per-platform.md) (profile drafts) |
 | [0016](0016-modular-monolith-ports-and-adapters.md) | Modular monolith built as ports and adapters | Accepted |
 | [0017](0017-learning-import-pipeline.md) | Learning history comes from imports, not hand-kept markdown | Accepted |
 | [0018](0018-visibility-declared-in-the-model.md) | Visibility is declared in the model, not repeated in the data | Accepted |
@@ -58,3 +58,21 @@ status below says so.
 | [0042](0042-rudimentary-production-use.md) | A gap marked `production_use: rudimentary` gets nothing from employment; portfolio work and coursework still count | Accepted |
 | [0043](0043-project-showcases.md) | A project can list the skills it `showcases`; it is then cited first for them | Accepted; amended by [0044](0044-back-end-asks-in-sentences-and-quotes.md) |
 | [0044](0044-back-end-asks-in-sentences-and-quotes.md) | A back-end ask also covers a line rated whole, and chooses no work or project for a cover letter | Accepted |
+| [0045](0045-personal-reference-material-lives-in-the-vault.md) | Reference material that describes the candidate lives in the vault; the repo keeps a template and a fictional example | Accepted |
+| [0046](0046-one-current-draft-per-platform.md) | One current draft per platform, committed to the vault by the generator | Accepted |
+| [0047](0047-evidence-grouped-by-source.md) | Evidence results are listed as work, portfolio and coursework, with the profile's overview-only and rudimentary marks | Accepted |
+| [0048](0048-higher-bar-without-a-searched-word.md) | A retrieval result that holds none of the searched words needs a higher score | Accepted |
+| [0049](0049-neighbouring-skills-are-not-the-same-skill.md) | A broader or neighbouring wording is not the same skill | Accepted |
+| [0050](0050-integration-wording-and-name-variants.md) | Integration work, "SOA" and plural "APIs" are matched | Accepted |
+| [0051](0051-arrangement-lines-and-slash-names.md) | A work-arrangement line is not a skill, and "PL/SQL" is one name | Accepted |
+| [0052](0052-list-rows-claim-evidenced-names.md) | A list requirement claims only the names with evidence | Accepted |
+| [0053](0053-shared-skill-links.md) | One list of how skill names relate, read by the rating and by search | Accepted |
+| [0054](0054-owasp-needs-its-name.md) | Only its name shows OWASP, and general security wording is not API security | Accepted |
+| [0055](0055-security-testing-is-not-guidance.md) | Following security guidance is not security testing | Accepted |
+| [0056](0056-mcp-output-paths.md) | An MCP output path cannot name a profile file or another kind of file | Accepted |
+| [0057](0057-linkedin-role-bullets.md) | A role can carry its own LinkedIn bullets | Accepted |
+| [0058](0058-confirmed-name-links.md) | Names the author confirmed as the same skill | Accepted |
+| [0059](0059-microsoft-365-names.md) | Abbreviations of Microsoft 365 and Office 365 are the same name, not each other | Accepted |
+| [0060](0060-listed-sentences-are-separate-requirements.md) | A sentence that lists names asks for each name | Accepted |
+| [0061](0061-describing-words-and-name-pairs.md) | Describing words are not a different skill | Accepted |
+| [0062](0062-how-much-and-which-side-are-lead-in-words.md) | How much and which side are lead-in words | Accepted |

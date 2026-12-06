@@ -31,8 +31,10 @@ _NUMBER_WORDS = {
 }
 # "a four year degree" is the length of a programme, not years of experience
 _NOT_A_PROGRAMME = r"(?!\s*(?:degree|diploma|programme?|certificate|course|college|university)\b)"
+# (?<!\d): a figure is tried only from the start of its digits, not from every digit in a long run
 _YEARS_RE = re.compile(
-    r"(?:\b[A-Za-z]+\s*\(\s*)?(\d+)\s*(?:\+|plus)?\)?\s*(?:(?:[-–—]|to)\s*\d+\s*\+?\s*)?"
+    r"(?:\b[A-Za-z]+\s*\(\s*)?(?<!\d)(\d+(?:\.\d+)?)\s*(?:\+|plus)?\)?\s*"
+    r"(?:(?:[-–—]|to)\s*\d+(?:\.\d+)?\s*\+?\s*)?"
     r"(?:years?|yrs?)\b" + _NOT_A_PROGRAMME,
     re.IGNORECASE,
 )
@@ -78,16 +80,17 @@ class SoftRequirement:
     kind: str  # "years", "education", "level", "soft skill" or "eligibility"
     line: str
     note: str
-    minimum_years: int | None = None
+    minimum_years: float | None = None
     # For an education line: the user's own credentials, shown beside it for the user to compare.
     on_file: str = ""
 
 
-def minimum_years(text: str) -> int | None:
+def minimum_years(text: str) -> float | None:
     """The smallest years figure the line asks for, or ``None`` when it names none."""
     match = _YEARS_RE.search(text)
     if match:
-        return int(match.group(1))
+        years = float(match.group(1))
+        return int(years) if years.is_integer() else years
     words = _WORD_YEARS_RE.search(text)
     if words:
         return _NUMBER_WORDS[words.group(1).lower()]

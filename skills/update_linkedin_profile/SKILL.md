@@ -156,6 +156,11 @@ target text for each LinkedIn role.
    survivors in resume order — never by cutting from the bottom, which loses the
    production-support, Agile and API-integration bullets. Say how many bullets
    were dropped for each role.
+   **A role with `linkedin_bullets` in the profile uses those bullets as written, with no
+   trimming** (ADR 0057): they are the hand-shortened text for that entry, so the
+   generator and this conversation give the same result. Edit them in the vault's
+   `roles.yaml` when the role changes, and keep each role's list under the 2,000-char limit
+   (`profile validate` refuses a longer one).
 3. Since this session has no visibility into what's actually posted on LinkedIn
    today, don't assume the existing entry is already in sync — present the full
    bullet list for every role each time this step runs, and let the user diff it
@@ -323,8 +328,12 @@ Portfolio Projects table changes):
 ## Step 8 — Write the Draft Document
 
 After presenting Steps 1–7 in the conversation, also write the full paste-ready
-output to `outputs/profiles/linkedin/<date>.md` in the vault (`python -m jobomatic generate-linkedin` writes the same file) (create it if
+output to `outputs/profiles/linkedin/current.md` in the vault (`python -m jobomatic generate-linkedin` writes the same file) (create it if
 missing, overwrite if present — it's a generated draft, not hand-maintained).
+The file has one name, and the vault's git history keeps the earlier versions
+(ADR 0046). The command commits for you. If you write the file yourself, first
+commit any uncommitted changes to it in the vault, then commit your new version.
+Commit only that file, and do not push.
 This gives the candidate a single file to work through in the candidate's own time instead of
 having to copy content back out of chat history.
 

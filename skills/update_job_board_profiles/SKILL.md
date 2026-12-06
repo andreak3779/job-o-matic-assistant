@@ -132,9 +132,13 @@ Git, xUnit, JWT, GitHub Copilot, Microsoft Dynamics 365, SharePoint Online
 ## Step 5 — Write the Draft Document
 
 After presenting Steps 1–4 in the conversation, also write the full paste-ready
-output to `outputs/profiles/job-board/<date>.md` in the vault (`python -m jobomatic generate-job-board` writes the same file)
-(create it if missing, overwrite if present — it's a generated draft, not
-hand-maintained).
+output to `outputs/profiles/job-board/current.md` in the vault (`python -m jobomatic generate-job-board` writes the same file)
+(create it if
+missing, overwrite if present — it's a generated draft, not hand-maintained).
+The file has one name, and the vault's git history keeps the earlier versions
+(ADR 0046). The command commits for you. If you write the file yourself, first
+commit any uncommitted changes to it in the vault, then commit your new version.
+Commit only that file, and do not push.
 
 1. Include all of Steps 1–4 verbatim (fragments substituted) for both Indeed
    and ZipRecruiter — the file is the deliverable, not a pointer back to this skill.

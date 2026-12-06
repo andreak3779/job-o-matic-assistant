@@ -89,9 +89,13 @@ own tracking as courses complete.
 ## Step 3 — Write the Draft Document
 
 After presenting Steps 1–2 in the conversation, also write the full paste-ready
-output to `outputs/profiles/pluralsight/<date>.md` in the vault (`python -m jobomatic generate-pluralsight` writes the same file)
-(create it if missing, overwrite if present — it's a generated draft, not
-hand-maintained).
+output to `outputs/profiles/pluralsight/current.md` in the vault (`python -m jobomatic generate-pluralsight` writes the same file)
+(create it if
+missing, overwrite if present — it's a generated draft, not hand-maintained).
+The file has one name, and the vault's git history keeps the earlier versions
+(ADR 0046). The command commits for you. If you write the file yourself, first
+commit any uncommitted changes to it in the vault, then commit your new version.
+Commit only that file, and do not push.
 
 1. Include Steps 1–2 verbatim (fragment substituted, length computed) — the
    file is the deliverable, not a pointer back to this skill.

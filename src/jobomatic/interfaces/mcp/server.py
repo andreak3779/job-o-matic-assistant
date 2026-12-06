@@ -322,9 +322,31 @@ def _posting_text(jd: str) -> str:
     return _posting(jd).text
 
 
-def _checked_out(out: str | None) -> Path | None:
+# What each kind of tool writes. Its output path is held to this, so one kind of tool cannot
+# replace another kind of file.
+_MARKDOWN = (".md",)
+_DOCX = (".docx",)
+_TEXT_OR_DOCX = (".txt", ".docx")
+
+
+def _checked_target(value: str, suffixes: tuple[str, ...], *, label: str) -> str:
+    """A path a tool may write one of its files to (ADR 0056).
+
+    Never inside the profile: the access policy lets the story bank be written so that interview
+    prep can update it itself, not so that a caller can name it as an output.
+    """
+    path = _checked_path(value, write=True, label=label)
+    profile = _or_none(paths.profile_dir)
+    if profile is not None and Path(path).is_relative_to(profile.resolve()):
+        raise ToolError(f"{label} {value!r} is inside the profile, which no tool may name")
+    if Path(path).suffix.lower() not in suffixes:
+        raise ToolError(f"{label} {value!r} must end in {' or '.join(suffixes)}")
+    return path
+
+
+def _checked_out(out: str | None, suffixes: tuple[str, ...]) -> Path | None:
     """The ``out`` argument of a tool as a path this server may write to, or None."""
-    return Path(_checked_path(out, write=True, label="out")) if out else None
+    return Path(_checked_target(out, suffixes, label="out")) if out else None
 
 
 def _checked_pdf(out: str | None, pdf: bool) -> None:
@@ -362,13 +384,13 @@ def gap_analysis(jd: str, out: str | None = None) -> list[ContentBlock]:
     """jd: path to a job description markdown file, or the job description
     text itself (e.g. pasted or attached in the chat). out: optional output
     markdown path."""
-    return _tool_blocks(gap_analysis_command.run(_posting_text(jd), _checked_out(out)))
+    return _tool_blocks(gap_analysis_command.run(_posting_text(jd), _checked_out(out, _MARKDOWN)))
 
 
 @mcp.tool(description="Generate LinkedIn profile copy", structured_output=False)
 def generate_linkedin(out: str | None = None) -> list[ContentBlock]:
     """out: optional output markdown path."""
-    return _tool_blocks(linkedin.run(_checked_out(out)), embed_text_as_resource=True)
+    return _tool_blocks(linkedin.run(_checked_out(out, _MARKDOWN)), embed_text_as_resource=True)
 
 
 @mcp.tool(
@@ -377,25 +399,25 @@ def generate_linkedin(out: str | None = None) -> list[ContentBlock]:
 )
 def generate_github(out: str | None = None) -> list[ContentBlock]:
     """out: optional output markdown path."""
-    return _tool_blocks(github.run(_checked_out(out)), embed_text_as_resource=True)
+    return _tool_blocks(github.run(_checked_out(out, _MARKDOWN)), embed_text_as_resource=True)
 
 
 @mcp.tool(description="Generate Jobgether profile copy", structured_output=False)
 def generate_jobgether(out: str | None = None) -> list[ContentBlock]:
     """out: optional output markdown path."""
-    return _tool_blocks(jobgether.run(_checked_out(out)), embed_text_as_resource=True)
+    return _tool_blocks(jobgether.run(_checked_out(out, _MARKDOWN)), embed_text_as_resource=True)
 
 
 @mcp.tool(description="Generate Indeed & ZipRecruiter profile copy", structured_output=False)
 def generate_job_board(out: str | None = None) -> list[ContentBlock]:
     """out: optional output markdown path."""
-    return _tool_blocks(job_board.run(_checked_out(out)), embed_text_as_resource=True)
+    return _tool_blocks(job_board.run(_checked_out(out, _MARKDOWN)), embed_text_as_resource=True)
 
 
 @mcp.tool(description="Generate Pluralsight profile copy", structured_output=False)
 def generate_pluralsight(out: str | None = None) -> list[ContentBlock]:
     """out: optional output markdown path."""
-    return _tool_blocks(pluralsight.run(_checked_out(out)), embed_text_as_resource=True)
+    return _tool_blocks(pluralsight.run(_checked_out(out, _MARKDOWN)), embed_text_as_resource=True)
 
 
 def _supplied_text(value: str | None, label: str) -> str | None:
@@ -423,6 +445,7 @@ def _document_tool(
     confirm_reapply: bool = False,
     confirm_below_minimum: bool = False,
     pdf: bool = False,
+    suffixes: tuple[str, ...] = _DOCX,
 ) -> list[ContentBlock]:
     """Run a gated document command (its gates run inside it) and return its text and files."""
     posting = _posting(jd)
@@ -431,7 +454,7 @@ def _document_tool(
         posting.text,
         source=posting.source,
         company=company or None,
-        out=_checked_out(out),
+        out=_checked_out(out, suffixes),
         confirm=Confirmations(confirm_gaps, confirm_reapply, confirm_below_minimum),
         # only the resume and letter commands take it, so it is passed only when asked
         **({"pdf": True} if pdf else {}),
@@ -643,7 +666,7 @@ def _render_tool(
         jd_text=posting.text,
         source=posting.source,
         company=company or None,
-        out=_checked_out(out),
+        out=_checked_out(out, _DOCX),
         confirm=Confirmations(confirm_gaps, confirm_reapply, confirm_below_minimum),
         content_name=f"{kind} content",
         pdf=pdf,
@@ -753,7 +776,7 @@ def generate_cold_call(
             company=company or None,
             recruiter_name=recruiter_name or None,
             role_type=role_type or None,
-            out=_checked_out(out),
+            out=_checked_out(out, _DOCX),
             pdf=pdf,
         )
     )
@@ -770,7 +793,14 @@ def generate_job_site_letter(
     text itself (e.g. pasted or attached in the chat). company: optional
     filename override. out: optional output path (.txt default, .docx for
     DOCX)."""
-    return _document_tool(job_site_command.run, jd, company, out, confirm_reapply=confirm_reapply)
+    return _document_tool(
+        job_site_command.run,
+        jd,
+        company,
+        out,
+        confirm_reapply=confirm_reapply,
+        suffixes=_TEXT_OR_DOCX,
+    )
 
 
 @mcp.tool(description="Generate a post-interview thank-you letter DOCX", structured_output=False)
@@ -802,7 +832,7 @@ def generate_thank_you(
             interviewers=interviewers or None,
             date=date or None,
             discussion_points=discussion_points or None,
-            out=_checked_out(out),
+            out=_checked_out(out, _DOCX),
         )
     )
 
@@ -838,7 +868,7 @@ def interview_prep(
         interview_prep_command.run(
             posting.text,
             source=posting.source,
-            out=_checked_out(out),
+            out=_checked_out(out, _DOCX),
             stage=stage or "technical_screen",
             update_star_bank=update_star_bank,
             company_research=_supplied_text(company_research_path, "company_research_path"),
@@ -990,11 +1020,13 @@ _CLOUD_SAFE_KINDS = ("course", "lab", "module", "learning_path", "project")
 @mcp.tool(
     description=(
         "Find the closest evidence in the user's courses, labs, Microsoft Learn items and projects "
-        "for a skill or requirement (advisory; similarity is not proof of experience). Resume "
-        "bullets and interview stories are not searched. Needs the local Ollama service."
+        "for a skill or requirement (advisory; similarity is not proof of experience). Projects "
+        "and coursework are listed apart, up to k of each, with a note when the profile marks the "
+        "skill as overview only or rudimentary. Resume bullets and interview stories are not "
+        "searched. Needs the local Ollama service."
     )
 )
-def search_evidence(query: str, k: int = 3) -> str:
+def search_evidence(query: str, k: int = 2) -> str:
     if not query.strip():
         raise ToolError("query must not be empty")
     return _tool_text(
@@ -1038,7 +1070,7 @@ def generate_learning_plan(role_json: str) -> list[ContentBlock]:
     except (OSError, ValueError):
         cfg = None
     if isinstance(cfg, dict) and cfg.get("output") is not None:
-        _checked_path(str(cfg["output"]), write=True, label="role_json output")
+        _checked_target(str(cfg["output"]), (".pdf",), label="role_json output")
     return _tool_blocks(learning_plan_command.run(Path(config_path)))
 
 

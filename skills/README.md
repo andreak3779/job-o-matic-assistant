@@ -81,8 +81,8 @@ remove its name from `NOT_LINKED` in `tests/test_skill_links.py`.
 `reference/` is loaded by named steps, so each file says which skill step uses it:
 `coverage-rubric.md` (learning plans), `interview-prep.md`, `interview-question-bank.md`,
 `interview-practice-rubric.md`, `recruiter-briefing-template.md`, `writing-style.md`,
-`JobSearch_KeywordStrategy.md`. The STAR story bank and gap-coaching notes are in the vault's
-`profile/` folder, because they are personal.
+`JobSearch_KeywordStrategy.md` (a generic template). The STAR story bank, gap-coaching notes and
+your own keyword strategy are in the vault's `profile/` folder, because they are personal.
 
 `templates/` holds `docx-layout.md` (the layout reference; the renderers are in
 `src/jobomatic/documents/`), `roles/_example.json` (the schema for a learning-plan role config),

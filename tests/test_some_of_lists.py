@@ -829,7 +829,6 @@ def test_a_related_skill_does_not_stand_in_for_the_one_asked(requirement: str, b
 @pytest.mark.parametrize(
     "requirement,bullet",
     [
-        ("C#", "Built services on .NET"),
         ("GitHub Copilot", "Paired with Copilot daily"),
         ("unit testing", "Wrote xUnit suites"),
         ("scripting", "Wrote Python tooling"),

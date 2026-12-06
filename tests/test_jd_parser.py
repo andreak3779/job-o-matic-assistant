@@ -1909,3 +1909,54 @@ def test_a_sentence_rated_whole_is_marked_back_end_under_its_own_text() -> None:
     parsed = parse_jd(f"Developer\n\n## Requirements\n- {line}\n")
     assert len(parsed.required_for_rating) == 1  # rated as one line, not as two names
     assert {item.lower() for item in parsed.required_for_rating} <= parsed.back_end_skills
+
+
+def test_what_we_look_for_opens_the_requirements() -> None:
+    for heading in ("What We Look For", "What we look for:", "What we're looking for"):
+        parsed = parse_jd(f"# Dev\n\n## {heading}\n- Experience with C# and Angular\n")
+        assert parsed.required, heading
+
+
+def test_a_decimal_years_figure_is_read_whole() -> None:
+    parsed = parse_jd("# Dev\n\n## Requirements\n- 1.5+ years of experience with C#\n- Angular\n")
+    years = [s for s in parsed.soft_requirements if s.kind == "years"]
+    assert [(s.minimum_years, s.note) for s in years] == [(1.5, "minimum 1.5 years")]
+    assert not any("5+" in item or item.startswith("1.") for item in parsed.required_for_rating)
+
+
+# ── how the work is done is not a skill, and some slashes are part of a name (ADR 0051) ──────
+
+
+def _one_line(line: str) -> list[str]:
+    return parse_jd(f"# Dev\n\n## Required Qualifications\n- {line}\n").required_for_rating
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Remote, distributed team experience",
+        "Distributed team experience",
+        "Experience working in a remote team",
+    ],
+)
+def test_a_line_about_how_the_team_works_is_not_a_requirement(line: str) -> None:
+    assert _one_line(line) == []
+
+
+@pytest.mark.parametrize("line", ["Distributed systems experience", "Remote support experience"])
+def test_a_skill_that_shares_a_word_with_a_work_arrangement_is_kept(line: str) -> None:
+    assert _one_line(line) != []
+
+
+@pytest.mark.parametrize(
+    "line,expected",
+    [
+        ("PL/SQL", ["PL/SQL"]),
+        ("Oracle PL/SQL experience", ["Oracle PL/SQL"]),
+        ("PL/pgSQL", ["PL/pgSQL"]),
+        ("TCP/IP", ["TCP/IP"]),
+        ("PL/SQL or T-SQL", ["PL/SQL", "T-SQL"]),
+    ],
+)
+def test_a_slash_inside_one_name_does_not_split_it(line: str, expected: list[str]) -> None:
+    assert _one_line(line) == expected

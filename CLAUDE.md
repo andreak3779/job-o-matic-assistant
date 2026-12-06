@@ -9,6 +9,18 @@ Applies to every project, skill, tool and generator in this repo (resumes, cover
 - Confirmation is per posting. A past yes does not carry over.
 - Do not write the user's personal characteristics into repo files. Keep this rule generic; the user's details stay in private memory, not in committed files.
 
+## When a branch needs an ADR
+
+Add one under `docs/adr/`, in the same PR as the change, when the branch:
+
+- changes how a fit rating or gate behaves
+- changes where data lives, what is public, or what a privacy check covers
+- adds, removes or replaces a dependency, interface, command or tool
+- changes a module boundary or a stored data format
+- reverses or amends an earlier ADR
+
+Bug fixes that restore documented behaviour, docs corrections, tests, refactors with no behaviour change and dependency version bumps do not need one. Every PR description says either `ADR: NNNN` or `No ADR: <reason>`. If unsure, ask before opening the PR.
+
 # Skills, reference and templates
 
 `skills/` holds one folder per workflow (`SKILL.md`), `reference/` the material their steps load, and `templates/` layout notes and examples. `skills/README.md` lists them. `.claude/skills/<name>` are symlinks to `skills/<name>`. Personal data is never here; it lives in the vault.
@@ -43,4 +55,4 @@ Cert status, course counts and similar numbers go stale when written as prose. A
 - They read the public view of the profile (`profile show --public`, or `load_presence_view()`); only fields marked public can reach them (ADR 0018). Draft copy uses Copy Fragments placeholders, not literal numbers.
 - Each skill has a matching generator in `src/jobomatic/presence/` (command `generate-linkedin`, `generate-github`, `generate-jobgether`, `generate-job-board`, `generate-pluralsight`; also MCP tools) that reads the skill's own `SKILL.md` templates, so the conversation and the command cannot drift apart. Each writes its own draft file under the vault's `outputs/profiles/<platform>/`; keep one file per skill.
 - Every presence skill has a post-exam checklist ("check cert status, then update this surface"); follow that shape for a new one. Indeed, ZipRecruiter, Jobgether and Pluralsight publish no fixed character limits, so those skills give practical targets and say so.
-- `reference/JobSearch_KeywordStrategy.md` is job-search strategy, not presence content; keep it in `reference/`.
+- The keyword strategy is job-search strategy, not presence content. The real one is personal and lives in the vault's `profile/JobSearch_KeywordStrategy.md`; `reference/JobSearch_KeywordStrategy.md` is only the generic template (ADR 0045).

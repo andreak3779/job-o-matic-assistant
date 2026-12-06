@@ -27,6 +27,7 @@ from jobomatic.documents import skim
 from jobomatic.documents.adapters.docx_layout import (
     DEFAULT_SIGNATURE_NAME,
     clean_stack,
+    split_label_body,
 )
 from jobomatic.documents.adapters.docx_tailored import DocxTailoredCoverLetter
 from jobomatic.documents.model import LetterItem, ResumeContact, TailoredCoverLetter
@@ -46,7 +47,10 @@ from jobomatic.results import CommandResult, Message, emit
 
 def _display_skill(skill: str, parsed: Any) -> str:
     """Return the skill as the JD wrote it (``.NET``, ``SQL Server``), not the lower-cased match key."""
-    originals = {o.lower(): o for o in parsed.required + parsed.nice_to_have}
+    asked = parsed.required + parsed.nice_to_have
+    # each name of an "A / B" entry too: a list row names only the evidenced ones (ADR 0052)
+    originals = {part.lower(): part for entry in asked for part in entry.split(" / ")}
+    originals |= {o.lower(): o for o in asked}
     parts = skill.lower().split(" / ")
     if skill.lower() in originals:
         skill = originals[skill.lower()]
@@ -91,6 +95,31 @@ def _merge_same_evidence(items: list[dict[str, str]]) -> list[dict[str, str]]:
     return merged
 
 
+def _differentiator_items(profile: Any) -> list[dict[str, str]]:
+    """The candidate's own strengths as "what I bring" items, for a posting with no quotable match.
+
+    Top differentiators first; with none, the first skills group, worded as background and not as
+    production experience."""
+    items: list[dict[str, str]] = []
+    for diff in profile.identity.differentiators[: skim.BRING_ITEMS]:
+        label, body = split_label_body(diff)
+        items.append(
+            {
+                "label": _short_label(label),
+                "body": skim.shorten(body.replace("**", ""), skim.BRING_BODY_WORDS),
+            }
+        )
+    if not items and profile.skills.groups:
+        group = profile.skills.groups[0]
+        items.append(
+            {
+                "label": _short_label(group.category),
+                "body": f"Background includes {', '.join(group.skills[:4])}.",
+            }
+        )
+    return items
+
+
 def _select_evidence(
     profile: Any,
     parsed: Any,
@@ -133,7 +162,8 @@ def _select_evidence(
     matching_projects: list[Any] = []
     for project in showcase_order(profile.projects, citable):
         text = f"{project.name} {' '.join(project.stack)} {project.description}"
-        if profile_has_skill_text(" ".join(citable), text):
+        # each requirement is looked for on its own: the joined list is not a skill any text names
+        if any(profile_has_skill_text(requirement, text) for requirement in citable):
             matching_projects.append(project)
 
     # WHAT-I-BRING: grounded required first, then grounded nice-to-have.
@@ -143,6 +173,12 @@ def _select_evidence(
             {"label": _short_label(_display_skill(m.skill, parsed)), "body": humanize_evidence(m)}
         )
     bring = _merge_same_evidence(bring)[: skim.BRING_ITEMS]
+    # Nothing quotable (every match is coursework): the letter still needs its section, so it
+    # brings the candidate's own differentiators, as the cold-call letter does. They name no skill
+    # the posting asked for, so no gap is claimed as experience, and the letter is low-confidence.
+    no_evidence = not bring
+    if no_evidence:
+        bring = _differentiator_items(profile)
 
     # Highlights: up to 2 employers / portfolio projects with required-skill overlap.
     highlights: list[dict[str, str]] = []
@@ -233,7 +269,7 @@ def _select_evidence(
             f"Do you have time for a short call this week or next?"
         )
 
-    low_confidence = len(grounded_required) < 2 and not matching_projects
+    low_confidence = no_evidence or (len(grounded_required) < 2 and not matching_projects)
 
     return {
         "bring": bring,

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from datetime import date
 from pathlib import Path
 
 import pytest
@@ -43,7 +42,7 @@ def test_a_generator_returns_the_draft_and_what_it_wrote(
 @pytest.mark.parametrize("module, platform", GENERATORS)
 def test_a_generator_defaults_to_the_vaults_profile_folder(module, platform: str) -> None:
     result = module.run()
-    expected = paths.output_dir("profiles", platform=platform) / f"{date.today().isoformat()}.md"
+    expected = paths.output_dir("profiles", platform=platform) / "current.md"
     assert result.data is not None and result.data.draft == expected
 
 

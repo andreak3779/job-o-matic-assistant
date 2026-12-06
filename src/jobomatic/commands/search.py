@@ -7,7 +7,11 @@ with the ``index build`` and ``evidence`` commands in the command line module.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from jobomatic import bootstrap
+from jobomatic.fit.engine import evidence_limits
+from jobomatic.profile.service import ProfileError
 from jobomatic.results import CommandResult, Message, guarded, ok
 from jobomatic.retrieval import scoring, service
 from jobomatic.retrieval.adapters.ollama import DEFAULT_EMBED_MODEL
@@ -44,16 +48,40 @@ def unavailable(exc: EmbeddingUnavailable, embed_model: str) -> Message:
     )
 
 
+_LIMIT_NOTES = {
+    "overview": "Your profile marks {name} as overview only: coursework and mentions listed here "
+    "do not count as evidence of it.",
+    "rudimentary": "Your profile marks production use of {name} as rudimentary: do not claim it "
+    "as production experience.",
+}
+
+
+def add_profile_notes(items: Sequence[SkillEvidence]) -> None:
+    """Say beside each result what the profile will not let it show (ADR 0047)."""
+    try:
+        profile = bootstrap.load_profile()
+    except ProfileError as exc:
+        for item in items:
+            item.notes.append(f"Your profile's gap notes could not be checked: {exc}")
+        return
+    for item in items:
+        item.notes += [
+            _LIMIT_NOTES[limit].format(name=name)
+            for name, limit in evidence_limits(profile, item.skill)
+        ]
+
+
 def search(
     query: str,
     *,
-    k: int = 3,
+    k: int = service.PER_GROUP,
     min_score: float | None = None,
     embed_model: str = DEFAULT_EMBED_MODEL,
     kinds: frozenset[str] | None = None,
     keyword_only: bool = False,
 ) -> CommandResult[SkillEvidence]:
-    """The closest evidence for ``query``. ``kinds`` limits what is searched (course, lab, module,
+    """The closest evidence for ``query``: up to ``k`` each of work, portfolio and coursework.
+    ``kinds`` limits what is searched (course, lab, module,
     learning_path, project, experience, story); ``keyword_only`` ranks on words alone and needs
     only an index that was built before."""
     return guarded(lambda: _search(query, k, min_score, embed_model, kinds, keyword_only))
@@ -78,18 +106,20 @@ def _search(
                 )
         else:
             messages = (Message("log", describe_report(sync_index(embed_model))),)
-        hits = service.search(
+        hits = service.search_groups(
             index,
             query,
             embedder,
-            k=k,
+            per_group=k,
             min_score=scoring.DEFAULT_MIN_SCORE if min_score is None else min_score,
             semantic=not keyword_only,
             kinds=kinds,
         )
     except EmbeddingUnavailable as exc:
         return CommandResult("error", messages=(unavailable(exc, embed_model),))
-    return ok(SkillEvidence(skill=query, hits=hits), messages=messages)
+    item = SkillEvidence(skill=query, hits=hits, kinds=kinds)
+    add_profile_notes([item])
+    return ok(item, messages=messages)
 
 
 def render(item: SkillEvidence) -> str:

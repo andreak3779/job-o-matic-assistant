@@ -17,15 +17,15 @@ exit: 0
   "skills": [
     {
       "label": "Backend Development",
-      "skills": "C#, ASP.NET Core, Entity Framework Core, Web API, REST, microservices, .NET Framework, LINQ, dependency injection, event-driven architecture, distributed systems, OOP, design patterns, SOLID principles, secure development, async/await"
+      "skills": "C#, ASP.NET Core, Entity Framework Core, Web API, REST, .NET Framework, LINQ, dependency injection, event-driven architecture, microservices, distributed systems, OOP, design patterns, SOLID principles, secure development, async/await"
+    },
+    {
+      "label": "Database & SQL",
+      "skills": "SQL Server, relational databases, T-SQL, DB2, query optimization, Entity Framework migrations"
     },
     {
       "label": "Frontend & UI",
       "skills": "Angular (v12+), TypeScript, React frontend development, RxJS, Angular Material, HTML, CSS/SASS, Jest"
-    },
-    {
-      "label": "Database & SQL",
-      "skills": "SQL Server, T-SQL, relational databases, DB2, query optimization, Entity Framework migrations"
     },
     {
       "label": "DevOps & CI/CD",
@@ -76,8 +76,8 @@ exit: 0
       "bullets": [
         "Built a real-time integration service in C#/ASP.NET Core reconciling sales lead data between the CRM and an ERP system, eliminating a recurring manual data-entry reconciliation process",
         "Developed a desktop-application plugin (C#, WPF) to import and validate vendor takeoff files against a custom XML schema",
-        "Coordinated release management across environments using Azure DevOps Pipelines and a ticket-driven change process",
-        "Automated quality-control issue tracking with Power Apps and Power Automate, replacing a spreadsheet-based process"
+        "Automated quality-control issue tracking with Power Apps and Power Automate, replacing a spreadsheet-based process",
+        "Coordinated release management across environments using Azure DevOps Pipelines and a ticket-driven change process"
       ]
     },
     {
@@ -124,4 +124,4 @@ exit: 0
   ]
 }
 --- stderr
-Fit Rating: Strong — All 9 required skills covered (0 course/portfolio-only); 4 nice-to-have(s) present.
+Fit Rating: Strong — All 9 required skills covered (1 course/portfolio-only); 4 nice-to-have(s) present.

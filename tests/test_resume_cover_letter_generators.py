@@ -28,7 +28,7 @@ from jobomatic.profile.model import Gap
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 FIXTURE_JD = REPO_ROOT / "tests" / "fixtures" / "sample-jd.md"
-from tests.profile_fixtures import Project, WorkExperience, make_profile
+from tests.profile_fixtures import Project, SkillCategory, WorkExperience, make_profile
 
 
 def _generate(tmp_path: Path) -> Path:
@@ -200,3 +200,72 @@ def test_a_back_end_gap_is_dropped_only_when_asked_for_on_the_back_end() -> None
 
     assert without_back_end_gaps(profile, asked, frozenset({"typescript", "c#"})) == ["C#", "SQL"]
     assert without_back_end_gaps(profile, asked, frozenset()) == asked
+
+
+def _two_project_profile():
+    return make_profile(
+        experience=[WorkExperience(title="Dev", company="Acme", bullets=["Built reports"])],
+        ats_keywords={},
+        portfolio_projects=[
+            Project(name="Scripts", url="https://example.com", stack=["Python"], description="A"),
+            Project(name="Gadget", url="https://example.com", stack=["Rust"], description="B"),
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    "requirements", ["- Python", "- Python\n- Kubernetes", "- Kubernetes\n- Python\n- Terraform"]
+)
+def test_a_project_is_quoted_when_it_names_any_one_requirement(requirements: str) -> None:
+    profile = _two_project_profile()
+    parsed = parse_jd(f"# Developer\n\n## Requirements\n{requirements}\n")
+
+    evidence = _select_evidence(profile, parsed, "Example Co", rate_parsed_jd(parsed, profile))
+
+    labels = [item["label"] for item in evidence["highlights"]]
+    assert "Scripts (portfolio)" in labels
+    assert "Gadget (portfolio)" not in labels
+
+
+def _coursework_only_profile(**fields):
+    """A profile whose one match for the posting is coursework, so nothing is quotable."""
+    return make_profile(
+        ats_keywords={},
+        known_genuine_gaps=[Gap(skill="Kubernetes", severity="genuine", evidence="course")],
+        portfolio_projects=[],
+        **fields,
+    )
+
+
+def test_a_letter_with_only_coursework_evidence_brings_the_profiles_differentiators() -> None:
+    profile = _coursework_only_profile(
+        differentiators=[
+            "Full-stack depth: C# APIs and SQL Server behind Angular screens",
+            "Delivery: shipped releases for a ten-person team",
+        ]
+    )
+    parsed = parse_jd("# Platform Engineer\n\n## Requirements\n- Kubernetes\n")
+
+    letter, low_confidence = draft_letter(
+        profile, parsed, rate_parsed_jd(parsed, profile), "Example Co"
+    )
+
+    assert [item.label for item in letter.bring] == ["Full-stack depth", "Delivery"]
+    assert "Kubernetes" not in " ".join(f"{i.label} {i.body}" for i in letter.bring)
+    assert low_confidence
+
+
+def test_a_letter_with_no_differentiators_brings_the_first_skill_group() -> None:
+    profile = _coursework_only_profile(
+        technical_skills=[SkillCategory("Backend", ["C#", "SQL", "ASP.NET Core"])]
+    )
+    parsed = parse_jd("# Platform Engineer\n\n## Requirements\n- Kubernetes\n")
+
+    letter, low_confidence = draft_letter(
+        profile, parsed, rate_parsed_jd(parsed, profile), "Example Co"
+    )
+
+    assert [(i.label, i.body) for i in letter.bring] == [
+        ("Backend", "Background includes C#, SQL, ASP.NET Core.")
+    ]
+    assert low_confidence

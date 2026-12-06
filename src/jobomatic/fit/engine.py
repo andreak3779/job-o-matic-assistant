@@ -9,12 +9,15 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
 
+from jobomatic import skill_links
 from jobomatic.fit.gap_coaching import GapCoachingEntry
 from jobomatic.fit.location import LocationAssessment
 from jobomatic.fit.parser import ParsedJD, is_prose_requirement
 from jobomatic.fit.soft_requirements import LABELS, SoftRequirement, with_education_on_file
 from jobomatic.fit.terms import (
+    NAME_SLASH,
     extract_skill_terms,
+    reduced_wordings,
     satisfied_by,
     some_of_members,
     strip_skill_punctuation,
@@ -50,6 +53,15 @@ class SkillMatch:
     rated_as: MatchStatus | None = None
     """The status the rating counts when it differs from the evidence: one production tool out of a
     "some of" list is truthfully ``match`` but counts as 🟡."""
+
+    listed: tuple[SkillMatch, ...] = ()
+    """The names of a list requirement whose names do not all share one kind of evidence, each
+    rated on its own (ADR 0052). ``skill`` then names only those that share the evidence shown."""
+
+    @property
+    def asked(self) -> str:
+        """The requirement with every name it lists, whether or not a name has evidence."""
+        return " / ".join(m.skill for m in self.listed) if self.listed else self.skill
 
     @property
     def rating_status(self) -> MatchStatus:
@@ -185,7 +197,11 @@ class FitResult:
         line so labels stay short and sidecars remain readable.
         """
         labels: set[str] = set()
-        for m in self.required + self.nice_to_have:
+        rows: list[SkillMatch] = []
+        for row in self.required + self.nice_to_have:
+            # a list row's evidence may join several sources: take each name's own
+            rows.extend((n for n in row.listed if n.status == row.status) if row.listed else [row])
+        for m in rows:
             if not m.is_grounded:
                 continue
             raw = (m.evidence or "").strip()
@@ -242,7 +258,10 @@ def _normalize(skill: str) -> str:
     """Lowercase and strip noisy years-of-experience prefixes and parenthetical ranges."""
     s = skill.strip().lower()
     s = re.sub(
-        r"^\d+\s*(?:[-+]|to\s*\d+)?\s*(?:years?|yrs?)\s*(?:of\s*)?", "", s, flags=re.IGNORECASE
+        r"^\d+(?:\.\d+)?\s*(?:[-+]|to\s*\d+(?:\.\d+)?)?\s*(?:years?|yrs?)\s*(?:of\s*)?",
+        "",
+        s,
+        flags=re.IGNORECASE,
     )
     s = re.sub(r"^\+\s*", "", s)
     s = re.sub(r"^(?:years?|yrs?)\s*(?:of\s*)?", "", s, flags=re.IGNORECASE)
@@ -338,6 +357,23 @@ def _rudimentary_names(profile: Profile) -> set[str]:
     return _names_with_aliases(slight)
 
 
+def evidence_limits(profile: Profile, requirement: str) -> list[tuple[str, str]]:
+    """``(skill, limit)`` for each genuine gap that ``requirement`` names and the profile marks as
+    ``"overview"`` only (ADR 0039) or ``"rudimentary"`` in production (ADR 0042). It is for saying
+    so beside a list of evidence (ADR 0047) and rates nothing."""
+    text = _normalize(requirement)
+    limits: list[tuple[str, str]] = []
+    for gap in profile.genuine_gaps:
+        if not _match_terms(sorted(_names_with_aliases([gap])), text):
+            continue
+        name = re.split(r"\s+[—–-]\s+", _PAREN_QUALIFIER_RE.sub("", gap.skill))[0].strip()
+        if gap.evidence is EvidenceLevel.OVERVIEW:
+            limits.append((name, "overview"))
+        if gap.production_use is ProductionUse.RUDIMENTARY:
+            limits.append((name, "rudimentary"))
+    return limits
+
+
 def _drop_names(requirements: list[str], dropped: Callable[[str], bool]) -> list[str]:
     """``requirements`` less the names ``dropped`` accepts; an "A / B" entry keeps its others."""
     kept = (
@@ -368,6 +404,27 @@ def without_back_end_gaps(
 
 def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tuple[MatchStatus, str]:
     """Return (status, evidence) for a single skill against the profile.
+
+    A wording that shows no evidence is tried again without its describing words ("Kubernetes
+    container orchestration" as Kubernetes), and a line that joins two names is rated by the
+    weaker of them ("T-SQL stored procedures"). This only lifts a gap: a wording that already
+    shows evidence is never changed (ADR 0061).
+    """
+    status, evidence = _has_skill_as_written(profile, raw_skill, back_end)
+    if status != "gap" or evidence != "no evidence":
+        return status, evidence
+    names = reduced_wordings(_normalize(raw_skill))
+    if not names:
+        return status, evidence
+    rated = [_has_skill_as_written(profile, name, back_end) for name in names]
+    weakest = min(rated, key=lambda r: _STATUS_RANK[r[0]])
+    return (status, evidence) if weakest[0] == "gap" else weakest
+
+
+def _has_skill_as_written(
+    profile: Profile, raw_skill: str, back_end: bool = False
+) -> tuple[MatchStatus, str]:
+    """Return (status, evidence) for the wording exactly as given.
 
     ``back_end`` says the posting asks for the skill on the back end: work with a skill the profile
     marks as a back-end gap then does not count, only coursework does (ADR 0041). A skill marked
@@ -460,7 +517,7 @@ def _has_skill(profile: Profile, raw_skill: str, back_end: bool = False) -> tupl
 
 def _split_compound(skill: str) -> list[str]:
     """Break compound phrases on '/', ';', 'and', 'or' to allow partial matches."""
-    pieces = re.split(r"[/;]|\s+or\s+|\s+and\s+", skill)
+    pieces = re.split(NAME_SLASH + r"|;|\s+or\s+|\s+and\s+", skill)
     return [strip_skill_punctuation(p) for p in pieces if len(p.strip()) > 1]
 
 
@@ -472,6 +529,13 @@ def _expand_terms(skill: str) -> list[str]:
             terms.extend([key] + aliases)
     terms.extend(_ONE_WAY.get(skill, []))
     terms.extend(satisfied_by(skill))
+    # the other names and the narrower skills of the shared list (ADR 0053)
+    terms.extend(skill_links.met_by(skill))
+    never = skill_links.never_met_by(skill)
+    terms = [term for term in terms if term == skill or term not in never]
+    # "REST APIs" asks for the same thing as "REST API" (ADR 0050).
+    if skill.endswith(" apis"):
+        terms.extend(_expand_terms(skill[:-1]))
     return list(dict.fromkeys(terms))
 
 
@@ -480,8 +544,9 @@ def _match_terms(terms: list[str], haystack: str) -> bool:
     for term in terms:
         if len(term) <= 1:
             continue
+        searched = skill_links.without_longer_names(term, haystack)
         # Whole-token match: "rag" must not hit "storage", "ci" must not hit "Acme".
-        if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?:e?s)?(?![a-z0-9])", haystack):
+        if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?:e?s)?(?![a-z0-9])", searched):
             return True
     return False
 
@@ -674,6 +739,45 @@ def _classify_some_of(
     )
 
 
+def _without_phrase(evidence: str) -> str:
+    """``evidence`` less the "[matched phrase]" a sentence rating appends."""
+    return evidence.split(" [")[0]
+
+
+def _one_source_line(evidence: list[str]) -> str:
+    """One evidence string for several names: "Contoso: production" and "Fabrikam: production"
+    become "Contoso and Fabrikam: production"."""
+    sources = list(dict.fromkeys(_without_phrase(e) for e in evidence))
+    if len(sources) == 1 or not all(":" in s for s in sources):
+        return sources[0]
+    labels = [s.rsplit(":", 1)[0] for s in sources]
+    kind = sources[0].rsplit(":", 1)[1]
+    return f"{', '.join(labels[:-1])} and {labels[-1]}:{kind}"
+
+
+def _name_only_the_evidenced(
+    match: SkillMatch, profile: Profile, back_end_skills: frozenset[str]
+) -> SkillMatch:
+    """An "A / B" requirement naming only the names that have the kind of evidence it shows
+    (ADR 0052), so a document never gives one name's work experience to the rest. The status, and
+    so the rating, does not change."""
+    rows = tuple(
+        _classify_one(name, profile, back_end_skills=back_end_skills)
+        for name in dict.fromkeys(match.skill.split(" / "))
+    )
+    best = [m for m in rows if m.status == match.status]
+    if match.status == "gap" or not best:
+        return match
+    if len(best) == len(rows) and len({_without_phrase(m.evidence) for m in rows}) == 1:
+        return match
+    return replace(
+        match,
+        skill=" / ".join(m.skill for m in best),
+        evidence=_one_source_line([m.evidence for m in best]),
+        listed=rows,
+    )
+
+
 def _classify(
     skill: str,
     profile: Profile,
@@ -682,6 +786,18 @@ def _classify(
 ) -> SkillMatch:
     if (names := some_of_members(skill)) is not None:
         return _classify_some_of(skill, names, profile, back_end_skills)
+    match = _classify_one(skill, profile, original, back_end_skills)
+    if " / " in skill:
+        return _name_only_the_evidenced(match, profile, back_end_skills)
+    return match
+
+
+def _classify_one(
+    skill: str,
+    profile: Profile,
+    original: str | None = None,
+    back_end_skills: frozenset[str] = frozenset(),
+) -> SkillMatch:
     back_end = _asked_on_back_end(skill, back_end_skills)
     parts = umbrella_parts(skill)
     if parts is not None:
@@ -939,11 +1055,40 @@ def row_label(match: SkillMatch) -> str:
     """The requirement's name in a table: a "some of" row says how many names it stands for."""
     if match.members:
         return f"some of {len(match.members)} listed"
-    return match.skill
+    return match.asked
+
+
+_LEVEL_LABELS: tuple[tuple[MatchStatus, str], ...] = (
+    ("match", "work"),
+    ("portfolio", "portfolio"),
+    ("course", "coursework"),
+    ("legacy", "old history"),
+    ("gap", "none"),
+)
+
+
+def _by_level(listed: tuple[SkillMatch, ...]) -> str:
+    """ "work: git (Contoso); coursework: terraform": which listed names have which evidence."""
+    parts = []
+    for status, label in _LEVEL_LABELS:
+        names = []
+        for m in listed:
+            if m.status != status:
+                continue
+            # only work and portfolio name their source: old history stays unnamed
+            grounded = m.is_grounded and ":" in m.evidence
+            source = f" ({m.evidence.rsplit(':', 1)[0]})" if grounded else ""
+            names.append(f"{m.skill}{source}")
+        if names:
+            parts.append(f"{label}: {', '.join(names)}")
+    return "; ".join(parts)
 
 
 def row_evidence(match: SkillMatch, evidence: str) -> str:
-    """``evidence`` for a table row: a "some of" row counts its names instead."""
+    """``evidence`` for a table row: a "some of" row counts its names instead, and a list row
+    says which names have which evidence."""
+    if match.listed:
+        return _by_level(match.listed)
     if not match.members:
         return evidence
     production = sum(1 for m in match.members if m.status == "match")

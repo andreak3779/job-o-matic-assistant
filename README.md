@@ -75,7 +75,7 @@ Two ways in: a terminal runs `jobo` (`jobomatic.interfaces.cli.main`); an MCP cl
 ## Skills, reference and templates
 
 - **[skills/](skills/README.md)** — the workflows, one folder each with a `SKILL.md`: applying to a job (fit check, gap analysis, resume and cover letter, outreach, salary research), interviews (prep, mock interviews, thank-you letters), learning and profile data (Pluralsight and Microsoft Learn imports, learning-plan PDFs), and online presence (LinkedIn, GitHub, Jobgether, Indeed/ZipRecruiter, Pluralsight). They read the vault's profile and run `jobo` commands; the rules live in the code.
-- **[reference/](reference/)** — material that skill steps load mid-workflow: interview question bank and rubric, writing style, coverage rubric, keyword strategy.
+- **[reference/](reference/)** — material that skill steps load mid-workflow: interview question bank and rubric, writing style, coverage rubric, keyword strategy template.
 - **[templates/](templates/)** — the DOCX layout reference, the learning-plan role-config example, an example resume snapshot, and the Pluralsight import page.
 
 The conventions Claude follows when using them are in [CLAUDE.md](CLAUDE.md).
@@ -111,7 +111,7 @@ The command line lives in [src/jobomatic/interfaces/cli/main.py](src/jobomatic/i
 ```bash
 jobo profile validate                    # load the profile and run its consistency checks
 jobo fit-check <jd.md>                   # inline fit table for a JD
-jobo evidence <jd.md|"skill">            # closest evidence in your courses/projects/resume (needs a local Ollama server with nomic-embed-text; --explain adds a short rationale written by a chat model you choose, see docs/LIMITS.md)
+jobo evidence <jd.md|"skill">            # closest work, project and course evidence, listed apart (needs a local Ollama server with nomic-embed-text; --explain adds a short rationale written by a chat model you choose, see docs/LIMITS.md)
 jobo gap-analysis <jd.md>                # markdown gap-analysis report
 jobo generate-resume <jd.md>             # tailored resume (add --confirm-gaps only after you say so)
 jobo generate-linkedin                   # LinkedIn profile copy

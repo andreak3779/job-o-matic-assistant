@@ -19,7 +19,6 @@ non-empty
   "fit_rating": "Strong",
   "command": "<COMMAND>",
   "evidence_sources": [
-    "Aerotech Industries Ltd.",
     "Meridian Benefits Group",
     "Vantage Technology Solutions"
   ],

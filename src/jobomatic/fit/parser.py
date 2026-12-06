@@ -19,13 +19,16 @@ from jobomatic.fit.soft_requirements import (
 )
 from jobomatic.fit.soft_skills import is_soft_skill
 from jobomatic.fit.terms import (
+    LINE_SLASH,
     conjoined_terms,
+    database_list,
     extract_skill_terms,
     find_possible_typos,
     find_terms_to_confirm,
     find_unknown_names,
     introduces_some_of,
     is_kind_term,
+    listed_names,
     names_in_list_item,
     names_mobile_in_a_list,
     phrase_expansion,
@@ -101,7 +104,7 @@ class ParsedJD:
 
 _REQUIRED_HEADING_RE = re.compile(
     r"(requirements?|must[\s-]haves?|what you.*need|what you.?ll bring|"
-    r"(?:what|things) we.?re looking for|essential|required skills?|"
+    r"(?:what|things) we.?re looking for|what we look for|essential|required skills?|"
     r"(?:required|minimum|basic|key) (?:qualifications?|skills?|experience)|"
     r"desired (?:skills?|qualifications?|experience)|"
     r"qualifications|you have|who you are|"
@@ -195,8 +198,10 @@ _STRONGLY_PREFERRED_RE = re.compile(r"\bstrongly\s+preferred\b", re.IGNORECASE)
 # "OpenAPI/Swagger (UML a plus)": a bracket that says some words are a plus applies to those words
 # only; the rest of the line stays required. A bare "(a bonus)" or "(preferred)" has no words of
 # its own and still marks the whole line.
+# The first letter or digit in the bracket can be found one way only, so a long word is not retried
+# at every split.
 _SCOPED_NICE_PAREN_RE = re.compile(
-    r"\(\s*([^()]*?[A-Za-z0-9][^()]*?)\s+(?:is\s+|are\s+)?(?:an?\s+)?"
+    r"\(\s*([^()A-Za-z0-9]*[A-Za-z0-9][^()]*?)\s+(?:is\s+|are\s+)?(?:an?\s+)?"
     r"(?:(?:strong|real|big|great)\s+)?(?:plus|asset|bonus)\s*\)",
     re.IGNORECASE,
 )
@@ -397,14 +402,16 @@ _BENEFIT_LINE_RE = re.compile(
     r"(?:flexible|unlimited)\s+(?:paid\s+)?(?:time[\s-]off|pto|vacation))\b",
     re.IGNORECASE,
 )
-# "Hybrid or remote" under a requirements heading says where the work is done, not what it needs:
-# the whole line is arrangement words.
+# "Hybrid or remote" or "Remote, distributed team experience" under a requirements heading says
+# how the work is done, not what skill it needs (ADR 0051): the whole line is arrangement words.
 _ARRANGEMENT = (
-    r"(?:hybrid|remote|on[\s-]?site|in[\s-](?:the[\s-])?office|work(?:ing)?[\s-]from[\s-]home|wfh)"
+    r"(?:hybrid|remote|on[\s-]?site|in[\s-](?:the[\s-])?office|work(?:ing)?[\s-]from[\s-]home|wfh|"
+    r"distributed[\s-]teams?)"
 )
 _WORK_ARRANGEMENT_LINE_RE = re.compile(
     rf"^(?=.*\b{_ARRANGEMENT}\b)(?:(?:{_ARRANGEMENT}|work|position|role|schedule|model|arrangement|"
-    r"environment|setting|flexible|and|or|an?|this|is)(?![A-Za-z])[\s,/&.:()-]*)+$",
+    r"environment|setting|flexible|experience|teams?|working|in|and|or|an?|this|is)"
+    r"(?![A-Za-z])[\s,/&.:()-]*)+$",
     re.IGNORECASE,
 )
 # "Knowledge of X, or the ability to learn it quickly": X is welcome but not asked for up front.
@@ -443,16 +450,16 @@ _COLON_HEADING_MAX_WORDS = 16
 _ELIGIBILITY_LINE_MAX_WORDS = 40
 _SENTENCE_PUNCT_RE = re.compile(r"(?<!\.)[.!?][\"'\u201d\u2019)]*\s*$")
 _YEARS_PREFIX_RE = re.compile(
-    r"^\d+\s*\+?\s*(?:(?:[-–—]|to)\s*\d+\s*\+?\s*)?(?:years?|yrs?)\s*(?:of\s*)?",
+    r"^\d+(?:\.\d+)?\s*\+?\s*(?:(?:[-–—]|to)\s*\d+(?:\.\d+)?\s*\+?\s*)?"
+    r"(?:years?|yrs?)\s*(?:of\s*)?",
     re.IGNORECASE,
 )
 # The list marker only ("- ", "• ", "1. ", "2) "); digits that belong to the line stay.
 _BULLET_MARKER_RE = re.compile(r"^(?:[-•*●○◦▪▫‣]+\s*|\d+[.)]\s+)")
 _LEADING_PLUS_RE = re.compile(r"^\+\s*")
 _BARE_YEARS_RE = re.compile(r"^(?:years?|yrs?)\s*(?:of\s*)?", re.IGNORECASE)
-_PAREN_YEARS_RE = re.compile(r"\(\d+\+?\s*years?.*\)", re.IGNORECASE)
-# "CI/CD" is one practice, so its slash is not a split point (ADR 0009).
-_SPLIT_COMPOUND_RE = re.compile(r"(?<!(?i:\bci))/(?!(?i:cd\b))|;|\s+or\s+|\s+and\s+")
+_PAREN_YEARS_RE = re.compile(r"\(\d+(?:\.\d+)?\+?\s*years?.*\)", re.IGNORECASE)
+_SPLIT_COMPOUND_RE = re.compile(LINE_SLASH + r"|;|\s+or\s+|\s+and\s+")
 # "SQL Server 2008 or later", "Java 11 or higher": the "or" is a version floor, not a second skill.
 _VERSION_FLOOR_RE = re.compile(r"\s+or\s+(?:later|higher|newer|above|greater)\b", re.IGNORECASE)
 # After a comma these words qualify the skill ("Azure experience, strongly preferred") instead of
@@ -946,9 +953,10 @@ def _split_required_or_nice(
         # "AI-assisted automation techniques" stands for AI and workflow automation: two rows
         pieces = entries
         is_choice = True
-    elif (listed := conjoined_terms(item)) is not None:
+    elif (listed := conjoined_terms(item) or listed_names(item) or database_list(item)) is not None:
         # "Experience with Azure and REST APIs" asks for both: one row each, so a gap in one is
-        # not hidden by evidence for the other. Kept out of the whole-sentence path below.
+        # not hidden by evidence for the other. A list of three or more short items does the same
+        # (ADR 0060). Kept out of the whole-sentence path below.
         pieces = listed
         is_choice = True
     elif len(entries) == 1 and " / " in entries[0]:
@@ -1222,12 +1230,32 @@ def _fold_some_of_lists(lines: list[str]) -> list[str]:
     return out
 
 
+# Many patterns here look for "space, word, space" or the like. Over a very long run of whitespace,
+# or of one symbol, each takes time that grows with the square of the run, so such runs are cut
+# before anything reads the posting. The longest seen in a saved posting is 50 characters.
+_MAX_RUN = 64
+_LONG_SPACE_RE = re.compile(rf"\s{{{_MAX_RUN + 1},}}")
+_LONG_SYMBOL_RE = re.compile(rf"([^\w\s])\1{{{_MAX_RUN},}}")
+
+
+def _shorten_runs(text: str) -> str:
+    """``text`` with each very long run of whitespace, or of one symbol, cut. Whitespace that spans
+    lines becomes one blank line."""
+
+    def space(run: re.Match[str]) -> str:
+        found = run.group()
+        return "\n\n" if len(found.splitlines()) > 1 else found[:_MAX_RUN]
+
+    return _LONG_SYMBOL_RE.sub(lambda run: run[1] * _MAX_RUN, _LONG_SPACE_RE.sub(space, text))
+
+
 def parse_jd(text: str) -> ParsedJD:
     """Naively extract required, nice skills, title and company from JD text.
 
     Returns cleaned skill phrases that are short enough to be meaningful tokens
     for substring matching against the profile.
     """
+    text = _shorten_runs(text)
     required: list[str] = []
     nice: list[str] = []
     unscored: list[str] = []

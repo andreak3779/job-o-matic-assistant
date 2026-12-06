@@ -160,6 +160,16 @@ def evidence_index_path() -> Path:
     return vault_root() / "index" / "evidence.sqlite"
 
 
+def retrieval_labels_path() -> Path:
+    """The hand-labelled queries that evaluate evidence retrieval against this vault."""
+    return vault_root() / "eval" / "retrieval-labels.json"
+
+
+def retrieval_baseline_path() -> Path:
+    """The saved retrieval measurements that a later evaluation run is compared with."""
+    return vault_root() / "eval" / "retrieval-baseline.json"
+
+
 def profile_dir() -> Path:
     """Directory holding the profile sources (the typed YAML profile, learning data...)."""
     return vault_root() / "profile"
@@ -185,7 +195,7 @@ def part_time_data_dir() -> Path:
 #   outputs/applications/<date>_<company>_<role>/   one folder per application
 #   outputs/part-time/<date>_<employer>/            same pattern, non-developer jobs
 #   outputs/outreach/<date>_<recruiter>/            cold letters, no posting involved
-#   outputs/profiles/<platform>/<date>.md           LinkedIn, GitHub, ...
+#   outputs/profiles/<platform>/current.md          LinkedIn, GitHub, ... (ADR 0046)
 #   outputs/learning-plans/  outputs/research/  outputs/templates/
 #
 # This is the only place that builds one of those paths. A generator never makes its own.

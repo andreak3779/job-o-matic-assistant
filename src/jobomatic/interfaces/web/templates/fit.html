@@ -32,10 +32,10 @@
   <div class="tablewrap"><table>
     <thead><tr><th scope="col">Skill</th><th scope="col">Evidence</th><th scope="col">Where</th></tr></thead>
     <tbody>{% for m in rows %}
-      <tr><th scope="row">{% if m.members %}Some of {{ m.members|length }} listed{% else %}{{ m.skill }}{% endif %}{% if m.core %} <span class="sub">(core)</span>{% endif %}</th>
+      <tr><th scope="row">{% if m.members %}Some of {{ m.members|length }} listed{% else %}{{ m.asked }}{% endif %}{% if m.core %} <span class="sub">(core)</span>{% endif %}</th>
         <td><span aria-hidden="true">{{ status_words[m.rating_status][0] }}</span> {{ status_words[m.rating_status][1] }}</td>
-        <td>{% if m.members %}One requirement: met by two or more in production.{% else %}{{ m.evidence }}{% endif %}</td></tr>
-      {% for part in m.members %}
+        <td>{% if m.members %}One requirement: met by two or more in production.{% elif m.listed %}Met by any one name listed.{% else %}{{ m.evidence }}{% endif %}</td></tr>
+      {% for part in m.members or m.listed %}
       <tr><th scope="row"><span class="sub">listed:</span> {{ part.skill }}</th>
         <td><span aria-hidden="true">{{ status_words[part.status][0] }}</span> {{ status_words[part.status][1] }}</td>
         <td>{{ part.evidence }}</td></tr>

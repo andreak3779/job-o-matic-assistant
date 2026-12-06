@@ -121,6 +121,14 @@ def install(app: Flask) -> None:
     app.after_request(add_headers)
 
 
+def _same(offered: str, expected: str) -> bool:
+    """Whether two tokens are equal, in time that does not show where they differ. Compared as bytes:
+    ``hmac.compare_digest`` refuses text that is not ASCII, which made a refusal an error page."""
+    return hmac.compare_digest(
+        offered.encode("utf-8", "surrogatepass"), expected.encode("utf-8", "surrogatepass")
+    )
+
+
 def check_request() -> BaseResponse | None:
     if request.host not in current_app.config["ALLOWED_HOSTS"]:
         refuse("host", f"Host {request.host!r}")
@@ -137,7 +145,7 @@ def check_request() -> BaseResponse | None:
         if origin != f"http://{request.host}":
             refuse("origin", f"Origin {origin!r}, expected 'http://{request.host}'")
         sent = request.form.get("csrf") or request.headers.get("X-CSRF-Token") or ""
-        if not hmac.compare_digest(sent, str(session.get("csrf", ""))):
+        if not _same(sent, str(session.get("csrf", ""))):
             refuse("csrf")
     return None
 
@@ -147,7 +155,7 @@ def _exchange_launch_token() -> BaseResponse:
     config = current_app.config
     with config["LAUNCH_LOCK"]:
         offered = request.args.get("token", "")
-        if config["LAUNCH_USED"] or not hmac.compare_digest(offered, config["LAUNCH_TOKEN"]):
+        if config["LAUNCH_USED"] or not _same(offered, config["LAUNCH_TOKEN"]):
             refuse("token", "already used" if config["LAUNCH_USED"] else "does not match")
         config["LAUNCH_USED"] = True
     session.clear()

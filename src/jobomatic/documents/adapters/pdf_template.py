@@ -19,7 +19,9 @@ for how role configs are produced.
 from __future__ import annotations
 
 import argparse
+import html
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -115,14 +117,51 @@ def _c(name: str) -> colors.Color:
     return PALETTE[name]
 
 
+# ── Config text ─────────────────────────────────────────────────────────────
+# Text in a role config is read as ReportLab markup, so a tag in it does what the tag says: an
+# ``<img src="/some/file.png">`` puts that image into the PDF. Configs are data, and a config may
+# come from a file the user did not write, so every piece of text is escaped except the few
+# formatting tags the real plans use.
+_FORMATTING_TAGS_RE = re.compile(r"&lt;(/?(?:b|i)|br/)&gt;")
+
+
+def _plain(value: object) -> str:
+    """``value`` as text with nothing in it read as markup."""
+    return html.escape(str(value), quote=False)
+
+
+def _text(value: object) -> str:
+    """``value`` as text for a paragraph: ``<b>``, ``<i>`` and ``<br/>`` work, nothing else does."""
+    return _FORMATTING_TAGS_RE.sub(r"<\1>", _plain(value))
+
+
+def _link(url: object) -> str:
+    """A link to ``url`` that shows the address, which has been checked by ``_check_link``."""
+    return (
+        f'<link href="{html.escape(str(url), quote=True)}" color="{_LINK_TEXT.hexval()}">'
+        f"{_plain(url)}</link>"
+    )
+
+
+_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+
+
+def _check_link(url: object, where: str) -> None:
+    """A link is an http(s) address or a relative path; any other scheme (``file:``, ``javascript:``
+    and the like) is refused. The role configs link to their own gap analysis by relative path."""
+    text = str(url).strip()
+    if _SCHEME_RE.match(text) and not text.lower().startswith(("http://", "https://")):
+        raise ValueError(f"{where} {text!r} must be an http(s) address or a relative path")
+
+
 # ── Card builder ────────────────────────────────────────────────────────────
 def _course_card(num, source, colour, title, url, gap, hrs, W):
     inner = Table(
         [
-            [Paragraph(f"<b>{num}. {title}</b>", body_s)],
-            [Paragraph(f'<link href="{url}" color="{_LINK_TEXT.hexval()}">{url}</link>', link_s)],
-            [Paragraph(f"Closes: {gap}", note_s)],
-            [Paragraph(f"Est: {hrs}", note_s)],
+            [Paragraph(f"<b>{_plain(num)}. {_text(title)}</b>", body_s)],
+            [Paragraph(_link(url), link_s)],
+            [Paragraph(f"Closes: {_text(gap)}", note_s)],
+            [Paragraph(f"Est: {_text(hrs)}", note_s)],
         ],
         colWidths=[W - 1.05 * inch],
     )
@@ -136,7 +175,7 @@ def _course_card(num, source, colour, title, url, gap, hrs, W):
             ]
         )
     )
-    badge_tbl = Table([[Paragraph(source, _badge(num, colour))]], colWidths=[0.95 * inch])
+    badge_tbl = Table([[Paragraph(_text(source), _badge(num, colour))]], colWidths=[0.95 * inch])
     badge_tbl.setStyle(
         TableStyle(
             [
@@ -166,7 +205,9 @@ def _course_card(num, source, colour, title, url, gap, hrs, W):
 
 # ── Document assembly ───────────────────────────────────────────────────────
 def _build(cfg: dict) -> Path:
-    output = Path(cfg["output"])
+    # ``~`` is expanded here as it is where the MCP server checks the path, so the file is written
+    # where the check looked.
+    output = Path(cfg["output"]).expanduser()
     try:
         output.parent.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
@@ -188,9 +229,9 @@ def _build(cfg: dict) -> Path:
     banner_cfg = cfg["banner"]
     banner = Table(
         [
-            [Paragraph(banner_cfg["title"], title_s)],
-            [Paragraph(banner_cfg["subtitle"], sub_s)],
-            [Paragraph(banner_cfg["meta"], sub_s)],
+            [Paragraph(_text(banner_cfg["title"]), title_s)],
+            [Paragraph(_text(banner_cfg["subtitle"]), sub_s)],
+            [Paragraph(_text(banner_cfg["meta"]), sub_s)],
         ],
         colWidths=[W],
     )
@@ -216,7 +257,7 @@ def _build(cfg: dict) -> Path:
     _URGENCY_BG = colors.HexColor("#FEF2F2")
     urgency = cfg.get("urgency_text")
     if urgency:
-        warn = Table([[Paragraph(f"<b>URGENT — </b>{urgency}", warn_s)]], colWidths=[W])
+        warn = Table([[Paragraph(f"<b>URGENT — </b>{_text(urgency)}", warn_s)]], colWidths=[W])
         warn.setStyle(
             TableStyle(
                 [
@@ -236,7 +277,7 @@ def _build(cfg: dict) -> Path:
     legend_entries = cfg.get("legend", [])
     if legend_entries:
         leg_cells = [
-            Paragraph(f"<b>{e['label']}</b>", _badge(f"l{i}", _c(e["color"])))
+            Paragraph(f"<b>{_text(e['label'])}</b>", _badge(f"l{i}", _c(e["color"])))
             for i, e in enumerate(legend_entries)
         ]
         leg = Table([leg_cells], colWidths=[W / len(legend_entries)] * len(legend_entries))
@@ -255,7 +296,7 @@ def _build(cfg: dict) -> Path:
     # About
     story.append(Paragraph("About This Plan", sec_s))
     story.append(HRFlowable(width=W, thickness=1, color=PALETTE["MGRAY"], spaceAfter=5))
-    story.append(Paragraph(cfg["about_text"], body_s))
+    story.append(Paragraph(_text(cfg["about_text"]), body_s))
     story.append(Spacer(1, 10))
 
     # Plan
@@ -266,7 +307,7 @@ def _build(cfg: dict) -> Path:
         if kind == "head":
             colour = _c(item["color"])
             story.append(Spacer(1, 6))
-            story.append(Paragraph(item["heading"], ssec_s))
+            story.append(Paragraph(_text(item["heading"]), ssec_s))
             story.append(HRFlowable(width=W, thickness=0.5, color=PALETTE["MGRAY"], spaceAfter=4))
         else:
             colour = _c(item["color"])
@@ -291,9 +332,7 @@ def _build(cfg: dict) -> Path:
     for entry in cfg.get("key_links", []):
         story.append(
             Paragraph(
-                f"<b>{entry['label']}:</b> "
-                f'<link href="{entry["url"]}" color="{_LINK_TEXT.hexval()}">'
-                f"{entry['url']}</link>",
+                f"<b>{_text(entry['label'])}:</b> {_link(entry['url'])}",
                 body_s,
             )
         )
@@ -302,7 +341,7 @@ def _build(cfg: dict) -> Path:
     # Footer
     story.append(Spacer(1, 14))
     story.append(HRFlowable(width=W, thickness=0.5, color=PALETTE["MGRAY"], spaceAfter=5))
-    story.append(Paragraph(cfg["footer"], note_s))
+    story.append(Paragraph(_text(cfg["footer"]), note_s))
 
     doc.build(story)
     return output
@@ -340,6 +379,12 @@ def load_config(path: Path) -> dict[str, Any]:
     for key in ("legend", "key_links"):
         if key in cfg and not isinstance(cfg[key], list):
             raise ValueError(f"'{key}' must be a list")
+
+    for i, item in enumerate(cfg["plan"]):
+        if item.get("type") == "course":
+            _check_link(item["url"], f"plan[{i}].url")
+    for i, entry in enumerate(cfg.get("key_links", [])):
+        _check_link(entry["url"], f"key_links[{i}].url")
 
     return cfg
 

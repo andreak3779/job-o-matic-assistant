@@ -123,7 +123,7 @@ Plan to say something like:
 
 | Potential Question | My Response Strategy |
 |---|---|
-| [e.g., "You haven't used Angular v18+"] | [e.g., "I have production experience with Angular v12–14 plus modern Angular coursework (Signals, NgRx, lazy loading); framework fundamentals are the same, and I pick up version-specific patterns quickly as shown by AI-200 certification"] |
+| [e.g., "You haven't used Angular v18+"] | [e.g., "I have production experience with [older version] plus [coursework or project work] on the newer features; the fundamentals carry over"] |
 | | |
 
 ---

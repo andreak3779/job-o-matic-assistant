@@ -16,6 +16,8 @@ from jobomatic.fit.engine import (
     humanize_evidence,
     rate_fit,
     render_fit_table,
+    row_evidence,
+    row_label,
     skill_match_terms,
 )
 from jobomatic.profile.model import Gap, Profile
@@ -132,7 +134,7 @@ def test_alias_matching_expands_co_occurring_terms() -> None:
         nice_to_have=["kubernetes / container orchestration"],
         profile=profile,
     )
-    statuses = {m.skill: m.status for m in result.required + result.nice_to_have}
+    statuses = {m.asked: m.status for m in result.required + result.nice_to_have}
     assert statuses["c# / .net core / asp.net core web api"] != "gap"
     assert statuses["legacy system modernization"] != "gap"
     assert statuses["docker"] != "gap"
@@ -329,9 +331,7 @@ class TestAliasRegistry:
         assert aliases == {}
 
     def test_expand_terms_uses_loaded_aliases(self) -> None:
-        terms = _expand_terms("c#")
-        assert ".net" in terms
-        assert "dotnet" in terms
+        assert "claude code" in _expand_terms("claudecode")
 
     def test_all_values_are_nonempty_lists_of_strings(self) -> None:
         aliases = _load_aliases()
@@ -691,6 +691,88 @@ def test_registered_synonyms_resolve_to_profile_evidence(jd_skill: str, profile_
     assert result.required[0].status == "course"
 
 
+# ADR 0050: integration work is worded in many ways, and short and plural names are the same name.
+def _worked(bullet: str):
+    role = WorkExperience(
+        title="Developer", company="Contoso", location="", dates="2020", bullets=[bullet]
+    )
+    return _minimal_profile(experience=[role], portfolio_projects=[], ats_keywords={})
+
+
+@pytest.mark.parametrize(
+    "asked,bullet",
+    [
+        ("API integration", "Integrated desktop applications with third-party APIs"),
+        ("API integrations", "Built integrations with third-party APIs"),
+        ("Third-party integrations", "Integrated web services with third-party Web APIs"),
+        ("third party integrations", "Owned a third-party integration for billing"),
+        ("REST APIs", "Developed RESTful APIs"),
+        ("SOA", "Worked in a service-oriented architecture"),
+        ("service oriented architecture", "Worked in a service-oriented architecture"),
+    ],
+)
+def test_integration_and_spelling_variants_meet_the_requirement(asked: str, bullet: str) -> None:
+    (row,) = rate_fit(required=[asked], nice_to_have=[], profile=_worked(bullet)).required
+    assert row.status == "match"
+
+
+@pytest.mark.parametrize(
+    "bullet",
+    ["Built a prototype against a third-party REST API", "Developed internal APIs"],
+)
+def test_other_api_wording_is_not_integration_work(bullet: str) -> None:
+    profile = _worked(bullet)
+    (row,) = rate_fit(required=["API integration"], nice_to_have=[], profile=profile).required
+    assert row.status == "gap"
+
+
+@pytest.mark.parametrize("asked", ["PL/SQL", "Oracle PL/SQL"])
+def test_sql_work_does_not_meet_a_pl_sql_requirement(asked: str) -> None:
+    profile = _worked("Wrote SQL stored procedures")
+    (row,) = rate_fit(required=[asked], nice_to_have=[], profile=profile).required
+    assert row.status == "gap"
+
+
+# ADR 0052: an "A / B" requirement claims only the names that have the evidence it shows.
+def _two_employers_and_a_course():
+    roles = [
+        WorkExperience(title="Developer", company=c, location="", dates="2020", bullets=[b])
+        for c, b in (("Contoso", "Used Git daily"), ("Fabrikam", "Built CI/CD pipelines"))
+    ]
+    return _minimal_profile(
+        experience=roles, portfolio_projects=[], ats_keywords={"cloud": ["Terraform"]}
+    )
+
+
+def test_a_list_row_names_only_the_evidenced_names_and_keeps_its_rating() -> None:
+    result = rate_fit(
+        required=["git / ci/cd / terraform / pulumi"],
+        nice_to_have=[],
+        profile=_two_employers_and_a_course(),
+    )
+    (row,) = result.required
+    assert (row.skill, row.status) == ("git / ci/cd", "match")
+    assert row.evidence == "Contoso and Fabrikam: production"
+    assert [(m.skill, m.status) for m in row.listed] == [
+        ("git", "match"),
+        ("ci/cd", "match"),
+        ("terraform", "course"),
+        ("pulumi", "gap"),
+    ]
+    assert row_label(row) == "git / ci/cd / terraform / pulumi"
+    assert row_evidence(row, row.evidence) == (
+        "work: git (Contoso), ci/cd (Fabrikam); coursework: terraform; none: pulumi"
+    )
+    assert result.evidence_sources() == ["Contoso", "Fabrikam"]
+
+
+@pytest.mark.parametrize("asked", ["git / used git", "pulumi / nomad"])
+def test_a_list_row_with_one_kind_of_evidence_is_unchanged(asked: str) -> None:
+    profile = _two_employers_and_a_course()
+    (row,) = rate_fit(required=[asked], nice_to_have=[], profile=profile).required
+    assert (row.skill, row.listed) == (asked, ())
+
+
 # ── Prose requirements ──────────────────────────────────────────────────────
 # Sentence-style requirements ("Solid backend programming experience in C#/.NET,
 # or a comparable language such as Java") used to be chopped into fragments, each
@@ -944,9 +1026,40 @@ def test_an_acronym_posting_line_matches_the_spelled_out_name_and_back():
     assert "dynamics 365" in skill_match_terms("Microsoft Dynamics CRM")
 
 
-def test_mvp_is_an_alias_of_aspnet_web_forms() -> None:
-    aliases = _load_aliases()
-    assert "asp.net web forms" in aliases["mvp"]
+# ADR 0049: a broader or neighbouring wording is not the same skill.
+@pytest.mark.parametrize(
+    "asked,in_profile",
+    [
+        ("microservices", "rest api"),
+        ("microservices", "event-driven"),
+        ("microservices", "message queue"),
+        ("openai", "azure ai"),
+        ("mvp", "asp.net web forms"),
+    ],
+)
+def test_a_neighbouring_skill_does_not_meet_a_requirement(asked: str, in_profile: str) -> None:
+    profile = _minimal_profile(ats_keywords={"x": [in_profile]}, portfolio_projects=[])
+    (row,) = rate_fit(required=[asked], nice_to_have=[], profile=profile).required
+    assert row.status == "gap"
+
+
+@pytest.mark.parametrize(
+    "asked,in_profile",
+    [
+        ("distributed systems", "event-driven"),
+        ("distributed software systems", "microservices"),
+        ("Azure AI / OpenAI integration", "azure ai"),
+        ("REST API design and microservices architecture", "rest api"),
+        ("microservices architecture", "microservices"),
+        ("MVP architectures", "model-view-presenter"),
+        ("message queue", "rabbitmq"),
+        ("message queues", "service bus"),
+    ],
+)
+def test_a_broad_wording_is_still_met_by_its_parts(asked: str, in_profile: str) -> None:
+    profile = _minimal_profile(ats_keywords={"x": [in_profile]}, portfolio_projects=[])
+    (row,) = rate_fit(required=[asked], nice_to_have=[], profile=profile).required
+    assert row.status == "course"
 
 
 def test_mvc_razor_architectures_is_keyed_by_its_normalized_form() -> None:
@@ -1030,7 +1143,8 @@ def test_the_python_row_is_not_matched_through_the_word_work() -> None:
 
 def test_cloud_native_is_met_by_azure_but_azure_is_not_met_by_cloud_native() -> None:
     result = _rated(["cloud-native", "Azure"])
-    assert result.required[0].status == "match"
+    # the demo profile's only Azure work wording is "Azure DevOps", which is not Azure (ADR 0053)
+    assert [row.status for row in result.required] == ["course", "course"]
     assert "via" in result.required[0].evidence
 
 

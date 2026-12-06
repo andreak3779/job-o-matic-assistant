@@ -11,9 +11,9 @@ exit: 0
 | sql server | ✅ | Meridian Benefits Group, production |
 | entity framework core | ✅ | Meridian Benefits Group, production |
 | rest api design | ✅ | Meridian Benefits Group, production |
-| azure | ✅ | Aerotech Industries Ltd., production |
+| azure | 🟡 | coursework or self-study |
 | ci/cd | ✅ | Meridian Benefits Group, production |
-| agile / scrum | ✅ | Vantage Technology Solutions, production |
+| agile / scrum | ✅ | work: agile (Vantage Technology Solutions); coursework: scrum |
 
 **Nice-to-Haves**
 | Skill | Status | Evidence |
@@ -28,6 +28,6 @@ exit: 0
 - Level — senior title — check this yourself: Senior Full-Stack .NET Developer
 
 **Fit Rating: Strong**
-All 9 required skills covered (0 course/portfolio-only); 4 nice-to-have(s) present.
+All 9 required skills covered (1 course/portfolio-only); 4 nice-to-have(s) present.
 --- stderr
 
