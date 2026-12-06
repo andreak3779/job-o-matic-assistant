@@ -162,7 +162,8 @@ def _select_evidence(
     matching_projects: list[Any] = []
     for project in showcase_order(profile.projects, citable):
         text = f"{project.name} {' '.join(project.stack)} {project.description}"
-        if profile_has_skill_text(" ".join(citable), text):
+        # each requirement is looked for on its own: the joined list is not a skill any text names
+        if any(profile_has_skill_text(requirement, text) for requirement in citable):
             matching_projects.append(project)
 
     # WHAT-I-BRING: grounded required first, then grounded nice-to-have.

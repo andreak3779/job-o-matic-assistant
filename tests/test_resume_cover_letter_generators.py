@@ -202,6 +202,31 @@ def test_a_back_end_gap_is_dropped_only_when_asked_for_on_the_back_end() -> None
     assert without_back_end_gaps(profile, asked, frozenset()) == asked
 
 
+def _two_project_profile():
+    return make_profile(
+        experience=[WorkExperience(title="Dev", company="Acme", bullets=["Built reports"])],
+        ats_keywords={},
+        portfolio_projects=[
+            Project(name="Scripts", url="https://example.com", stack=["Python"], description="A"),
+            Project(name="Gadget", url="https://example.com", stack=["Rust"], description="B"),
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    "requirements", ["- Python", "- Python\n- Kubernetes", "- Kubernetes\n- Python\n- Terraform"]
+)
+def test_a_project_is_quoted_when_it_names_any_one_requirement(requirements: str) -> None:
+    profile = _two_project_profile()
+    parsed = parse_jd(f"# Developer\n\n## Requirements\n{requirements}\n")
+
+    evidence = _select_evidence(profile, parsed, "Example Co", rate_parsed_jd(parsed, profile))
+
+    labels = [item["label"] for item in evidence["highlights"]]
+    assert "Scripts (portfolio)" in labels
+    assert "Gadget (portfolio)" not in labels
+
+
 def _coursework_only_profile(**fields):
     """A profile whose one match for the posting is coursework, so nothing is quotable."""
     return make_profile(
