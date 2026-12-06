@@ -72,3 +72,4 @@ status below says so.
 | [0056](0056-mcp-output-paths.md) | An MCP output path cannot name a profile file or another kind of file | Accepted |
 | [0057](0057-linkedin-role-bullets.md) | A role can carry its own LinkedIn bullets | Accepted |
 | [0058](0058-confirmed-name-links.md) | Names the author confirmed as the same skill | Accepted |
+| [0059](0059-microsoft-365-names.md) | Abbreviations of Microsoft 365 and Office 365 are the same name, not each other | Accepted |
