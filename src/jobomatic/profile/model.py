@@ -60,6 +60,9 @@ class ProductionUse(str, Enum):
 # Cert codes that may appear on public surfaces (LinkedIn, GitHub).
 PUBLIC_CERTS: frozenset[str] = frozenset({"AZ-900", "AI-200"})
 
+# LinkedIn's limit for one experience entry's description.
+LINKEDIN_ROLE_LIMIT = 2000
+
 
 class Record(BaseModel):
     """Base for every stored record: unknown keys are an error, not silently dropped."""
@@ -118,6 +121,9 @@ class Role(Record):
     location: str | None = Field(default=None, json_schema_extra=PUBLIC)
     dates: str | None = Field(default=None, json_schema_extra=PUBLIC)
     bullets: list[str] = Field(default_factory=list, json_schema_extra=PUBLIC)
+    # The bullets for this role's LinkedIn entry, written by hand to fit LinkedIn's limit. Empty
+    # means the generator trims ``bullets`` to fit instead (ADR 0057).
+    linkedin_bullets: list[str] = Field(default_factory=list, json_schema_extra=PUBLIC)
     tier: Literal["resume", "legacy"] = Field(default="resume", json_schema_extra=PUBLIC)
 
     @model_validator(mode="after")

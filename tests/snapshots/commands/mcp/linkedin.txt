@@ -17,7 +17,7 @@ Wrote <TMP>/out/li.md.meta.json
 ... (32 lines in all)
 --- resource name=li.md mime=text/markdown kind=text
 <!-- GENERATED DRAFT — regenerate via the generate_linkedin MCP tool / update_linkedin_profile skill.
-     Reflects the public profile data (hash 0585c7364cf4). -->
+     Reflects the public profile data (hash 58b3964e2fbc). -->
 
 # LinkedIn Profile Update Draft
 

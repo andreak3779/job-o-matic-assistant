@@ -156,6 +156,11 @@ target text for each LinkedIn role.
    survivors in resume order — never by cutting from the bottom, which loses the
    production-support, Agile and API-integration bullets. Say how many bullets
    were dropped for each role.
+   **A role with `linkedin_bullets` in the profile uses those bullets as written, with no
+   trimming** (ADR 0057): they are the hand-shortened text for that entry, so the
+   generator and this conversation give the same result. Edit them in the vault's
+   `roles.yaml` when the role changes, and keep each role's list under the 2,000-char limit
+   (`profile validate` refuses a longer one).
 3. Since this session has no visibility into what's actually posted on LinkedIn
    today, don't assume the existing entry is already in sync — present the full
    bullet list for every role each time this step runs, and let the user diff it
