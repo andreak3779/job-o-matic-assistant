@@ -196,8 +196,10 @@ _STRONGLY_PREFERRED_RE = re.compile(r"\bstrongly\s+preferred\b", re.IGNORECASE)
 # "OpenAPI/Swagger (UML a plus)": a bracket that says some words are a plus applies to those words
 # only; the rest of the line stays required. A bare "(a bonus)" or "(preferred)" has no words of
 # its own and still marks the whole line.
+# The first letter or digit in the bracket can be found one way only, so a long word is not retried
+# at every split.
 _SCOPED_NICE_PAREN_RE = re.compile(
-    r"\(\s*([^()]*?[A-Za-z0-9][^()]*?)\s+(?:is\s+|are\s+)?(?:an?\s+)?"
+    r"\(\s*([^()A-Za-z0-9]*[A-Za-z0-9][^()]*?)\s+(?:is\s+|are\s+)?(?:an?\s+)?"
     r"(?:(?:strong|real|big|great)\s+)?(?:plus|asset|bonus)\s*\)",
     re.IGNORECASE,
 )
@@ -1225,12 +1227,32 @@ def _fold_some_of_lists(lines: list[str]) -> list[str]:
     return out
 
 
+# Many patterns here look for "space, word, space" or the like. Over a very long run of whitespace,
+# or of one symbol, each takes time that grows with the square of the run, so such runs are cut
+# before anything reads the posting. The longest seen in a saved posting is 50 characters.
+_MAX_RUN = 64
+_LONG_SPACE_RE = re.compile(rf"\s{{{_MAX_RUN + 1},}}")
+_LONG_SYMBOL_RE = re.compile(rf"([^\w\s])\1{{{_MAX_RUN},}}")
+
+
+def _shorten_runs(text: str) -> str:
+    """``text`` with each very long run of whitespace, or of one symbol, cut. Whitespace that spans
+    lines becomes one blank line."""
+
+    def space(run: re.Match[str]) -> str:
+        found = run.group()
+        return "\n\n" if len(found.splitlines()) > 1 else found[:_MAX_RUN]
+
+    return _LONG_SYMBOL_RE.sub(lambda run: run[1] * _MAX_RUN, _LONG_SPACE_RE.sub(space, text))
+
+
 def parse_jd(text: str) -> ParsedJD:
     """Naively extract required, nice skills, title and company from JD text.
 
     Returns cleaned skill phrases that are short enough to be meaningful tokens
     for substring matching against the profile.
     """
+    text = _shorten_runs(text)
     required: list[str] = []
     nice: list[str] = []
     unscored: list[str] = []
