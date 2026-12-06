@@ -53,6 +53,16 @@ def _status(wording: str, requirement: str) -> str:
         ("OWASP", "secure coding"),
         ("a security review against the OWASP Top 10", "vulnerability assessments"),
         ("API security", "secure coding"),
+        # ADR 0058: names the author confirmed
+        ("release management", "sdlc"),
+        ("release management", "software development lifecycle"),
+        ("release management", "full software development lifecycle"),
+        ("SDLC", "software development life cycle"),
+        ("AI-assisted development", "ai-assisted coding"),
+        ("AI-assisted coding", "ai-assisted development"),
+        ("MCP server", "mcp servers"),
+        ("MCP servers", "mcp server"),
+        ("production support", "production debugging"),
     ],
 )
 def test_a_listed_relationship_meets_the_requirement(wording: str, requirement: str) -> None:
@@ -91,6 +101,12 @@ def test_a_listed_relationship_meets_the_requirement(wording: str, requirement: 
         ("OWASP guidance", "vulnerability discovery"),
         ("secure coding", "penetration testing"),
         ("application security", "vulnerability discovery"),
+        # ADR 0058: release management shows SDLC and production support shows production
+        # debugging, never the reverse; debugging alone is not production debugging
+        ("SDLC", "release management"),
+        ("production debugging", "production support"),
+        ("debugging", "production debugging"),
+        ("Office 365", "microsoft 365"),
     ],
 )
 def test_a_wording_does_not_meet_a_requirement_it_does_not_show(
