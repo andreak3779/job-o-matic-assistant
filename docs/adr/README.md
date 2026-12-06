@@ -69,3 +69,4 @@ status below says so.
 | [0053](0053-shared-skill-links.md) | One list of how skill names relate, read by the rating and by search | Accepted |
 | [0054](0054-owasp-needs-its-name.md) | Only its name shows OWASP, and general security wording is not API security | Accepted |
 | [0055](0055-security-testing-is-not-guidance.md) | Following security guidance is not security testing | Accepted |
+| [0056](0056-mcp-output-paths.md) | An MCP output path cannot name a profile file or another kind of file | Accepted |
