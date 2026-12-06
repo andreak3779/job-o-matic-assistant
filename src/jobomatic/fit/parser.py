@@ -27,6 +27,7 @@ from jobomatic.fit.terms import (
     find_unknown_names,
     introduces_some_of,
     is_kind_term,
+    listed_names,
     names_in_list_item,
     names_mobile_in_a_list,
     phrase_expansion,
@@ -951,9 +952,10 @@ def _split_required_or_nice(
         # "AI-assisted automation techniques" stands for AI and workflow automation: two rows
         pieces = entries
         is_choice = True
-    elif (listed := conjoined_terms(item)) is not None:
+    elif (listed := conjoined_terms(item) or listed_names(item)) is not None:
         # "Experience with Azure and REST APIs" asks for both: one row each, so a gap in one is
-        # not hidden by evidence for the other. Kept out of the whole-sentence path below.
+        # not hidden by evidence for the other. A list of three or more short items does the same
+        # (ADR 0060). Kept out of the whole-sentence path below.
         pieces = listed
         is_choice = True
     elif len(entries) == 1 and " / " in entries[0]:

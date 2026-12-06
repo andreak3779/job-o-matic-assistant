@@ -1301,3 +1301,40 @@ def conjoined_terms(sentence: str) -> list[str] | None:
     if any(w not in _FILLER_WORDS for w in re.findall(r"[a-z0-9'-]+", edges)):
         return None
     return terms
+
+
+def listed_names(sentence: str) -> list[str] | None:
+    """Return the names of a sentence that is a list of three or more short items, one name each.
+
+    "Microservices, application monitoring, logging, and observability" gives
+    ``["Microservices", "monitoring", "logging", "observability"]``: the posting asks for all four,
+    so each is its own requirement (ADR 0060). ``conjoined_terms`` cannot read it because
+    "application" sits before "monitoring"; here an item may carry up to two other words, but only
+    filler words ("application", "database"), so "Azure Data Factory" is never reduced to "Azure".
+
+    Returns ``None`` whenever it would have to reinterpret the sentence: fewer than three items, a
+    choice or example ("or", "such as", a slash), a bracket or a colon, an item with more than
+    three words, or an item that is not exactly one name plus filler.
+    """
+    text = sentence.strip().rstrip(".")
+    if "(" in text or ":" in text or _CHOICE_WORDS_RE.search(text):
+        return None
+    names = extract_skill_terms(text)
+    if len(names) < 3 or any(" / " in name for name in names):
+        return None
+    items = [item.strip() for item in _LIST_SEPARATOR_RE.split(text) if item.strip()]
+    if len(items) != len(names):
+        return None
+    for item, name in zip(items, names, strict=True):
+        words = re.findall(r"[a-z0-9'.#+-]+", item.lower())
+        if len(words) > 3:
+            return None
+        found = re.search(
+            r"(?<![a-z0-9])" + re.escape(name.lower()) + r"(?:e?s)?(?![a-z0-9])", item.lower()
+        )
+        if found is None:
+            return None
+        around = item.lower()[: found.start()] + " " + item.lower()[found.end() :]
+        if any(w not in _FILLER_WORDS for w in re.findall(r"[a-z0-9'-]+", around)):
+            return None
+    return names

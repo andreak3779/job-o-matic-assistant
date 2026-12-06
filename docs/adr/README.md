@@ -72,3 +72,4 @@ status below says so.
 | [0056](0056-mcp-output-paths.md) | An MCP output path cannot name a profile file or another kind of file | Accepted |
 | [0057](0057-linkedin-role-bullets.md) | A role can carry its own LinkedIn bullets | Accepted |
 | [0058](0058-confirmed-name-links.md) | Names the author confirmed as the same skill | Accepted |
+| [0060](0060-listed-sentences-are-separate-requirements.md) | A sentence that lists names asks for each name | Accepted |
