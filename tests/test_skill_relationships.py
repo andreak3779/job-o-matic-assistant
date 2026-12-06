@@ -8,6 +8,7 @@ import pytest
 
 from jobomatic import skill_links
 from jobomatic.fit.engine import rate_fit
+from jobomatic.fit.parser import parse_jd
 from jobomatic.profile.model import Profile
 from jobomatic.retrieval import scoring
 from tests.profile_fixtures import WorkExperience, make_profile
@@ -138,3 +139,43 @@ def test_a_bad_entry_fails_loudly(tmp_path: Path, raw: str, message: str) -> Non
     path.write_text(raw, encoding="utf-8")
     with pytest.raises(ValueError, match=message):
         skill_links.load(path)
+
+
+# OpenAPI (the API description standard, also called Swagger) and OpenAI (the AI company, its
+# models and API) are different things. They are one letter apart, so a typo check or a fuzzy match
+# could join them; nothing may.
+def test_openapi_and_openai_never_share_a_link() -> None:
+    assert skill_links.same_as("openapi") == frozenset({"openapi", "swagger"})
+    assert skill_links.same_as("openai") == frozenset({"openai"})
+    assert "openai" not in skill_links.met_by("openapi")
+    assert "openapi" not in skill_links.met_by("openai")
+    assert "swagger" not in skill_links.met_by("openai")
+
+
+@pytest.mark.parametrize(
+    "wording,requirement",
+    [
+        ("OpenAPI", "openai"),
+        ("OpenAI", "openapi"),
+        ("Swagger", "openai"),
+        ("OpenAI", "swagger"),
+        ("Azure OpenAI", "openapi"),
+        ("OpenAPI", "azure openai"),
+    ],
+)
+def test_work_with_one_of_openapi_or_openai_never_meets_the_other(
+    wording: str, requirement: str
+) -> None:
+    assert _status(wording, requirement) != "match"
+
+
+@pytest.mark.parametrize("wording,requirement", [("Swagger", "openapi"), ("OpenAPI", "swagger")])
+def test_openapi_and_swagger_are_still_the_same_thing(wording: str, requirement: str) -> None:
+    assert _status(wording, requirement) == "match"
+
+
+@pytest.mark.parametrize("name", ["OpenAPI", "OpenAI"])
+def test_the_typo_check_does_not_read_one_as_a_typo_of_the_other(name: str) -> None:
+    parsed = parse_jd(f"# Role\n\n## Requirements\n\n- {name}\n")
+    assert parsed.possible_typos == ()
+    assert [r.lower() for r in parsed.required] == [name.lower()]
