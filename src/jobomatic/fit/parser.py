@@ -123,6 +123,16 @@ _IMPORTANT_HEADING_RE = re.compile(r"^\W*(?:imp|important)\W*$", re.IGNORECASE)
 _EXPERIENCE_HEADING_RE = re.compile(
     r"^\W*(?:relevant\s+|required\s+)?experience\W*$", re.IGNORECASE
 )
+# A heading made only of these words ("Skills", "Knowledge and Skills", "Education and
+# Experience") opens the requirements list too. Anchored, so "Skills you will gain" does not.
+_SKILLS_WORD = (
+    r"(?:(?:technical|required|relevant|professional)\s+)*"
+    r"(?:knowledge|skills?|abilities|experience|education)"
+)
+_SKILLS_HEADING_RE = re.compile(
+    rf"^\W*(?!education\W*$){_SKILLS_WORD}(?:\s*(?:,\s*and\b|,|\band\b|&|/)\s*{_SKILLS_WORD})*\W*$",
+    re.IGNORECASE,
+)
 # "React: Components, Hooks, routing…": a known skill, a colon, then detail about it.
 _TERM_DETAIL_RE = re.compile(r"^([^:]{1,40}):\s+\S")
 
@@ -1349,6 +1359,8 @@ def parse_jd(text: str) -> ParsedJD:
             _REQUIRED_HEADING_RE.search(lower)
             or _EXPERIENCE_HEADING_RE.match(stripped)
             or _IMPORTANT_HEADING_RE.match(stripped)
+            # Inside a nice-to-have list, "Technical skills" is a subheading of that list
+            or (section != "nice" and _SKILLS_HEADING_RE.match(stripped))
         ):
             section = "required"
             list_is_marked = False
