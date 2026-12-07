@@ -96,8 +96,9 @@ Full-stack developer with 10+ years building enterprise applications.
 - [CookingTime](https://github.com/<github-user>/CookingTime) — a legacy WinForms calculator rebuilt as a .NET 10 Blazor WebAssembly app, with layered tests, a CI coverage gate and written decision records.
 - [job-o-matic-assistant](https://github.com/<github-user>/job-o-matic-assistant) — a rule-based job-search toolkit in Python: one code base behind a CLI, an MCP server and a local web page.
 - [MoviesApp](https://github.com/<github-user>/MoviesApp) — a multi-service movie app: an Angular client, an ASP.NET Core Web API and an MVC web app, each in its own Docker container, with automated tests and GitHub Actions workflows.
+- [AssetFlow](https://github.com/<github-user>/assetflow) — an IT asset management API in .NET 10 with Clean Architecture, CQRS through MediatR and an Angular front end (in development).
 
-All three were built with AI coding tools, with tests and CI. CookingTime and job-o-matic-assistant also record written decisions around the AI's work.
+CookingTime, job-o-matic-assistant and MoviesApp were built with AI coding tools, with tests and CI. CookingTime and job-o-matic-assistant also record written decisions around the AI's work.
 
 **Links:**
 - 🌐 [Resume](https://<github-user>.github.io/Resume_Site/)

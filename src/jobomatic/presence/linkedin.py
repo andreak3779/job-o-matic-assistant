@@ -52,6 +52,7 @@ TOP_5_SKILLS = ["C#", "ASP.NET Core", "Angular", "Microsoft Azure", "CI/CD"]
 PORTFOLIO_HOOKS = {
     "CookingTime": ".NET 10 Blazor legacy migration, layered tests, blocking CI coverage gate",
     "MoviesApp": "Angular SSR + ASP.NET Core, containerized with Docker Compose",
+    "AssetFlow": "Clean Architecture and CQRS with MediatR, in development",
     "job-o-matic-assistant": "Python MCP server and CLI with tests and CI gates",
     "Resume_Site": "GitHub Actions deployment with data and privacy checks",
     "awk_linux_scripts": "Linux maintenance scripts",
