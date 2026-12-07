@@ -98,7 +98,7 @@ Full-stack developer with 10+ years building enterprise applications.
 - [MoviesApp](https://github.com/<github-user>/MoviesApp) — a multi-service movie app: an Angular client, an ASP.NET Core Web API and an MVC web app, each in its own Docker container, with automated tests and GitHub Actions workflows.
 - [AssetFlow](https://github.com/<github-user>/assetflow) — an IT asset management API in .NET 10 with Clean Architecture, CQRS through MediatR and an Angular front end (in development).
 
-CookingTime, job-o-matic-assistant and MoviesApp were built with AI coding tools, with tests and CI. CookingTime and job-o-matic-assistant also record written decisions around the AI's work.
+All four were built with AI coding tools and have tests; all but AssetFlow also run CI. CookingTime and job-o-matic-assistant also record written decisions around the AI's work.
 
 **Links:**
 - 🌐 [Resume](https://<github-user>.github.io/Resume_Site/)
