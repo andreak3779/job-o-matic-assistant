@@ -965,7 +965,8 @@ def _split_required_or_nice(
             is_choice = True
         else:
             # "Experience with Azure or Google Cloud": the same choice with filler words around it.
-            whole = reduce_to_terms(item)
+            # "Linux/Unix server environments": where it runs adds no requirement (ADR 0064).
+            whole = reduce_to_terms(_PLATFORM_TAIL_RE.sub("", item))
             if whole and " / " in whole[0]:
                 pieces = whole
                 is_choice = True
@@ -1005,6 +1006,10 @@ _AI_WAY_OF_WORKING_RE = re.compile(
 )
 _CHOICE_INTRO_RE = re.compile(
     r"^(?:any|one\s+or\s+more|at\s+least\s+one|one)\s+of\b", re.IGNORECASE
+)
+# The kind of place a choice of tools runs, after the names: "AWS/Azure environments".
+_PLATFORM_TAIL_RE = re.compile(
+    r"\s+(?:(?:server|operating)\s+)?(?:environments?|servers?|systems?)\s*\.?$", re.IGNORECASE
 )
 # Two plain phrases joined by "or" and nothing else: no "and", slash, comma or bracket.
 _PLAIN_CHOICE_RE = re.compile(r"[^/,;()]+?\s+or\s+(?!and\b)[^/,;()]+?", re.IGNORECASE)

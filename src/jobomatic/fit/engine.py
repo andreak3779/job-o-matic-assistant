@@ -480,6 +480,9 @@ def _has_skill_as_written(
     overview_gaps = [g for g in profile.genuine_gaps if g.evidence is EvidenceLevel.OVERVIEW]
     overview = _names_with_aliases(overview_gaps)
     course_terms = _without(skill_terms, overview)
+    # A name used in older paid work is not shown as coursework for being listed (ADR 0064).
+    # Another name on the same line with no older work can still be met by coursework.
+    course_terms = _without(course_terms, _used_in_older_work(profile, skill_lower, employed_terms))
 
     # Coursework evidence via ATS keywords / technical skills
     skill_pool = []
@@ -497,9 +500,8 @@ def _has_skill_as_written(
     if _match_terms(course_terms, all_gaps_text):
         return "course", f"tracked gap — partial coursework{note}"
 
-    # Last resort: legacy employment deliberately kept off the resume. Only
-    # reached when every tier above missed, so it never scans old history for
-    # a skill the current resume/portfolio/coursework already covers.
+    # Last resort: legacy employment deliberately kept off the resume. Reached when every
+    # tier above missed; a name used there is left out of the coursework tiers (ADR 0064).
     for exp in profile.legacy_roles:
         if not exp.company:
             continue
@@ -514,6 +516,21 @@ def _has_skill_as_written(
     if set(_split_compound(skill_lower) or [skill_lower]) <= overview:
         return "gap", "overview only, not counted"
     return "gap", "no evidence"
+
+
+def _used_in_older_work(profile: Profile, skill: str, employed_terms: list[str]) -> set[str]:
+    """The terms of each name in ``skill`` ("a / b" is two names) that an older role mentions."""
+    older = [
+        " ".join(exp.bullets + [exp.title, exp.company]).lower()
+        for exp in profile.legacy_roles
+        if exp.company
+    ]
+    used: set[str] = set()
+    for name in skill.split(" / "):
+        terms = [term for term in skill_match_terms(name) if term in employed_terms]
+        if any(_match_terms(terms, text) for text in older):
+            used.update(terms)
+    return used
 
 
 def _split_compound(skill: str) -> list[str]:
