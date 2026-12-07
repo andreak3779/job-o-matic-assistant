@@ -496,11 +496,23 @@ class TestLegacyTier:
         result = rate_fit(required=[".net"], nice_to_have=[], profile=profile)
         assert result.required[0].status == "match"
 
-    def test_course_tier_still_beats_legacy(self) -> None:
+    def test_a_listed_name_used_in_older_work_is_not_called_coursework(self) -> None:
         profile = _minimal_profile(
             legacy_experience=self._LEGACY, ats_keywords={"legacy": ["sybase"]}
         )
         result = rate_fit(required=["sybase"], nice_to_have=[], profile=profile)
+        assert result.required[0].status == "legacy"
+
+    def test_coursework_for_another_name_on_the_line_still_counts(self) -> None:
+        profile = _minimal_profile(
+            legacy_experience=self._LEGACY, ats_keywords={"x": ["sybase", "docker"]}
+        )
+        result = rate_fit(required=["sybase / docker"], nice_to_have=[], profile=profile)
+        assert result.required[0].status == "course"
+
+    def test_a_listed_name_with_no_older_work_stays_coursework(self) -> None:
+        profile = _minimal_profile(legacy_experience=self._LEGACY, ats_keywords={"x": ["docker"]})
+        result = rate_fit(required=["docker"], nice_to_have=[], profile=profile)
         assert result.required[0].status == "course"
 
     def test_legacy_entries_without_company_are_ignored(self) -> None:
@@ -1577,3 +1589,20 @@ def test_a_showcase_for_another_skill_changes_nothing() -> None:
 def test_a_showcase_is_not_evidence_by_itself() -> None:
     match = _asked("rust", _showcase_profile(["Rust"], second_stack="Go"))
     assert match.status == "gap"
+
+
+@pytest.mark.parametrize(
+    ("line", "rows"),
+    [
+        ("Experience with Linux/Unix server environments", 1),
+        ("Experience with Linux or Unix", 1),
+        ("Experience with Linux/Unix environments", 1),
+        ("Experience with AWS/Azure servers", 1),
+        ("Experience with Linux and Unix", 2),
+    ],
+)
+def test_linux_or_unix_is_one_requirement(line: str, rows: int) -> None:
+    from jobomatic.fit.parser import parse_jd
+
+    parsed = parse_jd(f"# Developer\n\n## Requirements\n- {line}\n")
+    assert len(parsed.required) == rows, parsed.required

@@ -96,7 +96,8 @@
     "ai coding assistant": ["github copilot", "copilot", "claude code", "claudecode", "cursor", "windsurf", "chatgpt"],
     "source control": ["git", "github", "gitlab", "bitbucket"],
     "application security tool": ["appscan", "checkmarx", "sonarqube", "burp suite", "owasp zap", "snyk", "veracode", "black duck"],
-    "database kind": ["sql", "nosql"]
+    "database kind": ["sql", "nosql"],
+    "unix-like operating system": ["linux", "unix"]
   },
   "subsumed_description": "A term that already names the terms inside it: 'Ruby on Rails' is one skill, so a sentence naming it does not also ask for 'Ruby' and 'Rails' as separate rows. Keys and values must be in 'terms'.",
   "subsumed": {"ruby on rails": ["ruby", "rails"], "wcf": ["windows communication foundation"], "wpf": ["windows presentation foundation"]},
