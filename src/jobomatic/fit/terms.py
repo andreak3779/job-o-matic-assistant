@@ -745,6 +745,9 @@ def _choice_chains(
 # "SQL and/or NoSQL", "Java or another object-oriented language": either one meets the requirement,
 # whatever group the two terms are in, so they are one row met by the better evidence.
 _EITHER_LINK_RE = re.compile(r"\s+(?:and/or|or\s+(?:another|any\s+other))\s+", re.IGNORECASE)
+# "either Linux or macOS": the word "either" before the first name makes the plain "or" a choice.
+_EITHER_WORD_RE = re.compile(r"\beither\s+(?:an?\s+)?$", re.IGNORECASE)
+_PLAIN_OR_RE = re.compile(r"\s+or\s+(?:an?\s+)?", re.IGNORECASE)
 
 
 def _either_runs(
@@ -763,7 +766,10 @@ def _either_runs(
             current = []
             continue
         link = sentence[current[-1][1] : span[0]] if current else ""
-        if current and _EITHER_LINK_RE.fullmatch(link):
+        if current and (
+            _EITHER_LINK_RE.fullmatch(link)
+            or (_PLAIN_OR_RE.fullmatch(link) and _EITHER_WORD_RE.search(sentence[: current[0][0]]))
+        ):
             current.append(span)
             continue
         close()

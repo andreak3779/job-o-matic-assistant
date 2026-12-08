@@ -16,6 +16,7 @@ from jobomatic.fit.soft_requirements import (
     is_eligibility,
     soft_skill,
     title_level,
+    years_question,
 )
 from jobomatic.fit.soft_skills import is_soft_skill
 from jobomatic.fit.terms import (
@@ -1031,6 +1032,17 @@ _UNMARKED_ITEM_MIN_WORDS = 4
 _UNMARKED_ITEM_MAX_WORDS = 40
 
 
+def _question_skills(name: str, already_required: list[str]) -> str:
+    """The skills to score from a "Name: N years" question, as one item; "" when it names none or
+    only repeats requirements. A bracketed list ("cloud platforms (AWS, Azure, GCP)") is a choice,
+    and other words in the name ("Microsoft Windows Server") are not part of the skill."""
+    terms = extract_skill_terms(name)
+    if len(terms) > 1 and ("(" in name or ")" in name):
+        terms = [" / ".join(terms)]
+    required = {item.lower() for item in already_required}
+    return ", ".join(term for term in terms if term.lower() not in required)
+
+
 def _item_terms(item: str) -> list[str]:
     """The skill names inside a required item ("A / B" gives both; a sentence gives its terms)."""
     found = [part for term in extract_skill_terms(item) for part in term.split(" / ")]
@@ -1428,6 +1440,18 @@ def parse_jd(text: str) -> ParsedJD:
                 continue
             item = _drop_term_details(_strip_years_prefix(raw_item))
             line_section = section
+            # "Software Development: 7 years (preferred)": the years are listed for the user to
+            # check, and only a skill the name holds is scored (ADR 0067).
+            question = years_question(raw_item) if section in ("required", "nice") else None
+            if question:
+                name, years_entry, optional_question = question
+                soft.append(years_entry)
+                asked = _question_skills(name, required_items)
+                if not asked:
+                    continue
+                item = asked
+                if optional_question:
+                    line_section = "nice"
             if section == "required":
                 required_lines_total += 1
             if section == "soft":
@@ -1478,7 +1502,7 @@ def parse_jd(text: str) -> ParsedJD:
             if line_section == "required":
                 required_line_no += 1
                 line_has_years = has_years_figure(raw_item)
-                lines_soft = classify(raw_item)
+                lines_soft = [] if question else classify(raw_item)
                 if lines_soft:
                     soft.extend(lines_soft)
                     if not extract_skill_terms(item):

@@ -80,3 +80,4 @@ status below says so.
 | [0064](0064-older-work-is-not-coursework.md) | A name used in older work is not shown as coursework; Linux and Unix are a choice | Accepted |
 | [0065](0065-headings-made-of-skills-words.md) | A heading made of skills words opens the requirements | Accepted |
 | [0066](0066-an-unread-posting-is-not-a-pass.md) | An unread posting is not a Pass | Accepted |
+| [0067](0067-screening-questions-and-choices.md) | Screening questions list years; "either … or" is a choice | Accepted |
