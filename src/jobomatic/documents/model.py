@@ -153,6 +153,15 @@ class TailoredResume(_Content):
     certifications: list[str] = Field(default_factory=list, description="Finished lines")
 
 
+class ITResume(TailoredResume):
+    """The general IT resume (ADR 0068). The same layout as a tailored resume, with room for one
+    more project. The tailored word limits are not applied: the two-page limit is the only one."""
+
+    projects: list[ResumeProject] = Field(
+        default_factory=list, max_length=4, description="Selected Projects: at most 4"
+    )
+
+
 class LetterItem(_Content):
     label: str = Field(min_length=1)
     body: str = Field(min_length=1)

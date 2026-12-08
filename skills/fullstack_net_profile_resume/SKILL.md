@@ -10,7 +10,8 @@ description: >
   upload to job sites." Also trigger when the user asks to "refresh my resume"
   without supplying a JD, or says "I want a resume ready to post." Always use this
   skill — do NOT generate ad hoc. Output: two DOCX files with PDF copies (resume +
-  cover letter template) ready to upload or customize per-application.
+  cover letter template) ready to upload or customize per-application. For a general
+  IT resume (support, database, systems or mixed IT roles) use general-it-resume.
 ---
 
 # Full-Stack .NET Developer — Profile Resume & Cover Letter

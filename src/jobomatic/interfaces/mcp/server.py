@@ -45,6 +45,7 @@ from jobomatic.commands import cover_letter as cover_letter_command
 from jobomatic.commands import fit_check as fit_check_command
 from jobomatic.commands import gap_analysis as gap_analysis_command
 from jobomatic.commands import interview_prep as interview_prep_command
+from jobomatic.commands import it_resume as it_resume_command
 from jobomatic.commands import job_site_letter as job_site_command
 from jobomatic.commands import learning_import as learning_import_command
 from jobomatic.commands import learning_plan as learning_plan_command
@@ -747,6 +748,21 @@ def render_cover_letter(
         confirm_below_minimum=confirm_below_minimum,
         pdf=pdf,
     )
+
+
+@mcp.tool(
+    description="Generate the general IT resume DOCX from the current profile",
+    structured_output=False,
+)
+def generate_it_resume(out: str | None = None, pdf: bool = False) -> list[ContentBlock]:
+    """No job description: this is the one resume for job-site uploads, built from the profile
+    as it is now and replaced each time. Nothing is gated or logged. out: optional output DOCX
+    path.
+
+    pdf: also save a PDF beside the DOCX and attach it (needs LibreOffice on
+    the user's computer). Pass pdf=true only if the user asks for a PDF."""
+    _checked_pdf(out, pdf)
+    return _tool_blocks(it_resume_command.run(out=_checked_out(out, _DOCX), pdf=pdf))
 
 
 @mcp.tool(description="Generate a short cold-call cover-letter DOCX", structured_output=False)

@@ -31,6 +31,7 @@ documents) lives in the private vault, never here. See `docs/architecture.md`.
 | `create_a_cover_letter_and_tailored_resume_for_job_description` | Tailored DOCX cover letter and resume (duplicate check, then fit gate) |
 | `fullstack_net_profile_resume` | Platform resume and cover-letter template for job-board uploads |
 | `profile_resume_pdf` | The same platform resume as a PDF |
+| `general_it_resume` | One general IT resume for job sites, updated in place |
 | `cold_outreach_recruiter_letter` | Cold-outreach letter to a recruiter or agency, not tied to a posting |
 | `azure_focused_net_developer` | Search guidance for .NET and Azure roles |
 | `job_search` | Fallback for salary, tracking, company research, offers |

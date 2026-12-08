@@ -92,7 +92,7 @@ Full-stack developer with 10+ years of enterprise experience in C#, ASP.NET Core
 
 {cert_status_short}. Completed training in Azure Functions, App Services, Azure Monitor, Entra ID and serverless architecture. Uses GitHub Copilot and Claude Code, and has completed {github_copilot_course_count} GitHub Copilot courses covering secure coding, CI/CD integration and AI-assisted testing.
 
-Worked on legacy modernization at three employers: ASP.NET Web Forms to Angular as part of a team, and, working solo, MS Access to ASP.NET Web Forms on SQL Server and Clipper to SQL Server. Practices TDD with xUnit and Moq.
+Worked on legacy modernization at three employers: ASP.NET Web Forms to Angular as part of a team, and, working solo, MS Access to ASP.NET Web Forms on SQL Server and Clipper to SQL Server. Created unit and integration tests with xUnit and Moq.
 
 Open to software developer and full-stack .NET roles. Remote in Canada preferred, based in <home city, province>.
 ```

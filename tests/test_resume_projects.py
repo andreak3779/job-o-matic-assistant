@@ -10,7 +10,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from jobomatic import bootstrap
-from jobomatic.commands.resume import _job_content, _project_content, _subtitle, draft_resume
+from jobomatic.commands.resume import _job_content, _project_content, draft_resume, project_subtitle
 from jobomatic.documents import budget, skim
 from jobomatic.fit.parser import parse_jd
 from jobomatic.profile.model import Project, Role
@@ -98,10 +98,10 @@ def test_a_bullet_over_the_word_limit_is_shortened() -> None:
 
 def test_the_subtitle_stops_before_the_link_would_wrap() -> None:
     stack = ["Python", "MCP (Model Context Protocol)", "Claude Desktop integration", "Claude Code"]
-    subtitle = _subtitle(stack)
+    subtitle = project_subtitle(stack)
     assert subtitle == "Python · MCP (Model Context Protocol)"
     assert len(subtitle) <= budget.PROJECT_SUBTITLE_CHARS
-    assert _subtitle(
+    assert project_subtitle(
         ["A very long first item that is over the limit by itself, really"]
     ).startswith("A very long")  # always at least the first item
 

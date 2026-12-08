@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from jobomatic.documents import skim
 from jobomatic.documents.model import KINDS
@@ -54,6 +54,11 @@ def parse_content(kind: str, text: str, source: str = "content") -> Any:
     model = KINDS.get(kind)
     if model is None:
         raise DocumentError(f"unknown document kind {kind!r}; expected one of {sorted(KINDS)}")
+    return parse_as(model, kind, text, source)
+
+
+def parse_as(model: type[BaseModel], kind: str, text: str, source: str = "content") -> Any:
+    """Validate JSON text against ``model``; ``kind`` is what the error calls it."""
     try:
         data = json.loads(text)
     except ValueError as exc:

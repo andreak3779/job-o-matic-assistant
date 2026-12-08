@@ -107,6 +107,9 @@ class Identity(Record):
     domain_experience: list[str] = Field(default_factory=list, json_schema_extra=PRIVATE)
     domain_experience_note: str = Field(default="", json_schema_extra=PRIVATE)
     additional_experience: str = Field(default="", json_schema_extra=PRIVATE)
+    # The general IT resume's own wording (ADR 0068). Empty means the platform resume's.
+    it_headline: str = Field(default="", json_schema_extra=PRIVATE)
+    it_summary: list[str] = Field(default_factory=list, max_length=2, json_schema_extra=PRIVATE)
 
 
 class Role(Record):
@@ -124,6 +127,8 @@ class Role(Record):
     # The bullets for this role's LinkedIn entry, written by hand to fit LinkedIn's limit. Empty
     # means the generator trims ``bullets`` to fit instead (ADR 0057).
     linkedin_bullets: list[str] = Field(default_factory=list, json_schema_extra=PUBLIC)
+    # This role's bullets on the general IT resume, printed as written (ADR 0068).
+    it_bullets: list[str] = Field(default_factory=list, json_schema_extra=PRIVATE)
     tier: Literal["resume", "legacy"] = Field(default="resume", json_schema_extra=PUBLIC)
 
     @model_validator(mode="after")
@@ -147,6 +152,7 @@ class Education(Record):
     ) = Field(default=None, json_schema_extra=PRIVATE)
     field_of_study: str | None = Field(default=None, json_schema_extra=PRIVATE)
     completed: bool = Field(default=True, json_schema_extra=PRIVATE)
+    it_resume: bool = Field(default=True, json_schema_extra=PRIVATE)  # false: leave it off
     notes: str | None = Field(default=None, json_schema_extra=PRIVATE)
 
 
@@ -237,6 +243,13 @@ class Gap(Record):
         return self
 
 
+class ITSkillLine(Part):
+    """One line of the general IT resume's skills section, as printed."""
+
+    label: str
+    skills: str
+
+
 class Skills(BaseModel):
     """Everything about skills: resume groups, ATS keywords and known gaps."""
 
@@ -245,6 +258,7 @@ class Skills(BaseModel):
     groups: list[SkillGroup] = Field(default_factory=list, json_schema_extra=PUBLIC)
     keywords: list[KeywordGroup] = Field(default_factory=list, json_schema_extra=PRIVATE)
     gaps: list[Gap] = Field(default_factory=list, json_schema_extra=PRIVATE)
+    it_lines: list[ITSkillLine] = Field(default_factory=list, json_schema_extra=PRIVATE)
 
 
 class Project(Record):
@@ -267,6 +281,9 @@ class Project(Record):
     # Always on the resume (while its section has room), whatever the posting asks for: the
     # work the candidate wants every employer to see. The other slots go to the best match.
     resume_pin: bool = Field(default=False, json_schema_extra=PUBLIC)
+    # A project with ``it_bullets`` is on the general IT resume (ADR 0068).
+    it_subtitle: str = Field(default="", json_schema_extra=PRIVATE)
+    it_bullets: list[str] = Field(default_factory=list, json_schema_extra=PRIVATE)
 
 
 class Story(Record):

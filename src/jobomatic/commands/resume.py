@@ -91,7 +91,7 @@ def _skill_content(profile: Any, parsed: Any) -> list[SkillLine]:
     return lines
 
 
-def _subtitle(stack: list[str]) -> str:
+def project_subtitle(stack: list[str]) -> str:
     """The first stack items that fit beside a project's name: at most ``PROJECT_SUBTITLE_ITEMS``
     and ``PROJECT_SUBTITLE_CHARS`` characters, always at least the first."""
     shown: list[str] = []
@@ -100,6 +100,13 @@ def _subtitle(stack: list[str]) -> str:
             break
         shown.append(item)
     return " · ".join(shown)
+
+
+def project_link(project: Any) -> str:
+    """The address shown beside a project's name; a private repository shows none."""
+    if project.repo_private:
+        return ""
+    return str(project.url.removeprefix("https://").removeprefix("http://"))
 
 
 def _project_content(profile: Any, parsed: Any) -> list[ResumeProject]:
@@ -122,8 +129,8 @@ def _project_content(profile: Any, parsed: Any) -> list[ResumeProject]:
     return [
         ResumeProject(
             name=p.name,
-            subtitle=_subtitle(p.stack),
-            link="" if p.repo_private else p.url.removeprefix("https://").removeprefix("http://"),
+            subtitle=project_subtitle(p.stack),
+            link=project_link(p),
             bullets=[
                 skim.shorten(b, skim.BULLET_WORDS)
                 for b in sorted(
@@ -389,6 +396,12 @@ def run(
     )
 
 
+def platform_content(profile: Any) -> TailoredResume:
+    """The resume with no posting: the profile's own order and headline."""
+    no_posting = SimpleNamespace(required=[], nice_to_have=[])
+    return _resume_content(profile, no_posting, profile.identity.headline)
+
+
 def generate_profile_resume(
     *,
     profile: Any | None = None,
@@ -404,8 +417,7 @@ def generate_profile_resume(
     profile = profile or bootstrap.load_profile()
     out_path = out_path or paths.output_dir("templates") / "resume.docx"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    no_posting = SimpleNamespace(required=[], nice_to_have=[])
-    content = _resume_content(profile, no_posting, profile.identity.headline)
+    content = platform_content(profile)
     DocxTailoredResume().render(content, out_path)
     sidecar = write_sidecar(
         out_path, script="generate_resume.py", profile=profile, inputs=[], fit_rating=None
