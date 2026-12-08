@@ -37,6 +37,7 @@ it.
 | `render_draft(kind, jd, company=None, confirm_*)` | `render draft <kind> <jd>` — the profile's own content, picked by rule, as JSON to edit. The only source of the candidate's facts for hand-tailoring in Desktop. Gated; writes and logs nothing |
 | `render_resume(content, jd, company=None, out=None, confirm_*, pdf=False)` | `render resume <content.json> --jd <jd> [--out] [--pdf]` — lays out content you wrote; files it in the posting's folder, logs a draft. Same gates as `generate_resume` |
 | `render_cover_letter(content, jd, company=None, out=None, confirm_*, pdf=False)` | `render cover-letter <content.json> --jd <jd> [--out] [--pdf]` — same, for the letter |
+| `generate_it_resume(out=None, pdf=False)` | `generate-it-resume [--out] [--pdf]` — the general IT resume, built from the current profile ([ADR 0068](../../../../docs/adr/0068-general-it-resume.md)); no posting, no gate |
 | `generate_cold_call(jd, company=None, out=None, pdf=False)` | `generate-cold-call <jd> [--company] [--out] [--pdf]` |
 | `generate_job_site_letter(jd, company=None, out=None, confirm_reapply=False)` | `generate-job-site <jd> [--company] [--out]` |
 | `generate_thank_you(jd, company=None, out=None)` | `generate-thank-you <jd> [--company] [--out]` |

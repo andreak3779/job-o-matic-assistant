@@ -14,10 +14,10 @@ Wrote <TMP>/out/li.md.meta.json
       "stack": [
         "C#",
         ".NET 10"
-... (32 lines in all)
+... (34 lines in all)
 --- resource name=li.md mime=text/markdown kind=text
 <!-- GENERATED DRAFT — regenerate via the generate_linkedin MCP tool / update_linkedin_profile skill.
-     Reflects the public profile data (hash 58b3964e2fbc). -->
+     Reflects the public profile data (hash 3b791f1b0d5d). -->
 
 # LinkedIn Profile Update Draft
 
@@ -26,7 +26,7 @@ Wrote <TMP>/out/li.md.meta.json
 |---|---|---|
 | Headline | 220 chars | Compute the actual length of the rendered headline at generation time — do not rely on a stored count, it drifts. |
 | About | 2,600 chars | Compute the actual length of the rendered About text (Step 1, after fragments are substituted) at generation time. |
-... (185 lines in all)
+... (184 lines in all)
 --- resource name=li.md.meta.json mime=application/json kind=text
 {
   "generated_at": "<NOW>",

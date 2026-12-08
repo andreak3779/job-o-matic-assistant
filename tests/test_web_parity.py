@@ -34,6 +34,7 @@ WEB_TOOLS = {
 # salary minimums, the evidence search, the profile summary, and the generators that write a draft
 # for another surface or a letter. A new MCP tool fails the test until it is added to one side.
 NOT_IN_WEB = {
+    "generate_it_resume",
     "search_constraints",
     "search_evidence",
     "profile_summary",

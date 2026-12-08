@@ -88,7 +88,7 @@ Backend: C#, ASP.NET Core (Web API, MVC), Blazor (portfolio), .NET Framework, En
 Frontend: Angular, TypeScript, RxJS, NgRx (portfolio), Angular Material
 Database: Microsoft SQL Server, T-SQL, stored procedures, query optimization, SSIS, SSRS
 Cloud: Azure (Entra ID; App Services and Azure Monitor coursework), AZ-900 certified
-DevOps and testing: GitLab CI/CD, Azure DevOps, GitHub Actions (portfolio), Docker, xUnit, Moq, Jest
+DevOps and testing: GitLab CI/CD, Azure DevOps, GitHub Actions (portfolio), Docker, xUnit, Moq, Jest (portfolio)
 
 Open to software developer and full-stack .NET roles. Remote in Canada preferred. Hybrid in <home city>. I'm based in the home city.
 ```
@@ -202,7 +202,7 @@ SQL Server Integration Services (SSIS)
 SQL Server Reporting Services (SSRS)
 Stored Procedures
 Query Optimization
-Test-Driven Development (TDD)
+
 Unit Testing
 Integration Testing
 xUnit

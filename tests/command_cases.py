@@ -504,6 +504,7 @@ CASES: tuple[Case, ...] = (
 
 # MCP tools with no snapshot, and why. A tool must be here or in ``CASES``.
 UNRECORDED_TOOLS = {
+    "generate_it_resume": "writes one DOCX and prints its path; tests/test_it_resume.py runs it",
     "search_evidence": "needs the local Ollama service; tests/test_mcp_prompts.py runs it with a "
     "fake embedder",
 }

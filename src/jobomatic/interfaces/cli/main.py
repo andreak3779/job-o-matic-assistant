@@ -163,6 +163,13 @@ def _generate_platform_document(
     return 0
 
 
+def _generate_it_resume(args: argparse.Namespace) -> int:
+    from jobomatic.commands import it_resume
+    from jobomatic.results import emit
+
+    return emit(it_resume.run(out=args.out, check_pages=args.check_pages, pdf=args.pdf))
+
+
 def _application_dir(jd_path: Path) -> int:
     """Print where this posting's documents go, for skills that write a file by hand."""
     from jobomatic.applications import outputs
@@ -558,6 +565,18 @@ def _run(argv: list[str] | None = None) -> int:
         )
         platform_parser.add_argument("--pdf", action="store_true", help=_PDF_HELP)
 
+    it_parser = subparsers.add_parser(
+        "generate-it-resume",
+        help="Generate the general IT resume from the profile, replacing the last one",
+    )
+    it_parser.add_argument("--out", type=Path, help="Output DOCX path (default: it_resume/)")
+    it_parser.add_argument(
+        "--check-pages",
+        action="store_true",
+        help="Count the real pages with LibreOffice and fail if over 2 (slow; needs LibreOffice)",
+    )
+    it_parser.add_argument("--pdf", action="store_true", help=_PDF_HELP)
+
     dir_parser = subparsers.add_parser(
         "application-dir",
         help="Print the folder holding this posting's documents (created if missing; never logged)",
@@ -591,6 +610,8 @@ def _run(argv: list[str] | None = None) -> int:
         return _generate_platform_document("resume", args.out, args.check_pages, args.pdf)
     if args.command == "generate-profile-cover-letter":
         return _generate_platform_document("cover_letter", args.out, args.check_pages, args.pdf)
+    if args.command == "generate-it-resume":
+        return _generate_it_resume(args)
     if args.command == "application-dir":
         return _application_dir(args.jd)
     if args.command == render_cli.COMMAND:

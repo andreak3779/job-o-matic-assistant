@@ -197,6 +197,7 @@ def part_time_data_dir() -> Path:
 #   outputs/outreach/<date>_<recruiter>/            cold letters, no posting involved
 #   outputs/profiles/<platform>/current.md          LinkedIn, GitHub, ... (ADR 0046)
 #   outputs/learning-plans/  outputs/research/  outputs/templates/
+#   outputs/it_resume/                              the one general IT resume (ADR 0068)
 #
 # This is the only place that builds one of those paths. A generator never makes its own.
 
@@ -208,12 +209,14 @@ OUTPUT_KINDS = (
     "learning-plans",
     "research",
     "templates",
+    "it-resume",
 )
 _FOLDER_KINDS = {"application": "applications", "part-time": "part-time", "outreach": "outreach"}
 _FIXED_KINDS = {
     "learning-plans": "learning-plans",
     "research": "research",
     "templates": "templates",
+    "it-resume": "it_resume",
 }
 _MAX_SLUG = 40
 _SLUG_RUNS = re.compile(r"[^a-z0-9]+")
