@@ -146,8 +146,20 @@ def is_language(text: str) -> bool:
 _UNIVERSITY_NAME_RE = re.compile(r"\b[Uu]niversity of [A-Z]\w+(?: [A-Z]\w+)?")
 
 
+# "a high degree of initiative" is an amount, not a qualification.
+_AMOUNT_DEGREE_RE = re.compile(
+    r"\b(?:high|higher|certain|great|greater|large|significant|considerable|strong|fair|"
+    r"reasonable|some)\s+degree\s+of\b",
+    re.IGNORECASE,
+)
+
+
+def _without_lookalikes(text: str) -> str:
+    return _AMOUNT_DEGREE_RE.sub(" ", _UNIVERSITY_NAME_RE.sub(" ", text))
+
+
 def is_education(text: str) -> bool:
-    return _EDUCATION_RE.search(_UNIVERSITY_NAME_RE.sub(" ", text)) is not None
+    return _EDUCATION_RE.search(_without_lookalikes(text)) is not None
 
 
 def classify(line: str) -> list[SoftRequirement]:
@@ -172,6 +184,29 @@ def classify(line: str) -> list[SoftRequirement]:
     if is_language(line):
         found.append(SoftRequirement("language", line, CHECK_NOTE))
     return found
+
+
+# Job boards print screening questions as "Software Development: 7 years (preferred)".
+_YEARS_QUESTION_RE = re.compile(
+    r"^(?P<name>[^:]{1,80}?)\s*:\s*(?P<years>\d{1,2}(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\s*"
+    r"(?:\(\s*(?P<mark>preferred|required)\s*\))?\s*$",
+    re.IGNORECASE,
+)
+
+
+def years_question(line: str) -> tuple[str, SoftRequirement, bool] | None:
+    """``(what the years are of, the years entry, whether it is optional)`` for a "Name: N years"
+    line, else ``None``."""
+    match = _YEARS_QUESTION_RE.match(line)
+    if not match:
+        return None
+    years = float(match["years"])
+    figure = int(years) if years.is_integer() else years
+    optional = (match["mark"] or "").lower() == "preferred"
+    note = f"minimum {figure} year{'s' if figure != 1 else ''}"
+    if optional:
+        note += ", preferred"
+    return match["name"].strip(), SoftRequirement("years", line, note, figure), optional
 
 
 def classify_optional(line: str) -> list[SoftRequirement]:
@@ -256,7 +291,8 @@ def education_on_file(line: str, education: Iterable[EducationEntry]) -> str:
     entries = [e for e in education if e.level or e.field_of_study]
     if not entries:
         return ""
-    named = [(label, held) for label, pattern, held in _NAMED_LEVELS if pattern.search(line)]
+    asked = _without_lookalikes(line)
+    named = [(label, held) for label, pattern, held in _NAMED_LEVELS if pattern.search(asked)]
     field_named = _NAMED_FIELD_RE.search(line) is not None
     parts = []
     if named or field_named:

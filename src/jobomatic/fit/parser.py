@@ -16,6 +16,7 @@ from jobomatic.fit.soft_requirements import (
     is_eligibility,
     soft_skill,
     title_level,
+    years_question,
 )
 from jobomatic.fit.soft_skills import is_soft_skill
 from jobomatic.fit.terms import (
@@ -341,12 +342,16 @@ def _is_rest_of_a_list(line: str) -> bool:
     return bool(comma) and len(first.split()) <= 3 and bool(extract_skill_terms(first))
 
 
+def _is_years_question(line: str) -> bool:
+    return years_question(_BULLET_MARKER_RE.sub("", line.strip())) is not None
+
+
 def _join_wrapped(lines: list[str]) -> list[str]:
     """``lines`` with each wrapped continuation joined to the long unfinished line above it."""
     out: list[str] = []
     for line in lines:
         stripped = line.strip()
-        if stripped and out and not _is_bullet(stripped):
+        if stripped and out and not _is_bullet(stripped) and not _is_years_question(stripped):
             before = len(out) - 1
             while before >= 0 and not out[before].strip():
                 before -= 1
@@ -357,6 +362,7 @@ def _join_wrapped(lines: list[str]) -> list[str]:
             )
             if (
                 carries_on
+                and not _is_years_question(above)
                 and len(above.split()) >= _CONTINUATION_MIN_WORDS
                 and not above.endswith((".", "!", "?", ";", ":"))
             ):
@@ -1031,6 +1037,18 @@ _UNMARKED_ITEM_MIN_WORDS = 4
 _UNMARKED_ITEM_MAX_WORDS = 40
 
 
+def _question_skills(name: str, already_required: list[str]) -> list[str]:
+    """The skills to score from a "Name: N years" question; none when it names no skill or only
+    repeats requirements. A bracketed list ("cloud platforms (AWS, Azure, GCP)") is a choice, and
+    other words in the name ("Microsoft Windows Server") are not part of the skill."""
+    terms = extract_skill_terms(name)
+    if len(terms) > 1 and ("(" in name or ")" in name):
+        terms = [" / ".join(terms)]
+    required = {item.lower() for item in already_required}
+    # a choice with an option that is already required on its own adds nothing
+    return [t for t in terms if not required & {t.lower(), *t.lower().split(" / ")}]
+
+
 def _item_terms(item: str) -> list[str]:
     """The skill names inside a required item ("A / B" gives both; a sentence gives its terms)."""
     found = [part for term in extract_skill_terms(item) for part in term.split(" / ")]
@@ -1337,6 +1355,10 @@ def parse_jd(text: str) -> ParsedJD:
             states_a_skill = True
         else:
             states_a_skill = False
+        # "Docker: 2 years (preferred)" is a screening question, not a "Preferred" heading
+        question = years_question(_BULLET_MARKER_RE.sub("", stripped))
+        if question:
+            keyword_heading = False
         # Nice-to-have is tested first: "Preferred Qualifications" and
         # "Nice-to-Have Qualifications" also contain the required-heading word
         # "qualifications", and must not be read as required skills.
@@ -1411,6 +1433,7 @@ def parse_jd(text: str) -> ParsedJD:
             and looks_like_heading
             and (
                 unmarked_item
+                or question is not None
                 or (
                     (flat_items_ok or states_a_skill)
                     and len(stripped.split()) <= _FLAT_ITEM_MAX_WORDS
@@ -1425,6 +1448,26 @@ def parse_jd(text: str) -> ParsedJD:
             )
             raw_item = _LINKEDIN_NAME_SUFFIX_RE.sub("", _BULLET_MARKER_RE.sub("", stripped)).strip()
             if _WORK_ARRANGEMENT_LINE_RE.match(raw_item):
+                continue
+            # "Software Development: 7 years (preferred)": the years are listed for the user to
+            # check, and only a skill the name holds is scored (ADR 0067).
+            if question and section in ("required", "nice"):
+                name, years_entry, optional_question = question
+                soft.append(years_entry)
+                asked = _question_skills(name, required_items)
+                if not asked:
+                    continue
+                if section == "required":
+                    required_lines_total += 1
+                if section == "nice" or optional_question:
+                    _add_unique(nice, asked)
+                    _add_unique(nice_items, asked)
+                    optional_lines.append((list(asked), list(asked)))
+                else:
+                    required_line_no += 1
+                    _add_unique(required, asked)
+                    _add_unique(required_items, asked)
+                    positional_core.update(term.lower() for term in asked)
                 continue
             item = _drop_term_details(_strip_years_prefix(raw_item))
             line_section = section
