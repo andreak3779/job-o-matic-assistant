@@ -37,7 +37,9 @@ graph LR
 
 Nothing is network-facing ([ADR 0004](adr/0004-stdio-only-transport.md)). Postings go in and
 documents come out by hand. The only network calls are optional: a local Ollama server for
-embeddings, and public Microsoft Learn pages when you ask to link learning items.
+embeddings, a chat model through it for `jobo evidence --explain` (cloud-hosted by default, see
+[LIMITS.md](LIMITS.md#model-use)), and public Microsoft Learn pages when you ask to link learning
+items.
 
 ## The modules
 
@@ -171,6 +173,50 @@ flowchart TD
    embedded resources, reports as text. A client gives an embedded file to the model, not to the
    person (tested in Claude Desktop, Nov 2026), so the result also says to hand the file over and
    where the original is.
+
+## Evidence retrieval
+
+A RAG-style lookup that sits **beside** the fit engine: it searches your own record for requirements
+the rating found only in coursework or not at all, and never changes the rating
+([ADR 0012](adr/0012-evidence-retrieval-advisory.md), [0019](adr/0019-retrieval-module-and-sqlite-index.md),
+[0047](adr/0047-evidence-grouped-by-source.md), [0048](adr/0048-higher-bar-without-a-searched-word.md)).
+
+```mermaid
+flowchart TD
+  subgraph IDX["Evidence index: local"]
+    S["Profile + learning history"] --> K["Split into chunks\nresume bullets and stories are local_only"]
+    K --> V["Embed new or changed text\nnomic-embed-text through Ollama"]
+    V --> DB[("SQLite index\nchunks + vectors")]
+  end
+
+  subgraph FITR["Fit rating: code only"]
+    P["Job posting (.md)"] --> R["Parse and rate\nno model"]
+    R --> T["Fit table and rating\nthen the gate"]
+  end
+
+  subgraph LOOK["Evidence lookup: advisory"]
+    Q["Requirements to look up\ncoursework only or no evidence\n(--all: every requirement)"] --> E["Embed each requirement"]
+    E --> N["Compare with every chunk\ncosine similarity"]
+    N --> SC["Score and cut off\nsimilarity + 0.15 x word overlap\nkeep 0.60 and up, 0.68 with no searched word"]
+    SC --> G["Group: work, portfolio, coursework\nup to 2 of each"]
+    G --> OUT["Evidence report\nwith profile limit notes"]
+  end
+
+  subgraph EXP["Optional: --explain"]
+    F["Drop local_only text"] --> PII["Scan the prompt for personal data\nany match: nothing is sent"]
+    PII --> LLM["Chat model through Ollama\ndefault is cloud-hosted"]
+    LLM --> C["Check citations\ninvalid: rationale discarded"]
+  end
+
+  R --> Q
+  DB --> N
+  G -.-> F
+  C -.-> OUT
+```
+
+`jobo evidence <posting.md>` brings the index up to date and then runs the lookup. `jobo search`
+looks up a single phrase the same way. The `search_evidence` MCP tool does too, but leaves out
+resume bullets and stories.
 
 ## Where files go
 
