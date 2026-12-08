@@ -14,6 +14,7 @@ from jobomatic import bootstrap
 from jobomatic.applications import outputs
 from jobomatic.commands.support import logged_messages, require_path
 from jobomatic.fit.engine import (
+    COULD_NOT_READ,
     LOW_CONFIDENCE_MESSAGE,
     FitResult,
     SkillMatch,
@@ -192,9 +193,13 @@ def _render_report(
             lines.append(f"- ⚠️ {flag}")
         if result.location_disqualified:
             lines.append("")
+            skills = (
+                "the skills could not be read"
+                if result.skills_only_rating == COULD_NOT_READ
+                else f"skills alone would rate {result.skills_only_rating}"
+            )
             lines.append(
-                f"**This Pass is driven by location, not skills** (skills alone would rate "
-                f"{result.skills_only_rating}). Don't spend learning time closing the gaps "
+                f"**This Pass is driven by location, not skills** ({skills}). Don't spend learning time closing the gaps "
                 "below for this role — they are listed for reference only."
             )
         lines.append("")
@@ -299,7 +304,9 @@ def _render_report(
             lines.append(
                 f"- **{m.skill}** — no evidence; consider focused learning or a portfolio spike"
             )
-    if not any(m.status == "gap" for m in result.required):
+    if not result.required:
+        lines.append("- Not checked: no required skills were read")
+    elif not any(m.status == "gap" for m in result.required):
         lines.append("- None identified")
     lines.append("")
 

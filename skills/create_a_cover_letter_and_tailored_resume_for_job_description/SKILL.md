@@ -106,6 +106,7 @@ Fit rating definitions:
 - **Worth a try** — no core requirement is 🔴 (a core requirement is named in the posting title, sits on one of the first five required lines, is on a line with a years figure, or is mentioned on two or more lines; soft-skill lines are never core), and either a 🔴 outside the core or 3+ required skills are 🟡/🕰️; coverage is 60% or more
 - **Stretch** — 1 core requirement is 🔴; or coverage is 40–59%
 - **Pass** — 2+ core requirements are 🔴; or coverage is under 40%; or critical domain/tech mismatch; **or** the posting breaks a location rule (below), regardless of skills
+- **Couldn't read** — no required skill was found, so there is no rating (ADR 0066)
 
 **Location rules — a Pass regardless of skill fit.** The candidate's home city comes from the vault's location preferences, so a posting is rated **Pass** (even if every skill is ✅) when it is:
 - Quebec-based (any arrangement — French-language work is out of scope);
@@ -139,6 +140,11 @@ On-site/hybrid roles in the home city and remote roles in the time zones the can
    - **Option B:** Suggest a learning plan to close the primary gap?
    - **Option C:** Show you a gap analysis first?
 → Generate documents **only if the user says yes to going ahead.** The tools refuse a Worth a try or Stretch rating unless `confirm_gaps` is set (command line: `--confirm-gaps`); set it only after that yes, never by default.
+
+**If the rating is Couldn't read:**
+→ Say the tool found no required skill, so there is no rating. Do not call it a Pass.
+→ Read the posting yourself, say what it asks for, and ask the user to read it too.
+→ Generate documents **only if the user says yes to going ahead** (`confirm_gaps`, command line `--confirm-gaps`).
 
 **If fit is Pass (skills):**
 → State the specific concerns clearly (name the 🔴 gaps).

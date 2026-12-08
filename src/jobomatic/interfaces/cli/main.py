@@ -379,7 +379,7 @@ def _run(argv: list[str] | None = None) -> int:
     resume_parser.add_argument(
         "--confirm-gaps",
         action="store_true",
-        help="Generate despite a Stretch or Worth a try rating (only after the user says so)",
+        help="Generate despite a Stretch, Worth a try or Couldn't read rating (only after the user says so)",
     )
     resume_parser.add_argument(
         "--confirm-reapply",
@@ -414,7 +414,7 @@ def _run(argv: list[str] | None = None) -> int:
     cover_parser.add_argument(
         "--confirm-gaps",
         action="store_true",
-        help="Generate despite a Stretch or Worth a try rating (only after the user says so)",
+        help="Generate despite a Stretch, Worth a try or Couldn't read rating (only after the user says so)",
     )
     cover_parser.add_argument(
         "--confirm-reapply",

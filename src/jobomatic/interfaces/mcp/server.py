@@ -479,9 +479,10 @@ def generate_resume(
     text itself (e.g. pasted or attached in the chat). company: optional
     filename override. out: optional output DOCX path. Refuses to generate
     (raises a tool error) when the computed fit rating is below Good — call
-    fit_check first to see the rating without generating a document. A Stretch
-    or Worth a try rating can be confirmed past: list the gaps, ask the user, and
-    only if they say yes call again with confirm_gaps=true. A Pass cannot.
+    fit_check first to see the rating without generating a document. A Stretch,
+    Worth a try or Couldn't read rating can be confirmed past: list the gaps (or
+    have the user read the posting), ask, and only if they say yes call again with
+    confirm_gaps=true. A Pass cannot.
 
     Also refuses (tool error) when the posting was already applied to within
     60 days (pass confirm_reapply=true only if the user explicitly says to
@@ -520,9 +521,10 @@ def generate_cover_letter(
     text itself (e.g. pasted or attached in the chat). company: optional
     filename override. out: optional output DOCX path. Refuses to generate
     (raises a tool error) when the computed fit rating is below Good — call
-    fit_check first to see the rating without generating a document. A Stretch
-    or Worth a try rating can be confirmed past: list the gaps, ask the user, and
-    only if they say yes call again with confirm_gaps=true. A Pass cannot.
+    fit_check first to see the rating without generating a document. A Stretch,
+    Worth a try or Couldn't read rating can be confirmed past: list the gaps (or
+    have the user read the posting), ask, and only if they say yes call again with
+    confirm_gaps=true. A Pass cannot.
 
     Also refuses (tool error) when the posting was already applied to within
     60 days (pass confirm_reapply=true only if the user explicitly says to
@@ -561,9 +563,9 @@ def generate_application_documents(
     text itself (e.g. pasted or attached in the chat). company: optional
     filename override applied to both documents. Refuses to generate (raises
     a tool error) when the computed fit rating is below Good — call
-    fit_check first to see the rating without generating documents. A Stretch or
-    Worth a try rating can be confirmed past (confirm_gaps=true, only after the user
-    says so); a Pass cannot. Both
+    fit_check first to see the rating without generating documents. A Stretch,
+    Worth a try or Couldn't read rating can be confirmed past (confirm_gaps=true, only
+    after the user says so); a Pass cannot. Both
     documents land in their normal default outputs/ location; use
     generate_resume / generate_cover_letter individually for a custom output
     path. The duplicate-application and below-minimum-pay checks (and their

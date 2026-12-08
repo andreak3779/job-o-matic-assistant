@@ -129,6 +129,7 @@ a skill mentioned twice or more):
 | **Worth a try** | Real gaps, but coverage is reasonable |
 | **Stretch** | One core requirement missing, or coverage 40–59% |
 | **Pass** | Two or more core requirements missing, or coverage under 40% |
+| **Couldn't read** | No required skill was found, so there is no rating ([ADR 0066](adr/0066-an-unread-posting-is-not-a-pass.md)) |
 
 A role outside the location rules (Quebec, hybrid or on-site outside the home city, Atlantic-only
 remote, French required) is a **Pass** whatever the skills say. Soft-skill lines are listed and
@@ -149,6 +150,7 @@ flowchart TD
   C -- "location Pass" --> X1["Refused, cannot be overridden"]
   C -- "skills Pass" --> X2["Refused, cannot be overridden"]
   C -- "Worth a try / Stretch" --> Q["Lists the gaps and asks you"]
+  C -- "Couldn't read" --> Q
   Q -- "you say yes: confirm_gaps" --> D
   C -- "Strong / Good" --> D["Duplicate check, pay check"]
   D -- "already applied: confirm_reapply\nbelow your minimum: confirm_below_minimum" --> E["Resume + cover letter\nDOCX in the vault"]

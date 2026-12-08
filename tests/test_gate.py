@@ -74,6 +74,32 @@ def test_confirming_gaps_lets_them_through_with_a_note(profile, text: str) -> No
     assert any("Proceeding past" in note for note in result.notes)
 
 
+UNREAD = "# Dev\n\nWe are a friendly team and would love to meet you.\n"
+
+
+def test_an_unread_posting_is_held_until_the_user_confirms(profile) -> None:
+    with pytest.raises(gate.GateRefusal) as refused:
+        gate.check_fit(UNREAD, profile)
+    assert refused.value.override == gate.CONFIRM_GAPS
+    assert "No required skills could be read" in str(refused.value)
+
+    result = gate.check_fit(UNREAD, profile, confirm_gaps=True)
+    assert result.fit is not None and result.fit.rating == "Couldn't read"
+    assert any("no rating" in note for note in result.notes)
+
+
+def test_an_unread_posting_outside_the_location_rules_is_still_a_pass(profile) -> None:
+    text = "# Dev\n\n**Location:** Montreal, Quebec — on-site\n\nCome and meet us.\n"
+    result = rate_parsed_jd(parse_jd(text), profile)
+    if not result.location_disqualified:
+        pytest.skip("the fixture location rules do not disqualify this posting")
+    assert result.rating == "Pass"
+    assert "Skills were not rated" in result.rationale
+    with pytest.raises(gate.GateRefusal) as refused:
+        gate.check_fit(text, profile, confirm_gaps=True)
+    assert refused.value.override is None
+
+
 def test_a_skills_pass_can_never_be_confirmed_past(profile) -> None:
     for confirm in (False, True):
         with pytest.raises(gate.GateRefusal) as refused:

@@ -465,7 +465,7 @@ def test_fit_check_scores_a_sentence_style_posting_instead_of_failing_it(capsys)
     assert "| c# | ✅ |" in out
     # the demo profile names Azure at work only as "Azure DevOps" (ADR 0053)
     assert "| azure | 🟡 |" in out
-    assert "No required skills provided" not in out
+    assert "Fit Rating: Couldn't read" not in out
     assert "genuine gaps in required skills — critical mismatch" not in out
     assert "**Soft requirements**" in out
     assert "Education — equivalent accepted: Computer science degree or equivalent" in out

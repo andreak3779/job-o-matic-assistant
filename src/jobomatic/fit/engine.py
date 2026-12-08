@@ -34,7 +34,9 @@ from jobomatic.profile.model import (
 )
 
 MatchStatus = Literal["match", "portfolio", "course", "legacy", "gap"]
-Rating = Literal["Strong", "Good", "Worth a try", "Stretch", "Pass"]
+Rating = Literal["Strong", "Good", "Worth a try", "Stretch", "Pass", "Couldn't read"]
+# No required skill was found, so there is nothing to rate. Not a Pass (ADR 0066).
+COULD_NOT_READ: Rating = "Couldn't read"
 
 # Order used when ranking evidence strength.
 EVIDENCE_STATUS_ORDER: tuple[MatchStatus, ...] = ("match", "portfolio", "course", "legacy", "gap")
@@ -654,11 +656,12 @@ def rate_fit(
         flags = location.flags
         if disqualifiers:
             rating = "Pass"
-            rationale = (
-                "Outside job-search constraints — "
-                + "; ".join(disqualifiers)
-                + f". Skills alone would rate {skill_rating}: {rationale}"
+            skills = (
+                "Skills were not rated: no required skills were read."
+                if skill_rating == COULD_NOT_READ
+                else f"Skills alone would rate {skill_rating}: {rationale}"
             )
+            rationale = f"Outside job-search constraints — {'; '.join(disqualifiers)}. {skills}"
     return FitResult(
         rating=rating,
         required=required_matches,
@@ -979,6 +982,7 @@ def _derive_rating(required: list[SkillMatch], nice: list[SkillMatch]) -> tuple[
 
     | Rating      | When                                                                     |
     |-------------|--------------------------------------------------------------------------|
+    | Couldn't read | no required skill was found (ADR 0066)                                 |
     | Pass        | 2+ core 🔴, or coverage under 40%                                         |
     | Stretch     | 1 core 🔴, or coverage 40–59%                                             |
     | Worth a try | 0 core 🔴, and a tail 🔴 or 3+ 🟡/🕰️ (so coverage is 60% or more)         |
@@ -990,7 +994,7 @@ def _derive_rating(required: list[SkillMatch], nice: list[SkillMatch]) -> tuple[
     explained from its output alone.
     """
     if not required:
-        return "Pass", "No required skills provided"
+        return COULD_NOT_READ, "No rating: no required skills were read from this posting."
 
     counts = _count_statuses(required)
     nice_counts = _count_statuses(nice)
