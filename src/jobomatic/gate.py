@@ -11,7 +11,8 @@ What each gate decides:
 - **Fit rating** (resume and cover letter only): ``Strong`` and ``Good`` pass, unless the result
   carries a low-confidence notice (the posting was read thinly, so the rating rests on very
   little): that needs the user's yes too. ``Worth a try`` and ``Stretch`` are refused until the
-  user says so (``confirm_gaps``). A skills ``Pass`` is never overridable (ADR 0021, decision F4).
+  user says so (``confirm_gaps``). So is ``Couldn't read``, where no required skill was found
+  (ADR 0066). A skills ``Pass`` is never overridable (ADR 0021, decision F4).
 - **Duplicate**: a posting already applied to inside the window is refused until the user says so
   (``confirm_reapply``, ADR 0010).
 - **Pay**: stated pay below the user's minimum is refused until the user says so
@@ -28,7 +29,7 @@ from pathlib import Path
 
 from jobomatic import applications
 from jobomatic.fit.constraints import SearchConstraints, load_constraints
-from jobomatic.fit.engine import FitResult, rate_parsed_jd
+from jobomatic.fit.engine import COULD_NOT_READ, FitResult, rate_parsed_jd
 from jobomatic.fit.parser import parse_jd
 from jobomatic.fit.salary import assess_salary
 from jobomatic.profile.model import Profile
@@ -71,7 +72,7 @@ def check_location(jd_text: str) -> None:
 
 
 def check_fit(jd_text: str, profile: Profile, *, confirm_gaps: bool = False) -> GateResult:
-    """Refuse a rating below Good unless the user confirmed past a Stretch or Worth a try.
+    """Refuse a rating below Good unless the user confirmed past it (never past a Pass).
 
     A Good or Strong rating that carries a low-confidence notice is refused the same way: the
     rating may be too generous, so the user reads the posting and says yes first."""
@@ -99,6 +100,20 @@ def check_fit(jd_text: str, profile: Profile, *, confirm_gaps: bool = False) -> 
             "This role is outside the job-search location rules (an excluded region, on-site "
             "or hybrid outside the home city, Atlantic-only remote, or French required). "
             "Skills are not the blocker, and this cannot be confirmed past."
+        )
+    if result.rating == COULD_NOT_READ:
+        if confirm_gaps:
+            note = (
+                "Proceeding at the user's request on a posting with no rating. "
+                f"{result.low_confidence_message}"
+            )
+            return GateResult(fit=result, notes=[note])
+        raise GateRefusal(
+            "No required skills could be read, so there is no fit rating — not generating "
+            f"resume/cover letter yet.\n{result.low_confidence_message}\n"
+            "Tell the user, ask them to read the posting themselves, and only if they say "
+            "yes go ahead.",
+            CONFIRM_GAPS,
         )
     if result.rating in OVERRIDABLE_RATINGS:
         if confirm_gaps:

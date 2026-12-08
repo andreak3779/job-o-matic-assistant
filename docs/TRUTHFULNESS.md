@@ -59,6 +59,7 @@ server alike ([ADR 0003](adr/0003-fit-gate-enforced-at-mcp-boundary.md)).
 | Location | The role breaks a location rule | None |
 | Skills | The rating is Pass | None |
 | Fit | The rating is Stretch or Worth a try | `--confirm-gaps`, after the gaps are listed |
+| Unread | No required skill was found, so there is no rating | `--confirm-gaps`, after you read the posting |
 | Duplicate | Applied to this posting inside 60 days | `--confirm-reapply` |
 | Pay | Stated pay is below the private minimum | `--confirm-below-minimum` |
 

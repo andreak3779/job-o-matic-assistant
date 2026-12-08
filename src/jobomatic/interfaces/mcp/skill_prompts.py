@@ -80,7 +80,7 @@ shorten it and call again. Do not call
 posting afterwards: they write the same file names and would replace your documents (they are the
 rule-based version, only for when the user asks for a quick draft; skip the workflow's optional audit
 pass). `render_draft`, `render_resume` and `render_cover_letter` each check the fit rating, the
-duplicate-application log and the pay minimum first and refuse with a reason if one of them fails. A Stretch or Worth a try rating can be
+duplicate-application log and the pay minimum first and refuse with a reason if one of them fails. A Stretch, Worth a try or Couldn't read rating can be
 confirmed past: list the gaps, ask the user, and only if they say yes call the tool again with
 `confirm_gaps=true`; a Pass (skills or location) cannot. Likewise `confirm_reapply` and
 `confirm_below_minimum` are set only after the user says so. Never mark an application as applied

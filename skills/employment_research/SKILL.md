@@ -103,6 +103,7 @@ For each job posting, the skill classifies your match:
 | **Worth a try** | No core requirement 🔴 and a tail 🔴 or 3+ required 🟡/🕰️; coverage 60%+ | ❌ **EXCLUDE from report** — below Good (handled like Stretch until the override lands) |
 | **Stretch** | 1 core requirement is 🔴; or coverage 40–59% | ❌ **EXCLUDE from report** — Too much learning needed |
 | **Pass** | 2+ core requirements are 🔴; or coverage under 40%; or critical domain/tech mismatch; **or** a location rule is broken (below) | ❌ **EXCLUDE from report** — Not a fit right now |
+| **Couldn't read** | No required skill was found, so there is no rating | ⚠️ **List separately** as "read these yourself" — neither included nor excluded |
 
 **Location rules — a Pass regardless of skill fit.** The candidate's home city comes from the vault's location preferences, so a posting is rated **Pass** (even if every skill is ✅) when it is:
 - Quebec-based (any arrangement — French-language work is out of scope);

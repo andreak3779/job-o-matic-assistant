@@ -22,7 +22,7 @@
     {% if d.fit.skill_rating and d.fit.skill_rating != d.fit.rating %}<span class="sub">(skills alone: {{ d.fit.skill_rating }})</span>{% endif %}</p>
   <p>{{ d.fit.rationale }}</p>
   {{ messages(fit) }}
-  {% if d.fit.low_confidence %}<p class="alert warning" role="alert"><strong>Warning:</strong> More than half of the required skills show no evidence. Either the posting is a poor match or it was misread; read it yourself before relying on this rating.</p>{% endif %}
+  {% if d.fit.low_confidence %}<p class="alert warning" role="alert"><strong>Warning:</strong> {{ d.fit.low_confidence_message }}</p>{% endif %}
   {% if d.fit.location_disqualifiers %}<h3>Location</h3><ul>{% for x in d.fit.location_disqualifiers %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
   {% if d.fit.location_flags %}<ul>{% for x in d.fit.location_flags %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
 

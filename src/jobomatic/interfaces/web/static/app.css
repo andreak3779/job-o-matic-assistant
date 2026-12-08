@@ -27,6 +27,7 @@ h2 { font-size: 1.2rem; margin: 0 0 8px; } h3 { font-size: 1rem; margin: 18px 0 
 .rating { display: inline-block; padding: 4px 14px; border-radius: 10px; border: 3px solid var(--navy); color: var(--fit-ink); font-weight: 800; font-size: 1.15rem; background: var(--surface); }
 .rating.strong { background: var(--fit-strong); } .rating.good { background: var(--fit-good); } .rating.worth { background: var(--fit-worth); }
 .rating.stretch { background: var(--fit-stretch); } .rating.pass { background: var(--fit-pass); }
+.rating.unread { border-style: dashed; }
 .alert { border-left: 6px solid var(--err); padding: 8px 12px; background: var(--bg); border-radius: 0 10px 10px 0; }
 .alert.warning { border-left-color: var(--warn); }
 .note { color: var(--muted); }

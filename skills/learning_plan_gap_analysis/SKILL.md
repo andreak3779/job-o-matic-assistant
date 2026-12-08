@@ -57,6 +57,7 @@ Consult the fit rating from the gap analysis output:
 Rules: active application → P1 within 1–2 weeks · domain gaps for a certification the Cert Registry shows as actively pursued → P2/P3 (a certification on hold or not being pursued adds no priority) · resolved resume gaps → P2/P3 (vocabulary only, not P1).
 
 **Mapping from gap analysis fit rating:**
+- Gap analysis "**Couldn't read**" → No plan from this analysis; ask the user for the posting's requirements first
 - Gap analysis "**Pass**" → All Priority 1 (strongly recommend rethinking the application or committing to major reskilling)
 - Gap analysis "**Stretch**" → Priority 1 for must-haves; Priority 2 for nice-to-haves
 - Gap analysis "**Good**" → Priority 1 for must-haves with gaps; Priority 2–3 for nice-to-haves

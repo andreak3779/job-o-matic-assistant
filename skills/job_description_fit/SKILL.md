@@ -109,6 +109,7 @@ For reference, the status meanings and rating thresholds the script applies:
 - **Worth a try** — no core requirement is 🔴 (a core requirement is named in the posting title, sits on one of the first five required lines, is on a line with a years figure, or is mentioned on two or more lines; soft-skill lines are never core), and either a 🔴 outside the core or 3+ required skills are 🟡/🕰️; coverage is 60% or more
 - **Stretch** — 1 core requirement is 🔴; or coverage is 40–59%
 - **Pass** — 2+ core requirements are 🔴; or coverage is under 40%; **or** the posting breaks a location rule (below), regardless of skills
+- **Couldn't read** — no required skill was found, so there is no rating (ADR 0066). It says nothing about fit either way
 
 Coverage = (✅ + ½ × (🟡 + 🕰️)) ÷ required skills. The rating is computed in code from these counts (ADR 0021); read it from the output, never re-derive it.
 
@@ -159,6 +160,14 @@ Then ask: **"Do you want to go ahead anyway? I can generate the resume and cover
 
 - If the user says **yes**, hand off to the cover-letter skill and tell it the user confirmed the gaps. The document tools only generate past a Worth a try or Stretch rating when `confirm_gaps` is set (command line: `--confirm-gaps`), and you set it **only after the user says yes**.
 - If the user says no or does not answer, stop here.
+
+### If the rating is Couldn't read:
+
+The tool found no required skill. **Do not call it a Pass or a poor fit.** Read the posting yourself: if its requirements are there under a heading or in a form the parser missed, say what they are, and say that your reading is not the computed rating. Ask the user to read the posting too.
+
+Generate documents **only if the user says yes** after that (`confirm_gaps`, command line `--confirm-gaps`).
+
+---
 
 ### If fit is Pass (skills):
 

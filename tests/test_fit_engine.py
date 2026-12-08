@@ -224,16 +224,12 @@ class TestDeriveRating:
         assert rating == "Stretch"
         assert "coverage 50%" in rationale
 
-    def test_pass_when_no_required_skills_provided(self) -> None:
-        """An empty required list is a hard-coded "Pass — No required skills
-        provided" — the exact rule that produced a spurious Pass rating on a
-        real posting whose bullets `parse_jd` failed to capture (fixed
-        separately in src/jobomatic/fit/parser.py). Locking in this branch directly
-        at the fit_engine level, independent of how the required list ends
-        up empty."""
+    def test_no_rating_when_no_required_skills_provided(self) -> None:
+        """A posting nothing was read from is not a Pass (ADR 0066): a Pass cannot be
+        confirmed past, and an unread posting says nothing about fit."""
         rating, rationale = _derive_rating([], [SkillMatch("a", "match", "")])
-        assert rating == "Pass"
-        assert rationale == "No required skills provided"
+        assert rating == "Couldn't read"
+        assert "no required skills were read" in rationale
 
     def test_three_course_only_skills_with_no_gaps_is_worth_a_try_when_coverage_allows(
         self,

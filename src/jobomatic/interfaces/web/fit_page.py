@@ -32,6 +32,7 @@ RATING_CLASS = {
     "Worth a try": "worth",
     "Stretch": "stretch",
     "Pass": "pass",
+    "Couldn't read": "unread",
 }
 
 

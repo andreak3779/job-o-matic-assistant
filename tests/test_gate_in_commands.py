@@ -38,6 +38,17 @@ def test_a_stretch_is_confirmed_past_with_the_flag_when_called_directly(
 
 
 @pytest.mark.parametrize("module", [resume, cover_letter], ids=["resume", "cover_letter"])
+def test_an_unread_posting_gets_documents_only_with_the_flag(module, env: Env) -> None:
+    posting = env.work / "unread.md"
+    posting.write_text("# Dev\n\nWe would love to meet you.\n", encoding="utf-8")
+    out = env.out / "doc.docx"
+    assert module.main([str(posting), "--out", str(out)]) == 2
+    assert not out.exists()
+    assert module.main([str(posting), "--out", str(out), "--confirm-gaps"]) == 0
+    assert out.exists()
+
+
+@pytest.mark.parametrize("module", [resume, cover_letter], ids=["resume", "cover_letter"])
 def test_a_skills_pass_is_never_confirmed_past(module, env: Env) -> None:
     out = env.out / "doc.docx"
     jd = _jd(env, "pass.md", *PASS_SKILLS)

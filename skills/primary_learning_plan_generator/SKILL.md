@@ -62,7 +62,7 @@ If the file's "Last updated" date is later than the uploaded plan's date, the pl
 
 For each gap analysis, extract:
 - Source label (company/role name — used in "Closes: ... gap (CompanyName)" tags)
-- Fit rating (Strong/Good/Worth a try/Stretch/Pass)
+- Fit rating (Strong/Good/Worth a try/Stretch/Pass; a "Couldn't read" analysis has no gaps to merge)
 - Each gap: skill name, required/nice-to-have, current coverage note
 
 Tag every gap with its source label before merging — this tag must survive into the final course card (`Closes: X — [gap type], [CompanyName]`), exactly as the uploaded example plan does (e.g. "Acme Payroll Genuine Gap, Gating Item").

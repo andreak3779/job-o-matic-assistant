@@ -46,7 +46,7 @@ def require_path(path: Path, label: str = "File") -> Path:
 _CONFIRMATIONS = {
     "gaps": (
         "--confirm-gaps",
-        "Generate despite a Stretch or Worth a try rating (only after the user says so)",
+        "Generate despite a Stretch, Worth a try or Couldn't read rating (only after the user says so)",
     ),
     "reapply": (
         "--confirm-reapply",
