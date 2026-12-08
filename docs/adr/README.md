@@ -78,3 +78,4 @@ status below says so.
 | [0062](0062-how-much-and-which-side-are-lead-in-words.md) | How much and which side are lead-in words | Accepted |
 | [0063](0063-a-word-that-names-no-skill-does-not-carry-a-line.md) | A word that names no skill does not carry a line | Accepted |
 | [0064](0064-older-work-is-not-coursework.md) | A name used in older work is not shown as coursework; Linux and Unix are a choice | Accepted |
+| [0065](0065-headings-made-of-skills-words.md) | A heading made of skills words opens the requirements | Accepted |

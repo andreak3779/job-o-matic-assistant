@@ -1606,3 +1606,39 @@ def test_linux_or_unix_is_one_requirement(line: str, rows: int) -> None:
 
     parsed = parse_jd(f"# Developer\n\n## Requirements\n- {line}\n")
     assert len(parsed.required) == rows, parsed.required
+
+
+@pytest.mark.parametrize(
+    "heading",
+    [
+        "Skills",
+        "Technical Skills",
+        "Required Technical Skills",
+        "Skills and Experience",
+        "Knowledge And Skills",
+        "Knowledge, Skills and Abilities",
+        "Education And Experience",
+    ],
+)
+def test_a_heading_of_skills_words_opens_the_requirements(heading: str) -> None:
+    from jobomatic.fit.parser import parse_jd
+
+    parsed = parse_jd(f"# Developer\n\n## {heading}\n- Experience with C#\n")
+    assert parsed.required == ["C#"]
+
+
+@pytest.mark.parametrize("heading", ["Skills you will gain", "Education"])
+def test_other_headings_with_those_words_do_not(heading: str) -> None:
+    from jobomatic.fit.parser import parse_jd
+
+    parsed = parse_jd(f"# Developer\n\n## {heading}\n- Experience with C#\n")
+    assert parsed.required == []
+
+
+def test_a_skills_subheading_stays_in_the_nice_to_have_list() -> None:
+    from jobomatic.fit.parser import parse_jd
+
+    parsed = parse_jd(
+        "# Developer\n\n## Requirements\n- C#\n\n## Nice to have\nTechnical skills:\n- Docker\n"
+    )
+    assert (parsed.required, parsed.nice_to_have) == (["C#"], ["Docker"])
