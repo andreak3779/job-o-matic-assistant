@@ -19,7 +19,10 @@ One real posting was rated Pass although every requirement had evidence:
 - macOS joins Linux and Unix as a choice.
 - A "Name: N years" line is read as a screening question. Its years are listed as a soft
   requirement. Only skills the name holds are scored, optional when marked "(preferred)"; a
-  bracketed list is a choice, and a skill already required is not counted again as a nice-to-have.
+  bracketed list is a choice, and a skill already required is not counted again as a nice-to-have
+  (nor is a choice with an option already required on its own).
+- A screening question is always a line of its own: it is never joined to the line above as wrapped
+  text, and its "(preferred)" never opens a section.
 - "high / certain / significant … degree of" is an amount, not a qualification.
 
 ## Consequences
