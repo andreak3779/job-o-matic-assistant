@@ -69,3 +69,16 @@ def test_cover_letter_without_recording_needs_an_output_path(tmp_path: Path) -> 
         generate_cover_letter(jd, record=False)
     docx_path, _, _ = generate_cover_letter(jd, out_path=tmp_path / "c.docx", record=False)
     assert docx_path.is_file() and applications.load_applications() == []
+
+
+def test_the_resume_and_letter_each_come_with_a_pdf() -> None:
+    assert main(["generate-profile-resume"]) == 0
+    assert main(["generate-profile-cover-letter"]) == 0
+    folder = paths.output_dir("it-resume-dotnet")
+    assert (folder / "resume.pdf").is_file()
+    assert (folder / "cover-letter.pdf").is_file()
+
+
+def test_no_pdf_skips_the_pdf() -> None:
+    assert main(["generate-profile-resume", "--no-pdf"]) == 0
+    assert not (paths.output_dir("it-resume-dotnet") / "resume.pdf").exists()

@@ -449,7 +449,7 @@ def generate_profile_cover_letter(
     profile: Any | None = None,
     out_path: Path | None = None,
     check_pages: bool = False,
-    pdf: bool = False,
+    pdf: bool = True,
 ) -> tuple[Path, Path]:
     """A reusable cover-letter template: not tailored, with ``[Company Name]`` and ``[Role Title]``
     left as literal text for the candidate to swap per application. Nothing is logged.

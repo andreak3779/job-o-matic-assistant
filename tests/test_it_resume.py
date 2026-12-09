@@ -35,10 +35,10 @@ def _with_it_wording() -> Profile:
     return profile
 
 
-def test_the_command_writes_the_one_file_from_the_profile_and_logs_nothing() -> None:
+def test_the_command_writes_the_docx_and_a_pdf_from_the_profile_and_logs_nothing() -> None:
     assert main(["generate-it-resume"]) == 0
     assert main(["generate-it-resume"]) == 0
-    assert list(_default().parent.iterdir()) == [_default()]
+    assert sorted(_default().parent.iterdir()) == [_default(), _default().with_suffix(".pdf")]
     assert bootstrap.load_profile().identity.name.upper() in golden_outputs.docx_text(_default())
     assert applications.load_applications() == []
 
@@ -87,3 +87,8 @@ def test_the_it_wording_never_reaches_the_public_view() -> None:
         "Built it.",
     ):
         assert private not in view
+
+
+def test_no_pdf_writes_only_the_docx() -> None:
+    assert main(["generate-it-resume", "--no-pdf"]) == 0
+    assert list(_default().parent.iterdir()) == [_default()]

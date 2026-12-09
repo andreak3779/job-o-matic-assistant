@@ -96,9 +96,9 @@ def content(profile: Any, items: list[LearningItem]) -> ITResume:
 
 
 def run(
-    *, out: Path | None = None, check_pages: bool = False, pdf: bool = False
+    *, out: Path | None = None, check_pages: bool = False, pdf: bool = True
 ) -> CommandResult[DocumentData]:
-    """Write the DOCX from the profile, replacing the last one."""
+    """Write the DOCX from the profile, replacing the last one, and a PDF beside it (ADR 0072)."""
 
     def body() -> CommandResult[DocumentData]:
         profile = bootstrap_load_profile()

@@ -118,6 +118,7 @@ def _export_resume_site(site_dir: Path | None, *, apply: bool) -> int:
 
 
 _PDF_HELP = "Also save a PDF beside the DOCX with LibreOffice (needs LibreOffice)"
+_GENERAL_PDF_HELP = "Save a PDF beside the DOCX with LibreOffice (the default; --no-pdf skips it)"
 
 # Map CLI subcommand → underlying script module's full dotted path. These
 # three take the same (jd, optional --company, optional --out) arguments, so
@@ -133,7 +134,7 @@ _LETTER_GENERATORS = {
 
 
 def _generate_platform_document(
-    kind: str, out_path: Path | None, check_pages: bool = False, pdf: bool = False
+    kind: str, out_path: Path | None, check_pages: bool = False, pdf: bool = True
 ) -> int:
     """The resume or cover-letter template for uploading to job boards: no posting, no log."""
     from jobomatic import bootstrap
@@ -555,7 +556,7 @@ def _run(argv: list[str] | None = None) -> int:
     ):
         platform_parser = subparsers.add_parser(name, help=f"Generate {what}")
         platform_parser.add_argument(
-            "--out", type=Path, help="Output DOCX path (default: templates/ in the vault)"
+            "--out", type=Path, help="Output DOCX path (default: it_resumes/dotnet/ in the vault)"
         )
         platform_parser.add_argument(
             "--check-pages",
@@ -563,19 +564,25 @@ def _run(argv: list[str] | None = None) -> int:
             help="Count the real pages with LibreOffice and fail if over the limit "
             "(slow; needs LibreOffice)",
         )
-        platform_parser.add_argument("--pdf", action="store_true", help=_PDF_HELP)
+        platform_parser.add_argument(
+            "--pdf", action=argparse.BooleanOptionalAction, default=True, help=_GENERAL_PDF_HELP
+        )
 
     it_parser = subparsers.add_parser(
         "generate-it-resume",
         help="Generate the general IT resume from the profile, replacing the last one",
     )
-    it_parser.add_argument("--out", type=Path, help="Output DOCX path (default: it_resume/)")
+    it_parser.add_argument(
+        "--out", type=Path, help="Output DOCX path (default: it_resumes/general/ in the vault)"
+    )
     it_parser.add_argument(
         "--check-pages",
         action="store_true",
         help="Count the real pages with LibreOffice and fail if over 2 (slow; needs LibreOffice)",
     )
-    it_parser.add_argument("--pdf", action="store_true", help=_PDF_HELP)
+    it_parser.add_argument(
+        "--pdf", action=argparse.BooleanOptionalAction, default=True, help=_GENERAL_PDF_HELP
+    )
 
     dir_parser = subparsers.add_parser(
         "application-dir",

@@ -42,6 +42,22 @@ def _isolate_personal_data(tmp_path_factory, monkeypatch):
     return scratch
 
 
+@pytest.fixture(autouse=True)
+def _no_real_libreoffice(monkeypatch):
+    """The general resumes and letter save a PDF by default (ADR 0072). Tests that need one get a
+    stub file, so none of them waits for LibreOffice; ``tests/test_pdf_export.py`` swaps in its
+    own recording exporter and the page-count tests use their own counter."""
+    from jobomatic import bootstrap
+
+    class _StubExporter:
+        def export(self, path):
+            pdf = path.with_suffix(".pdf")
+            pdf.write_bytes(b"%PDF-stub")
+            return pdf
+
+    monkeypatch.setattr(bootstrap, "pdf_exporter", lambda: _StubExporter())
+
+
 @pytest.fixture
 def tmp_vault(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A throwaway vault with no profile (marker plus the standard folders and the example
