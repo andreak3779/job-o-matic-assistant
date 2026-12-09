@@ -189,9 +189,9 @@ python -m jobomatic generate-profile-resume --pdf
 python -m jobomatic generate-profile-cover-letter --pdf
 ```
 
-They write `resume.docx` and `cover-letter.docx`, each with a PDF copy, to the vault's `outputs/templates/`. The resume leads with the profile's headline and keeps the profile's own order of skills and bullets. The cover letter's hook is the first sentence of the summary, WHAT I BRING comes from the differentiators, the highlights are the most recent employers, and `[Company Name]` and `[Role Title]` stay as literal text for the candidate to swap per application.
+They write `resume.docx` and `cover-letter.docx`, each with a PDF copy, to the vault's `outputs/it_resumes/dotnet/`. The resume leads with the profile's headline and keeps the profile's own order of skills and bullets. The cover letter's hook is the first sentence of the summary, WHAT I BRING comes from the differentiators, the highlights are the most recent employers, and `[Company Name]` and `[Role Title]` stay as literal text for the candidate to swap per application.
 
-To hand-write the content instead (a different hook, other bullets), write it as JSON per `render schema resume` / `render schema cover-letter` and run `python -m jobomatic render resume <file> --out <outputs/templates/resume.docx> --pdf` (likewise `cover-letter`). Keep `[Company Name]` and `[Role Title]` literal in the letter.
+To hand-write the content instead (a different hook, other bullets), write it as JSON per `render schema resume` / `render schema cover-letter` and run `python -m jobomatic render resume <file> --out <outputs/it_resumes/dotnet/resume.docx> --pdf` (likewise `cover-letter`). Keep `[Company Name]` and `[Role Title]` literal in the letter.
 
 **ATS rules (mandatory for job board upload compatibility):**
 - No tables · no columns · no text boxes · no graphics
@@ -211,7 +211,7 @@ Fix any errors before presenting.
 - `resume.docx` and `resume.pdf`
 - `cover-letter.docx` and `cover-letter.pdf`
 
-Save both in `outputs/templates/` and tell the user their paths.
+Save both in `outputs/it_resumes/dotnet/` and tell the user their paths.
 
 **Inline summary after presenting:**
 - ATS keywords foregrounded

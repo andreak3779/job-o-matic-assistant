@@ -1,6 +1,6 @@
 # 0015 — One outputs hierarchy, built by one module
 
-**Status:** Accepted
+**Status:** Accepted. The folder names below are amended by [0071](0071-clearer-outputs-folders.md).
 
 ## Context
 

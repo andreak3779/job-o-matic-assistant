@@ -459,7 +459,7 @@ def generate_profile_cover_letter(
     employers. Returns ``(docx_path, sidecar_path)``.
     """
     profile = profile or bootstrap.load_profile()
-    out_path = out_path or paths.output_dir("templates") / "cover-letter.docx"
+    out_path = out_path or paths.output_dir("it-resume-dotnet") / "cover-letter.docx"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     summary = " ".join(profile.identity.summary.split())

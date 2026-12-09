@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from jobomatic import paths
 
-# The platform-ready (not job-specific) resume lives in the vault's ``outputs/templates/``.
+# The platform-ready (not job-specific) resume lives in the vault's ``outputs/it_resumes/dotnet/``.
 RESUME_GLOB = "resume*.docx"
 _SOURCE_FILES = ["identity.yaml", "roles.yaml", "skills.yaml"]
 
@@ -24,7 +24,7 @@ def resume_freshness_lines() -> list[str]:
     is missing — the resume DOCX lives in a gitignored `outputs/` folder, so
     a fresh checkout legitimately won't have it yet.
     """
-    templates = paths.output_dir("templates")
+    templates = paths.output_dir("it-resume-dotnet")
     candidates = sorted(templates.glob(RESUME_GLOB), key=lambda p: p.stat().st_mtime)
     resume_path = candidates[-1] if candidates else templates / RESUME_GLOB
     if not resume_path.is_file():

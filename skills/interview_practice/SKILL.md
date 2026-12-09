@@ -33,7 +33,7 @@ nothing writes to the vault's `profile/stories.yaml`.
 > - `python -m jobomatic profile show facts` — the candidate's evidence tiers, differentiators and known gaps. Needed for the honesty check and for grounding model answers. Don't run `full` unless a behavioural model answer needs work-history detail.
 > - the vault's `profile/gap-coaching.md` — load when a question touches a known gap or a 🟡/🔴/🕰️ skill (rubric §5).
 > - `python -m jobomatic profile show section "STAR Stories"` — load for `BE-` questions; model behavioural answers use these stories only.
-> - `outputs/interview-practice/sessions.md` — optional; if it exists, read it to prioritise weak and untouched topics.
+> - `outputs/interview/sessions.md` — optional; if it exists, read it to prioritise weak and untouched topics.
 >
 > **If any required file is missing:** stop and tell the user exactly which one, rather than improvising questions from memory.
 >
@@ -53,7 +53,7 @@ a one-line reply (or "just start"):
 | **Length** | Quick (5) · Standard (10) · Long (15+) | Standard (10) |
 | **Mode** | Interview mode (no hints, one follow-up allowed) · Coach mode (hints and a short concept recap offered after each answer) | Interview mode |
 
-If `outputs/interview-practice/sessions.md` exists, read it first and say in one
+If `outputs/interview/sessions.md` exists, read it first and say in one
 line how it will influence the mix (rubric §7).
 
 If the user names a specific job posting or pastes a JD, stop and switch to
@@ -111,7 +111,7 @@ When the questions are done (or the user stops), deliver the wrap-up in rubric
 §7: scorecard table, topic averages, top 3 strengths, top 3 fixes, study list
 (IDs < 3.5 with their bank sections), any honesty flags, and a next step.
 
-Then offer, in one line, to append the session to `outputs/interview-practice/sessions.md`.
+Then offer, in one line, to append the session to `outputs/interview/sessions.md`.
 Only write it after a yes (or if the user earlier asked for tracking). The log
 holds scores and IDs only.
 

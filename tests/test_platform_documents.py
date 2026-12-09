@@ -18,18 +18,18 @@ def _text(path: Path) -> str:
 
 def test_platform_resume_uses_the_profile_headline_and_logs_nothing() -> None:
     assert main(["generate-profile-resume"]) == 0
-    out = paths.output_dir("templates") / "resume.docx"
+    out = paths.output_dir("it-resume-dotnet") / "resume.docx"
     text = _text(out)
     assert "SARAH ASHFORD" in text
     assert "Senior Full-Stack .NET Developer | Enterprise Applications | 8+ Years" in text
     assert "Professional Experience" in text.title() or "PROFESSIONAL EXPERIENCE" in text
     assert applications.load_applications() == []
-    assert (paths.output_dir("templates") / "resume.docx.meta.json").is_file()
+    assert (paths.output_dir("it-resume-dotnet") / "resume.docx.meta.json").is_file()
 
 
 def test_platform_resume_keeps_the_profile_order_of_skills() -> None:
     assert main(["generate-profile-resume"]) == 0
-    text = _text(paths.output_dir("templates") / "resume.docx")
+    text = _text(paths.output_dir("it-resume-dotnet") / "resume.docx")
     from jobomatic import bootstrap
 
     categories = [g.category for g in bootstrap.load_profile().skills.groups]
@@ -39,7 +39,7 @@ def test_platform_resume_keeps_the_profile_order_of_skills() -> None:
 
 def test_cover_letter_template_keeps_the_placeholders_as_literal_text() -> None:
     assert main(["generate-profile-cover-letter"]) == 0
-    text = _text(paths.output_dir("templates") / "cover-letter.docx")
+    text = _text(paths.output_dir("it-resume-dotnet") / "cover-letter.docx")
     assert "[Company Name]" in text and "[Role Title]" in text
     assert "Dear " not in text  # the candidate's template goes straight from "Re:" to the hook
     assert "SARAH ASHFORD" in text
@@ -48,7 +48,7 @@ def test_cover_letter_template_keeps_the_placeholders_as_literal_text() -> None:
 
 def test_cover_letter_template_wording_passes_its_own_phrase_check() -> None:
     assert main(["generate-profile-cover-letter"]) == 0
-    text = _text(paths.output_dir("templates") / "cover-letter.docx")
+    text = _text(paths.output_dir("it-resume-dotnet") / "cover-letter.docx")
     closing = next(line for line in text.splitlines() if "[Role Title] at [Company Name]" in line)
     assert find_ai_tells(closing) == []
 

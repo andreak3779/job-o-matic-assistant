@@ -32,7 +32,7 @@ _PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
 
 
 def default_path(name: str) -> Path:
-    """``outputs/it_resume/Firstname_Lastname_IT_Resume.docx``: the same file every time."""
+    """``outputs/it_resumes/general/Firstname_Lastname_IT_Resume.docx``: the same file every time."""
     stem = re.sub(r"[^\w-]+", "_", name).strip("_")
     return paths.output_dir("it-resume") / f"{stem}_IT_Resume.docx"
 

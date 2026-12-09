@@ -38,16 +38,29 @@ def test_output_dir_for_each_kind(tmp_vault: Path) -> None:
         out / "applications" / "2026-10-31_acme_dev"
     )
     assert paths.output_dir("part-time", day=day, company="Corner Shop", role="ignored") == (
-        out / "part-time" / "2026-10-31_corner-shop"
+        out / "part_time_applications" / "2026-10-31_corner-shop"
     )
     assert paths.output_dir("outreach", day=day, company="Talent Co") == (
-        out / "outreach" / "2026-10-31_talent-co"
+        out / "cold_outreach_letters" / "2026-10-31_talent-co"
     )
     assert paths.output_dir("profiles", platform="LinkedIn") == out / "profiles" / "linkedin"
     assert paths.output_dir("learning-plans") == out / "learning-plans"
     assert paths.output_dir("research") == out / "research"
-    assert paths.output_dir("templates") == out / "templates"
+    assert paths.output_dir("it-resume") == out / "it_resumes" / "general"
+    assert paths.output_dir("it-resume-dotnet") == out / "it_resumes" / "dotnet"
+    assert paths.output_dir("it-resume-backend") == out / "it_resumes" / "backend"
+    assert paths.output_dir("part-time-resume") == out / "part_time_resume"
     assert paths.output_dir("application", name="custom") == out / "applications" / "custom"
+
+
+def test_every_output_folder_is_described_in_adr_0071() -> None:
+    """A folder the code can return must be in the decision's layout table (ADR 0071)."""
+    adr = (Path(__file__).parents[1] / "docs/adr/0071-clearer-outputs-folders.md").read_text(
+        "utf-8"
+    )
+    folders = set(paths._FOLDER_KINDS.values()) | set(paths._FIXED_KINDS.values())
+    missing = sorted(f for f in folders if f"`{f}" not in adr)
+    assert not missing, f"add these folders to ADR 0071's layout table: {missing}"
 
 
 def test_output_dir_rejects_bad_requests(tmp_vault: Path) -> None:
@@ -180,7 +193,7 @@ def test_application_dir_prints_the_folder_and_does_not_log(
 def test_cold_outreach_goes_to_its_own_dated_folder() -> None:
     vault = paths.vault_root()
     assert main(["generate-cold-call", "--company", "Talent Co"]) == 0
-    [folder] = (vault / "outputs" / "outreach").iterdir()
+    [folder] = (vault / "outputs" / "cold_outreach_letters").iterdir()
     assert folder.name == f"{date.today().isoformat()}_talent-co"
     assert (folder / "cold-outreach.docx").is_file()
     assert apps.load_applications() == []

@@ -50,7 +50,7 @@ Indeed/ZipRecruiter skill, since Jobgether's profile shape is close to theirs.
 Jobgether's matching algorithm scores against the uploaded resume alongside
 the typed fields below. Before writing any field content:
 
-1. Check the modification date of `outputs/templates/resume.docx` in the vault
+1. Check the modification date of `outputs/it_resumes/dotnet/resume.docx` in the vault
    against the public profile's `generated` date (and the date the vault's `profile/` folder last changed, from
    `git log -1 --format=%cd -- profile`).
 2. If the resume file predates any of those sources, tell the user it's stale and

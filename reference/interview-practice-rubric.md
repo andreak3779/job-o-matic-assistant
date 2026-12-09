@@ -102,7 +102,7 @@ Then ask the next question. After a `retry`, score the new attempt and record bo
 
 ### Session log (persisted progress)
 
-Offer to append the session to `outputs/interview-practice/sessions.md` (the `outputs/` folder is gitignored — create the directory if missing). Do this only after the user agrees, or when they've asked for tracking. Format:
+Offer to append the session to `outputs/interview/sessions.md` (the `outputs/` folder is gitignored — create the directory if missing). Do this only after the user agrees, or when they've asked for tracking. Format:
 
 ```
 ## {YYYY-MM-DD} — {Generic .NET practice | Company — Role} · {mode/level} · {n} questions · avg {x.x}

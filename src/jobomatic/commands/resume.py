@@ -415,7 +415,7 @@ def generate_profile_resume(
     ``(docx_path, sidecar_path)``.
     """
     profile = profile or bootstrap.load_profile()
-    out_path = out_path or paths.output_dir("templates") / "resume.docx"
+    out_path = out_path or paths.output_dir("it-resume-dotnet") / "resume.docx"
     out_path.parent.mkdir(parents=True, exist_ok=True)
     content = platform_content(profile)
     DocxTailoredResume().render(content, out_path)

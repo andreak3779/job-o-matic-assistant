@@ -19,7 +19,8 @@ Considered and rejected:
 
 1. `generate-it-resume` and the MCP tool `generate_it_resume` call one command, which builds the
    resume from the current profile, writes
-   `outputs/it_resume/<Firstname>_<Lastname>_IT_Resume.docx` and overwrites it. That folder is new
+   `outputs/it_resumes/general/<Firstname>_<Lastname>_IT_Resume.docx` (first `outputs/it_resume/`;
+   renamed by [0071](0071-clearer-outputs-folders.md)) and overwrites it. That folder is new
    in the output hierarchy. No sidecar is written, so the folder holds one file.
 2. The profile gains optional, private fields for this resume's wording: `it_headline`,
    `it_summary`, `it_lines`, `it_bullets` (roles and projects), `it_subtitle` and `it_resume`

@@ -126,7 +126,7 @@ LGRAY = "#CCCCCC"  # divider lines
 resume.pdf
 ```
 
-Save it in `outputs/templates/` and run.
+Save it in `outputs/it_resumes/dotnet/` and run.
 
 ---
 
@@ -135,13 +135,13 @@ Save it in `outputs/templates/` and run.
 ```python
 from pypdf import PdfReader
 
-r = PdfReader("outputs/templates/resume.pdf")
+r = PdfReader("outputs/it_resumes/dotnet/resume.pdf")
 print("Pages:", len(r.pages))  # Must be ≤ 2
 ```
 
 If page count > 2: trim the oldest listed role (currently Example Pharmacy) to 2 bullets, trim Professional Development to 2 bullets.
 
-Tell the user the PDF's path under `outputs/templates/`.
+Tell the user the PDF's path under `outputs/it_resumes/dotnet/`.
 
 **Inline summary after presenting:**
 - Cert status applied (AZ-900 certified; AI-200 omitted — on hold)
