@@ -9,6 +9,16 @@ Applies to every project, skill, tool and generator in this repo (resumes, cover
 - Confirmation is per posting. A past yes does not carry over.
 - Do not write the user's personal characteristics into repo files. Keep this rule generic; the user's details stay in private memory, not in committed files.
 
+## No made-up facts
+
+Applies to the profile and to every document or draft built from it.
+
+- Never invent, infer or embellish a fact: an employer, client, title, date, skill, tool, version, number, result, certificate or availability. If it is not in the profile or stated by the user, leave it out or ask.
+- Name an employer or project for a skill only when that entry's own text says so. A fit table, a generator draft or a match on a similar name is not proof: read the entry first.
+- Keep production, portfolio, course and lab experience distinct, and do not imply a newer version or more recent use than the profile shows (a "version 17 or later" requirement is not met by older work).
+- Add to the profile only what the user stated or a source file shows, in their terms. Do not fill gaps or round up.
+- When the user corrects a fact, fix its source, then say where else the wrong claim appears. Documents already sent are not rewritten.
+
 ## When a branch needs an ADR
 
 Add one under `docs/adr/`, in the same PR as the change, when the branch:
