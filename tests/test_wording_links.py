@@ -58,3 +58,16 @@ def test_async_await_shows_asynchronous_programming() -> None:
     )
     profile = _profile("Built services with async/await")
     assert _classify("asynchronous programming", profile).status == "match"
+
+
+def test_sql_server_compact_is_not_sql_server_or_t_sql() -> None:
+    profile = _profile("Built a desktop application on SQL Server Compact Edition")
+    assert _classify("t-sql", profile).status == "gap"
+    assert _classify("sql server", profile).status == "gap"
+
+
+def test_korn_scripting_on_aix_meets_a_korn_shell_line() -> None:
+    assert extract_skill_terms("Support Korn shell scripts in IBM AIX") == ["Korn shell", "IBM AIX"]
+    profile = _profile("Created enhancements using AIX, Korn and awk scripting")
+    assert _classify("korn shell", profile).status == "match"
+    assert _classify("ibm aix", profile).status == "match"
