@@ -407,7 +407,7 @@ def generate_profile_resume(
     profile: Any | None = None,
     out_path: Path | None = None,
     check_pages: bool = False,
-    pdf: bool = False,
+    pdf: bool = True,
 ) -> tuple[Path, Path]:
     """The platform-ready resume: no job description, the profile's own order and headline.
 

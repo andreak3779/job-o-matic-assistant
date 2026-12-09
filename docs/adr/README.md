@@ -85,3 +85,4 @@ status below says so.
 | [0069](0069-wordings-one-posting-misread.md) | Four wordings one posting showed being misread | Accepted |
 | [0070](0070-compact-edition-korn-and-aix.md) | SQL Server Compact is not T-SQL; a negated name is not evidence; Korn shell and AIX are read | Accepted |
 | [0071](0071-clearer-outputs-folders.md) | Output folders are named for what they hold | Accepted |
+| [0072](0072-general-resumes-come-as-docx-and-pdf.md) | General resumes and letters come as a DOCX and a PDF | Accepted |

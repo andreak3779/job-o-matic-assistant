@@ -1,6 +1,6 @@
 # 0068 — The general IT resume is built from the profile and replaces the last one
 
-**Status:** Accepted. Built. Amends [0015](0015-single-outputs-hierarchy.md).
+**Status:** Accepted. Built. Amends [0015](0015-single-outputs-hierarchy.md). The one-DOCX rule is amended by [0072](0072-general-resumes-come-as-docx-and-pdf.md): a PDF is written beside it.
 
 ## Context
 

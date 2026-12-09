@@ -21,11 +21,11 @@ python -m jobomatic generate-it-resume --check-pages
 ```
 
 It builds the resume from the profile as it is now and replaces
-`outputs/it_resumes/general/<Firstname>_<Lastname>_IT_Resume.docx` in the vault. (`--pdf` adds a PDF,
+`outputs/it_resumes/general/<Firstname>_<Lastname>_IT_Resume.docx` in the vault, with a PDF beside it. (`--no-pdf` skips the PDF,
 `--out` writes somewhere else. The MCP tool is `generate_it_resume`.)
 
-There is exactly one DOCX: no dated copies, and no PDF beside it unless the user asks. Never edit
-it by hand, because the next run replaces it.
+There is exactly one DOCX and one PDF: no dated copies. Never edit them by hand, because the next
+run replaces both.
 
 ## Where the wording comes from
 

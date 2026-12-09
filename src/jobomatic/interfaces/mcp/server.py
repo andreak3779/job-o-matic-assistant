@@ -754,13 +754,13 @@ def render_cover_letter(
     description="Generate the general IT resume DOCX from the current profile",
     structured_output=False,
 )
-def generate_it_resume(out: str | None = None, pdf: bool = False) -> list[ContentBlock]:
+def generate_it_resume(out: str | None = None, pdf: bool = True) -> list[ContentBlock]:
     """No job description: this is the one resume for job-site uploads, built from the profile
     as it is now and replaced each time. Nothing is gated or logged. out: optional output DOCX
     path.
 
-    pdf: also save a PDF beside the DOCX and attach it (needs LibreOffice on
-    the user's computer). Pass pdf=true only if the user asks for a PDF."""
+    pdf: a PDF is saved beside the DOCX and attached (needs LibreOffice on the user's
+    computer); pass pdf=false to skip it."""
     _checked_pdf(out, pdf)
     return _tool_blocks(it_resume_command.run(out=_checked_out(out, _DOCX), pdf=pdf))
 
