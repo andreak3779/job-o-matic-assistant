@@ -51,6 +51,28 @@ def words(text: str) -> int:
     return len(text.split())
 
 
+def _split_outside_brackets(text: str, pattern: re.Pattern[str]) -> list[str]:
+    """``pattern.split(text)``, but only at a separator that is not inside brackets, so a clause
+    like ``(repository pattern, Entity Framework Core)`` is never cut in half."""
+    parts: list[str] = []
+    start = 0
+    for match in pattern.finditer(text):
+        before = text[: match.start()]
+        if before.count("(") > before.count(")"):
+            continue
+        parts.append(text[start : match.start()])
+        start = match.end()
+    parts.append(text[start:])
+    return parts
+
+
+def _close_brackets(cut: str) -> str:
+    """``cut`` with a trailing, unclosed bracket and what follows it removed."""
+    while cut.count("(") > cut.count(")"):
+        cut = cut[: cut.rindex("(")].rstrip(_TRAILING)
+    return cut
+
+
 def sentences(text: str) -> list[str]:
     return [s for s in _SENTENCE_BREAK.split(text.strip()) if s]
 
@@ -64,7 +86,7 @@ def shorten(text: str, max_words: int) -> str:
     floor = max(1, max_words // 3)  # a stub of a few words is worse than a longer clause
     for pattern, joiner in ((_SENTENCE_BREAK, " "), (_SEMICOLON, "; "), (_COMMA, ", ")):
         kept: list[str] = []
-        for part in pattern.split(text):
+        for part in _split_outside_brackets(text, pattern):
             if words(joiner.join([*kept, part])) > max_words:
                 break
             kept.append(part)
@@ -74,7 +96,7 @@ def shorten(text: str, max_words: int) -> str:
     cut_words = text.split()[:max_words]
     while len(cut_words) > 1 and cut_words[-1].lower().strip(_TRAILING) in _DANGLING:
         cut_words.pop()
-    return " ".join(cut_words).rstrip(_TRAILING)
+    return _close_brackets(" ".join(cut_words).rstrip(_TRAILING))
 
 
 def pick_sentences(text: str, max_words: int, score: Any) -> str:

@@ -115,12 +115,12 @@ exit: 0
   ],
   "additional_experience": "",
   "education": [
-    "Applied Computer Science (Coursework) — Northfield University, 2012",
-    "Computer Analyst and Programmer Diploma — Lakeshore Polytechnic, 2010"
+    "Applied Computer Science (Coursework), Northfield University, 2012",
+    "Computer Analyst and Programmer Diploma, Lakeshore Polytechnic, 2010"
   ],
   "certifications": [
-    "Microsoft Azure Fundamentals (AZ-900) — Certified",
-    "Azure AI Cloud Developer Associate (AI-200) — In Progress"
+    "Microsoft Azure Fundamentals (AZ-900), Certified",
+    "Azure AI Cloud Developer Associate (AI-200), In Progress"
   ]
 }
 --- stderr

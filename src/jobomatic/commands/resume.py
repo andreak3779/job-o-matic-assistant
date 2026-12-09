@@ -188,20 +188,19 @@ def _certification_lines(profile: Any) -> list[str]:
     az900 = certs.get("AZ-900")
     ai200 = certs.get("AI-200")
     if az900:
-        lines.append(f"Microsoft Azure Fundamentals (AZ-900) — {_cert_status(az900)}")
+        lines.append(f"Microsoft Azure Fundamentals (AZ-900), {_cert_status(az900)}")
     # A not-pursuing / on-hold cert is omitted: its notes are internal, not resume copy.
     if ai200 and ai200.status.value != "not_pursuing":
-        lines.append(f"Azure AI Cloud Developer Associate (AI-200) — {_cert_status(ai200)}")
+        lines.append(f"Azure AI Cloud Developer Associate (AI-200), {_cert_status(ai200)}")
     return lines
 
 
 def _education_lines(profile: Any) -> list[str]:
     lines = []
     for edu in profile.education:
-        line = f"{edu.credential} — {edu.institution}"
-        if edu.dates:
-            line += f", {edu.dates}"
-        lines.append(line)
+        # Commas, not dashes: a resume line with em dashes reads as machine-written.
+        institution = edu.institution.replace(" — ", ", ")
+        lines.append(", ".join(part for part in (edu.credential, institution, edu.dates) if part))
     return lines
 
 
