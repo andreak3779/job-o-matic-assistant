@@ -3,7 +3,7 @@
   "same": [
     ["kubernetes", "k8s"],
     ["sdlc", "software development lifecycle", "software development life cycle", "full software development lifecycle"],
-    ["ai-assisted development", "ai-assisted coding"],
+    ["ai-assisted development", "ai-assisted coding", "ai-assisted software development", "ai-assisted development tools", "ai-assisted software development tools", "ai-assisted coding tools"],
     ["mcp server", "mcp servers"],
     ["office 365", "o365"],
     ["microsoft 365", "m365"],
@@ -28,6 +28,8 @@
   ],
   "shows": {
     "release management": ["sdlc"],
+    "async/await": ["asynchronous programming", "async programming"],
+    "api management": ["api gateway"],
     "production support": ["production debugging"],
     "zorin os": ["ubuntu"],
     "ubuntu": ["debian"],

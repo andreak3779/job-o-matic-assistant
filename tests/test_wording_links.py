@@ -1,0 +1,60 @@
+"""Wordings one real posting showed being misread (ADR 0069)."""
+
+from __future__ import annotations
+
+import pytest
+
+from jobomatic.fit.engine import _classify
+from jobomatic.fit.terms import extract_skill_terms
+from tests.profile_fixtures import WorkExperience, make_profile
+
+
+def _profile(*bullets: str, skills: tuple[str, ...] = (), project_evidence: str = ""):
+    role = WorkExperience(
+        title="Developer", company="Contoso", location="", dates="2020", bullets=list(bullets)
+    )
+    projects = []
+    if project_evidence:
+        projects = [
+            {
+                "name": "Demo",
+                "url": "",
+                "stack": [],
+                "description": "",
+                "skills_evidence": [project_evidence],
+            }
+        ]
+    return make_profile(
+        experience=[role], portfolio_projects=projects, ats_keywords={"skills": list(skills)}
+    )
+
+
+def test_server_alone_does_not_meet_a_blazor_line() -> None:
+    profile = _profile("Administered a Linux server")
+    match = _classify("blazor (server or webassembly) application development", profile)
+    assert match.status == "gap"
+
+
+@pytest.mark.parametrize(
+    "requirement",
+    [
+        "experience using ai-assisted development tools",
+        "experience using ai-assisted software development tools",
+    ],
+)
+def test_ai_assisted_tools_are_met_by_ai_assisted_development(requirement: str) -> None:
+    profile = _profile("Wrote reports", project_evidence="AI-assisted development with an agent")
+    assert _classify(requirement, profile).status == "portfolio"
+
+
+def test_api_management_shows_an_api_gateway_and_not_the_reverse() -> None:
+    assert _classify("api gateway", _profile(skills=("Azure API Management",))).status == "course"
+    assert _classify("api management", _profile(skills=("API gateway",))).status == "gap"
+
+
+def test_async_await_shows_asynchronous_programming() -> None:
+    assert "asynchronous programming" in extract_skill_terms(
+        "Strong understanding of dependency injection and asynchronous programming"
+    )
+    profile = _profile("Built services with async/await")
+    assert _classify("asynchronous programming", profile).status == "match"
