@@ -58,3 +58,44 @@ def test_async_await_shows_asynchronous_programming() -> None:
     )
     profile = _profile("Built services with async/await")
     assert _classify("asynchronous programming", profile).status == "match"
+
+
+def test_sql_server_compact_is_not_sql_server_or_t_sql() -> None:
+    profile = _profile("Built a desktop application on SQL Server Compact Edition")
+    assert _classify("t-sql", profile).status == "gap"
+    assert _classify("sql server", profile).status == "gap"
+
+
+def test_korn_scripting_on_aix_meets_a_korn_shell_line() -> None:
+    assert extract_skill_terms("Support Korn shell scripts in IBM AIX") == ["Korn shell", "IBM AIX"]
+    profile = _profile("Created enhancements using AIX, Korn and awk scripting")
+    assert _classify("korn shell", profile).status == "match"
+    assert _classify("ibm aix", profile).status == "match"
+
+
+@pytest.mark.parametrize(
+    "phrase, counts",
+    [
+        ("an embedded database, not SQL Server", False),
+        ("worked without a Kubernetes cluster", False),
+        ("never SQL Server", False),
+        ("never used SQL Server", True),  # only a name directly after the negation is skipped
+        ("no SQL Server", False),
+        ("not only SQL Server but also Oracle", True),
+        ("no production SQL Server experience", True),  # coursework note: the name is not negated
+        ("know SQL Server well", True),
+    ],
+)
+def test_a_name_right_after_a_negation_is_not_evidence(phrase: str, counts: bool) -> None:
+    from jobomatic.fit.engine import _match_terms
+
+    term = "kubernetes" if "kubernetes" in phrase.lower() else "sql server"
+    assert _match_terms([term], phrase.lower()) is counts
+
+
+def test_a_sentence_saying_it_is_not_sql_server_is_not_evidence_of_it() -> None:
+    profile = _profile(
+        "Built a desktop application on SQL Server Compact Edition (an embedded database, not SQL Server)"
+    )
+    assert _classify("t-sql", profile).status == "gap"
+    assert _classify("sql server", profile).status == "gap"

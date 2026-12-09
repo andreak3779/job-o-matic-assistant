@@ -83,3 +83,4 @@ status below says so.
 | [0067](0067-screening-questions-and-choices.md) | Screening questions list years; "either … or" is a choice | Accepted |
 | [0068](0068-general-it-resume.md) | The general IT resume is built from the profile and replaces the last one | Accepted |
 | [0069](0069-wordings-one-posting-misread.md) | Four wordings one posting showed being misread | Accepted |
+| [0070](0070-compact-edition-korn-and-aix.md) | SQL Server Compact is not T-SQL; a negated name is not evidence; Korn shell and AIX are read | Accepted |
