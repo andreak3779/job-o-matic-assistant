@@ -60,6 +60,22 @@ def test_a_cut_never_adds_words_or_ends_on_a_connector() -> None:
     assert not skim.shorten("alpha beta gamma delta with epsilon zeta", 5).endswith("with")
 
 
+def test_a_cut_never_leaves_a_bracket_open() -> None:
+    text = (
+        "Worked in a multi-tier architecture, in which an Angular front end called a C# Web API, "
+        "which called a separate REST data service (repository pattern, Entity Framework Core) "
+        "backed by DB2 on IBM i (AS/400)"
+    )
+    # a comma inside the brackets is not a place to cut
+    assert skim.shorten(text, 17) == (
+        "Worked in a multi-tier architecture, in which an Angular front end called a C# Web API"
+    )
+    # a word cut that lands inside the brackets drops the unclosed part
+    cut = skim.shorten("alpha beta gamma delta (epsilon zeta eta theta)", 6)
+    assert cut.count("(") == cut.count(")")
+    assert cut == "alpha beta gamma delta"
+
+
 def test_the_summary_keeps_the_sentences_that_speak_to_the_posting() -> None:
     text = "I build APIs. I like hiking. I ship Claude Code workflows. I knit."
     chosen = skim.pick_sentences(text, 8, lambda s: 1 if "Claude" in s else 0)
