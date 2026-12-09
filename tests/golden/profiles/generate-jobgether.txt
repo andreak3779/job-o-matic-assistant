@@ -13,7 +13,7 @@
 ---
 
 ## Resume File Dependency Check
-- Resume file not found at `<ROOT>/demo-vault/outputs/templates/resume*.docx`.
+- Resume file not found at `<ROOT>/demo-vault/outputs/it_resumes/dotnet/resume*.docx`.
 - Run the fullstack_net_profile_resume skill to generate it before uploading.
 
 ## Step 1 — Title / Headline

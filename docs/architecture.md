@@ -226,6 +226,7 @@ job-o-matic-assistant/                    job-o-matic-vault/
   skills/          SKILL.md workflows       applications/   applications.jsonl
   reference/       material skills load     outputs/        applications/<date>_<company>_<role>/
   templates/       layouts and examples                     profiles/<platform>/  learning-plans/
+                                                            it_resumes/  part_time_resume/  cold_outreach_letters/
   tests/  scripts/ docs/  demo-vault/       private/        search constraints, PII terms
   .claude/skills/  symlinks to skills/      golden/         recorded outputs for refactor checks
 ```

@@ -31,7 +31,7 @@ thing the employer asked for.
 > - the vault's `profile/gap-coaching.md` — for every required skill rated 🟡/🔴/🕰️.
 > - `python -m jobomatic profile show section "STAR Stories"` — for behavioural model answers. Read-only here.
 > - `reference/recruiter-briefing-template.md` — only if the user wants a template to send the recruiter (Step 1).
-> - `outputs/interview-practice/sessions.md` — optional prior progress.
+> - `outputs/interview/sessions.md` — optional prior progress.
 >
 > **If a required file is missing:** stop and tell the user which one.
 >
@@ -149,7 +149,7 @@ Readiness: 🟢 ≥ 4.5 · 🟡 3.5–4.4 · 🟠 2.5–3.4 · 🔴 < 2.5 or not
 Close with the top 3 things to fix before the interview and the study list.
 
 Offer, in one line:
-- Append this session to `outputs/interview-practice/sessions.md` (label `{Company} — {Role}`; scores and IDs only).
+- Append this session to `outputs/interview/sessions.md` (label `{Company} — {Role}`; scores and IDs only).
 - A **retry round** on the weakest IDs.
 - `interview-prep` for the full DOCX guide (STAR stories, company research, questions to ask) for this posting.
 - `learning-plan-gap-analysis` if a real gap kept scoring low and there's time before the interview.

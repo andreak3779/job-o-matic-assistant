@@ -47,7 +47,7 @@ settings differ.
 Both platforms parse an uploaded resume into most of the profile automatically.
 Before writing any field content below:
 
-1. Check the modification date of `outputs/templates/resume.docx` in the vault
+1. Check the modification date of `outputs/it_resumes/dotnet/resume.docx` in the vault
    against the public profile's `generated` date (and the date the vault's `profile/` folder last changed, from
    `git log -1 --format=%cd -- profile`).
 2. If the resume file predates any of those sources, tell the user it's stale and

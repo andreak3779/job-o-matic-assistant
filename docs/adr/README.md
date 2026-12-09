@@ -84,3 +84,4 @@ status below says so.
 | [0068](0068-general-it-resume.md) | The general IT resume is built from the profile and replaces the last one | Accepted |
 | [0069](0069-wordings-one-posting-misread.md) | Four wordings one posting showed being misread | Accepted |
 | [0070](0070-compact-edition-korn-and-aix.md) | SQL Server Compact is not T-SQL; a negated name is not evidence; Korn shell and AIX are read | Accepted |
+| [0071](0071-clearer-outputs-folders.md) | Output folders are named for what they hold | Accepted |

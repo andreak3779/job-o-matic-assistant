@@ -75,7 +75,7 @@ Code). Open the generated file and visually confirm formatting — page count,
 section headings, no broken layout — before delivering it.
 
 The script writes `cold-outreach.docx` into
-`outputs/outreach/<date>_<company>/` automatically, or `<date>_<recruiter>/` when no company is given
+`outputs/cold_outreach_letters/<date>_<company>/` automatically, or `<date>_<recruiter>/` when no company is given
 (`<date>_recruiters/` with neither; pass `--out` to override). Confirm both files' paths
 (DOCX and PDF) and tell the user.
 

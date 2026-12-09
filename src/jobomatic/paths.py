@@ -192,12 +192,16 @@ def part_time_data_dir() -> Path:
 
 # -- generated files: one hierarchy (ADR 0015) --------------------------------------------------
 #
-#   outputs/applications/<date>_<company>_<role>/   one folder per application
-#   outputs/part-time/<date>_<employer>/            same pattern, non-developer jobs
-#   outputs/outreach/<date>_<recruiter>/            cold letters, no posting involved
-#   outputs/profiles/<platform>/current.md          LinkedIn, GitHub, ... (ADR 0046)
-#   outputs/learning-plans/  outputs/research/  outputs/templates/
-#   outputs/it_resume/                              the one general IT resume (ADR 0068)
+#   outputs/applications/<date>_<company>_<role>/          one folder per application
+#   outputs/part_time_applications/<date>_<employer>/      same pattern, non-developer jobs
+#   outputs/cold_outreach_letters/<date>_<recruiter>/      cold letters, no posting involved
+#   outputs/profiles/<platform>/current.md                 LinkedIn, GitHub, ... (ADR 0046)
+#   outputs/learning-plans/  outputs/research/
+#   outputs/it_resumes/general/                            the one general IT resume (ADR 0068)
+#   outputs/it_resumes/dotnet/                             the .NET developer resume and letter
+#   outputs/it_resumes/backend/                            the backend integration resume
+#   outputs/part_time_resume/                              the general part-time resume and letter
+#                                                          (ADR 0071 renamed several of these)
 #
 # This is the only place that builds one of those paths. A generator never makes its own.
 
@@ -208,15 +212,23 @@ OUTPUT_KINDS = (
     "profiles",
     "learning-plans",
     "research",
-    "templates",
     "it-resume",
+    "it-resume-dotnet",
+    "it-resume-backend",
+    "part-time-resume",
 )
-_FOLDER_KINDS = {"application": "applications", "part-time": "part-time", "outreach": "outreach"}
+_FOLDER_KINDS = {
+    "application": "applications",
+    "part-time": "part_time_applications",
+    "outreach": "cold_outreach_letters",
+}
 _FIXED_KINDS = {
     "learning-plans": "learning-plans",
     "research": "research",
-    "templates": "templates",
-    "it-resume": "it_resume",
+    "it-resume": "it_resumes/general",
+    "it-resume-dotnet": "it_resumes/dotnet",
+    "it-resume-backend": "it_resumes/backend",
+    "part-time-resume": "part_time_resume",
 }
 _MAX_SLUG = 40
 _SLUG_RUNS = re.compile(r"[^a-z0-9]+")
