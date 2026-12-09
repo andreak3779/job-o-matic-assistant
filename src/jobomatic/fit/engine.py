@@ -559,15 +559,25 @@ def _expand_terms(skill: str) -> list[str]:
     return list(dict.fromkeys(terms))
 
 
+# "an embedded database, not SQL Server": a name written right after a negation is said not to
+# be held, so it is not evidence of that name (ADR 0070).
+_NEGATED_RE = re.compile(r"(?<![a-z0-9])(?:not|no|never|without)\s+(?:(?:a|an|any|the)\s+)?$")
+_NEGATION_LOOKBACK = 20
+
+
 def _match_terms(terms: list[str], haystack: str) -> bool:
-    """Match any term as a whole token in the haystack (no substring hits inside longer words)."""
+    """Match any term as a whole token in the haystack (no substring hits inside longer words).
+
+    A name written right after "not", "no", "never" or "without" does not count."""
     for term in terms:
         if len(term) <= 1:
             continue
         searched = skill_links.without_longer_names(term, haystack)
         # Whole-token match: "rag" must not hit "storage", "ci" must not hit "Acme".
-        if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?:e?s)?(?![a-z0-9])", searched):
-            return True
+        for found in re.finditer(rf"(?<![a-z0-9]){re.escape(term)}(?:e?s)?(?![a-z0-9])", searched):
+            before = searched[max(0, found.start() - _NEGATION_LOOKBACK) : found.start()]
+            if not _NEGATED_RE.search(before):
+                return True
     return False
 
 
