@@ -82,3 +82,4 @@ status below says so.
 | [0066](0066-an-unread-posting-is-not-a-pass.md) | An unread posting is not a Pass | Accepted |
 | [0067](0067-screening-questions-and-choices.md) | Screening questions list years; "either … or" is a choice | Accepted |
 | [0068](0068-general-it-resume.md) | The general IT resume is built from the profile and replaces the last one | Accepted |
+| [0069](0069-wordings-one-posting-misread.md) | Four wordings one posting showed being misread | Accepted |
