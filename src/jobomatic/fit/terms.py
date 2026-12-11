@@ -1417,6 +1417,48 @@ def bare_prose_words() -> frozenset[str]:
     return frozenset(w.strip().lower() for w in raw)
 
 
+@functools.lru_cache(maxsize=2)
+def _quality_list(key: str) -> frozenset[str]:
+    raw = _vocabulary_data().get(key, [])
+    if not isinstance(raw, list) or not all(isinstance(w, str) and w.strip() for w in raw):
+        raise ValueError(f"skill_vocabulary.json: '{key}' must be a list of words")
+    return frozenset(_spaced(w) for w in raw)
+
+
+def _spaced(text: str) -> str:
+    return " ".join(text.lower().replace("-", " ").split())
+
+
+def is_quality_word(piece: str) -> bool:
+    """True for a word that only describes code ("clean", "well-documented") (ADR 0073)."""
+    return _spaced(piece) in _quality_list("quality_words")
+
+
+def without_quality_words(piece: str) -> str:
+    """ "reliable microservices" is microservices. The leading describing words are dropped only
+    when what is left names a skill (ADR 0073)."""
+    words = piece.split()
+    while len(words) > 1 and is_quality_word(words[0]):
+        words = words[1:]
+    rest = " ".join(words)
+    return rest if extract_skill_terms(rest) else piece
+
+
+def names_only_code_quality(item: str) -> bool:
+    """True for a line that says what the code should be like and names no skill, such as
+    "Clean, maintainable code" or "Writing readable and testable software" (ADR 0073)."""
+    if extract_skill_terms(item):
+        return False
+    text = _spaced(re.sub(r"[,;/&.]", " ", item))
+    found = False
+    # longest first, so "well documented" is taken before "documented"
+    for word in sorted(_quality_list("quality_words"), key=len, reverse=True):
+        text, count = re.subn(rf"\b{re.escape(word)}\b", " ", text)
+        found = found or count > 0
+    allowed = _quality_list("quality_nouns") | {"and", "write", "writing"}
+    return found and all(word in allowed for word in text.split())
+
+
 def reduced_wordings(normalized: str) -> list[str]:
     """The names a requirement's wording stands for once its describing words are dropped.
 
