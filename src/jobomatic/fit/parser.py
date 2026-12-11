@@ -29,15 +29,18 @@ from jobomatic.fit.terms import (
     find_unknown_names,
     introduces_some_of,
     is_kind_term,
+    is_quality_word,
     listed_names,
     names_in_list_item,
     names_mobile_in_a_list,
+    names_only_code_quality,
     phrase_expansion,
     reduce_to_terms,
     some_of_item,
     some_of_list,
     some_of_members,
     strip_skill_punctuation,
+    without_quality_words,
 )
 
 
@@ -953,6 +956,9 @@ def _split_required_or_nice(
     flat = required if section == "required" else nice
     items = required_items if section == "required" else nice_items
     pieces = [p for p in split_compound(item) if len(p) >= 2]
+    # "Scalable, reliable microservices": a describing word split off asks for nothing (ADR 0073)
+    if len(pieces) > 1:
+        pieces = [without_quality_words(p) for p in pieces if not is_quality_word(p)] or pieces
     # A short bullet that is only a choice between same-kind tools ("AWS or Azure",
     # "Entity Framework/Dapper") is one requirement met by either (ADR 0021).
     entries = extract_skill_terms(item)
@@ -1556,6 +1562,11 @@ def parse_jd(text: str) -> ParsedJD:
             if terms:
                 _add_unique(required if line_section == "required" else nice, terms)
                 _add_unique(required_items if line_section == "required" else nice_items, terms)
+            elif names_only_code_quality(item):
+                # "Clean, maintainable code": no tool to look for, and splitting it at the comma
+                # matched "clean" to unrelated work (ADR 0073). Listed like the sentence form.
+                if line_section == "required":
+                    unscored.append(item)
             elif prose and line_section == "required":
                 # A required sentence naming no known skill is reported, not guessed at, whether
                 # or not it kept its bullet marker: rated whole it could only ever read as a gap.

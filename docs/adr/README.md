@@ -86,3 +86,4 @@ status below says so.
 | [0070](0070-compact-edition-korn-and-aix.md) | SQL Server Compact is not T-SQL; a negated name is not evidence; Korn shell and AIX are read | Accepted |
 | [0071](0071-clearer-outputs-folders.md) | Output folders are named for what they hold | Accepted |
 | [0072](0072-general-resumes-come-as-docx-and-pdf.md) | General resumes and letters come as a DOCX and a PDF | Accepted |
+| [0073](0073-code-quality-wording-is-not-a-skill.md) | Wording about code quality is not a skill | Accepted |

@@ -1960,3 +1960,30 @@ def test_a_skill_that_shares_a_word_with_a_work_arrangement_is_kept(line: str) -
 )
 def test_a_slash_inside_one_name_does_not_split_it(line: str, expected: list[str]) -> None:
     assert _one_line(line) == expected
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Clean, maintainable code",
+        "Clean and maintainable code",
+        "Clean, readable, and well-documented code",
+        "Writing clean, testable software",
+        "Clean code",
+    ],
+)
+def test_a_line_about_code_quality_is_listed_and_not_split(line: str) -> None:
+    parsed = parse_jd(f"# Developer\n\n## Requirements\n- C#\n- {line}\n")
+    assert parsed.required_for_rating == ["C#"]
+    assert parsed.unscored_required == (line,)
+
+
+def test_an_optional_line_about_code_quality_adds_no_skill() -> None:
+    parsed = parse_jd("# Developer\n\n## Nice to Have\n- Clean, maintainable code\n")
+    assert parsed.nice_for_rating == []
+    assert parsed.unscored_required == ()
+
+
+def test_a_describing_word_split_off_a_requirement_is_not_a_skill() -> None:
+    parsed = parse_jd("# Developer\n\n## Requirements\n- Scalable, reliable microservices\n")
+    assert [s.lower() for s in parsed.required_for_rating] == ["microservices"]
