@@ -524,9 +524,13 @@ _LABEL_COMPANY_RE = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 _COMPANY_BOLD_RE = re.compile(r"\*\*[Cc]ompany:\*\*\s*([^\n]+)")
+# A brand written with a lowercase start ("eBay", "acme1"): the digit or inner capital is what
+# tells it from an ordinary word.
+_LOWERCASE_BRAND = r"[a-z]+(?=[A-Z0-9])"
 # "About Example Co" on a line of its own ("About the job", "About us" are not company names).
 _ABOUT_COMPANY_RE = re.compile(
-    r"^About[ \t]+([A-Z][\w&.\-]*(?:[ \t]+[A-Z][\w&.\-]*){0,3})[ \t]*$", re.MULTILINE
+    rf"^About[ \t]+((?:[A-Z]|{_LOWERCASE_BRAND})[\w&.\-]*(?:[ \t]+[A-Z][\w&.\-]*){{0,3}})[ \t]*$",
+    re.MULTILINE,
 )
 _ABOUT_NOT_A_COMPANY = frozenset({"us", "the", "this", "our", "you", "your", "me"})
 # A plain-text paste (a copied web page) begins with "Title | Company" or "Title at Company".
@@ -566,7 +570,7 @@ _REQUISITION_PREFIX_RE = re.compile(
 )
 # "AutoCanada is the largest Canadian owned…": a line that opens by naming the employer.
 _OPENING_COMPANY_RE = re.compile(
-    r"^([A-Z][A-Za-z0-9&'.-]*(?: [A-Z][A-Za-z0-9&'.-]*){0,3}) "
+    rf"^((?:[A-Z]|{_LOWERCASE_BRAND})[A-Za-z0-9&'.-]*(?: [A-Z][A-Za-z0-9&'.-]*){{0,3}}) "
     r"(?:(?:is|are) (?:the|a|an|one of)\b|was founded\b)",
     re.MULTILINE,
 )
@@ -595,13 +599,19 @@ _INSTITUTION_RE = re.compile(
 )
 
 
+def _is_lowercase_technology(name: str) -> bool:
+    """True for "gRPC" or "iOS": written like a lowercase brand, but a skill."""
+    return name[:1].islower() and bool(extract_skill_terms(name))
+
+
 def _company_from_text(text: str, title: str = "") -> str:
     """The employer's name when the posting never labels it: a first sentence of the form
     "<Name> is the…" or "At <Name>, we…", else a capitalised word (not a skill) that appears in
     the text at least three times, mid-sentence. Empty when neither is found."""
     for match in _OPENING_COMPANY_RE.finditer(text):
         name = match.group(1).strip()
-        if name.split()[0].lower() not in _NOT_AN_OPENING_COMPANY:
+        first = name.split()[0].lower()
+        if first not in _NOT_AN_OPENING_COMPANY and not _is_lowercase_technology(name):
             return name
     for match in _AT_COMPANY_RE.finditer(text):
         name = match.group(1).strip()
@@ -1651,6 +1661,8 @@ def parse_jd(text: str) -> ParsedJD:
         about = _ABOUT_COMPANY_RE.search(text)
         about_name = about.group(1).strip() if about else ""
         if about_name.split()[0:1] and about_name.split()[0].lower() in _ABOUT_NOT_A_COMPANY:
+            about_name = ""
+        if _is_lowercase_technology(about_name):
             about_name = ""
         company = (
             first_company or about_name or _company_from_text(text, title) or "Unknown Company"
