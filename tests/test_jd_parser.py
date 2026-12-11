@@ -463,6 +463,9 @@ def test_an_ambiguous_word_is_listed_once_to_confirm_and_never_scored() -> None:
         ("# Company\nC# Shop\n# Position\nWeb Developer\n", "Web Developer", "C# Shop"),
         # "About <Company>" on its own line, when nothing better is given
         ("Great opportunity\n\nAbout Example Co\nWe build things.\n", "Unknown Role", "Example Co"),
+        # a brand written with a lowercase start, in either of the unlabelled shapes
+        ("Great opportunity\n\nAbout acme1\nWe build things.\n", "Unknown Role", "acme1"),
+        ("Great opportunity\n\nacmeCloud is a data lab.\n", "Unknown Role", "acmeCloud"),
     ],
 )
 def test_title_and_company_are_read_from_the_shapes_postings_arrive_in(
@@ -484,6 +487,9 @@ def test_title_and_company_are_read_from_the_shapes_postings_arrive_in(
         "We are hiring a developer to join our team.\n",
         "Job Description\n\nSome prose.\n",
         "About us\nWe build things.\n",
+        # a technology written like a lowercase brand is not the employer
+        "Overview\n\ngRPC is the protocol our services use.\n",
+        "Overview\n\nAbout iOS\nWe ship apps.\n",
     ],
 )
 def test_prose_never_becomes_the_title_or_company(text: str) -> None:
