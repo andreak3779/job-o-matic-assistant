@@ -16,12 +16,13 @@
     "secure development", "secure coding", "owasp", "oauth", "oauth2", "jwt", "openid connect", "oidc", "saml", "authentication", "authorization", "identity and access management", "iam", "rbac", "sso", "penetration testing", "sast", "dast", "sca", "static application security testing", "dynamic application security testing", "software composition analysis", "static analysis", "appscan", "checkmarx", "burp suite", "owasp zap", "snyk", "veracode", "black duck", "dependabot", "pen test", "pen tests", "pentest", "vulnerability assessment", "vulnerability assessments", "web application security", "web security", "threat modeling",
     "ai", "generative ai", "llm", "llms", "rag", "prompt engineering", "machine learning", "deep learning", "embeddings", "vector database", "vector databases", "vector search", "agentic", "ai agents", "agents", "ai coding agents", "github copilot", "copilot", "claude code", "claude", "chatgpt", "cursor", "windsurf", "mcp", "model context protocol", "langchain", "semantic kernel", "openai", "pytorch", "tensorflow", "scikit-learn", "pandas", "numpy", "mlops",
     "sharepoint", "dynamics 365", "dataverse", "power platform", "power apps", "power automate", "hubspot", "salesforce", "servicenow", "sap", "microsoft graph", "office 365", "m365", "electron", "rpa", "browser extensions", "mobile apps", "mobile app development", "mobile development", "android", "ios", "firmware", "embedded systems", "maestro",
-    "visual studio", "visual studio code", "vs code", "rider", "postman", "sonarqube", "powerbuilder", "vba", "clipper", "cobol", "mainframe", "ux", "ui design", "accessibility", "wcag", "responsive design", "responsive web design"
+    "visual studio", "visual studio code", "vs code", "rider", "postman", "sonarqube", "powerbuilder", "vba", "clipper", "cobol", "mainframe", "ux", "ui design", "accessibility", "wcag", "responsive design", "responsive web design",
+    "msmq", "elasticmq", "wiremock", "insomnia", "bruno", "hl7", "fhir"
   ],
   "category_terms_description": "Terms that name a KIND of tool, not a product. In 'NoSQL databases such as MongoDB' the requirement is the category, and MongoDB only illustrates it, so the category and its examples are scored as one entry met by evidence for either. Only these terms join their examples; a product ('Python libraries such as Pandas') does not, or having Python alone would meet it. Every term must also be in 'terms'.",
-  "category_terms": ["nosql", "message queue", "message queues", "messaging", "unit testing", "integration testing", "automated testing", "test automation", "testing", "infrastructure as code", "iac", "containers", "observability", "monitoring", "logging", "authentication", "authorization", "serverless", "vector database", "vector databases", "power platform"],
+  "category_terms": ["nosql", "message queue", "message queues", "messaging", "unit testing", "integration testing", "automated testing", "test automation", "infrastructure as code", "iac", "containers", "observability", "monitoring", "logging", "authentication", "authorization", "serverless", "vector database", "vector databases", "power platform"],
   "umbrella_terms_description": "Terms so broad that the word alone is easy to match (any project that mentions AI). When examples follow one ('AI-assisted tools such as Copilot, Claude Code, or Cursor'), the umbrella is dropped and the examples carry the requirement; joined to them, it would let any AI project meet it. A requirement that is only the umbrella is scored as usual. Every term must also be in 'terms' and may not also be a category term.",
-  "umbrella_terms": ["web frameworks", "multiple programming languages", "common languages", "common programming languages", "modern languages", "modern programming languages", "various databases", "multiple databases", "web frontend technology", "web frontend technologies", "web front-end technology", "web front-end technologies", "front end application", "front-end application", "frontend application", "front end development", "front-end development", "frontend development", "ai", "generative ai", "machine learning", "deep learning", "cloud-native", "identity and access management"],
+  "umbrella_terms": ["web frameworks", "multiple programming languages", "common languages", "common programming languages", "modern languages", "modern programming languages", "various databases", "multiple databases", "web frontend technology", "web frontend technologies", "web front-end technology", "web front-end technologies", "front end application", "front-end application", "frontend application", "front end development", "front-end development", "frontend development", "ai", "generative ai", "machine learning", "deep learning", "cloud-native", "identity and access management", "testing"],
   "umbrellas_description": "Umbrella skills scored by their parts (ADR 0022). A requirement that is only the umbrella ('Experience with AI') is met by the best evidence among the parts, never by the bare word; the fit table names the part that earned the status. The parts are the owner's to define. A string value means 'the same parts as that umbrella'. Keys must be umbrella terms; every part must be in 'terms'.",
   "umbrellas": {
     "web frameworks": ["asp.net core", "asp.net mvc", "asp.net", "angular", "react", "vue", "next.js", "svelte", "blazor", "django", "flask", "fastapi", "express", "nestjs", "laravel", "spring boot", "ruby on rails"],
@@ -52,14 +53,14 @@
     "ai assisted automation": ["ai", "workflow automation"],
     "ai powered automation": ["ai", "workflow automation"],
     "ai driven automation": ["ai", "workflow automation"],
-    "ai enabled automation": ["ai", "workflow automation"], "modernizing legacy": ["legacy modernization"], "modernize legacy": ["legacy modernization"], "modernising legacy": ["legacy modernization"], "modernise legacy": ["legacy modernization"], "modernization of legacy": ["legacy modernization"], "modernisation of legacy": ["legacy modernization"], "modernizing or refactoring legacy": ["legacy modernization"], "modernize or refactor legacy": ["legacy modernization"], "modernising or refactoring legacy": ["legacy modernization"], "modernise or refactor legacy": ["legacy modernization"], "legacy application modernization": ["legacy modernization"], "legacy code modernization": ["legacy modernization"]
+    "ai enabled automation": ["ai", "workflow automation"], "integration test suite": ["integration testing"], "distributed architecture": ["distributed systems"], "modernizing legacy": ["legacy modernization"], "modernize legacy": ["legacy modernization"], "modernising legacy": ["legacy modernization"], "modernise legacy": ["legacy modernization"], "modernization of legacy": ["legacy modernization"], "modernisation of legacy": ["legacy modernization"], "modernizing or refactoring legacy": ["legacy modernization"], "modernize or refactor legacy": ["legacy modernization"], "modernising or refactoring legacy": ["legacy modernization"], "modernise or refactor legacy": ["legacy modernization"], "legacy application modernization": ["legacy modernization"], "legacy code modernization": ["legacy modernization"]
   },
   "caps_only_description": "Terms that are also ordinary English words and count as a skill only when the posting writes them in capitals: 'Solid understanding of CI/CD' is an adjective, 'SOLID principles' is the skill. Every term must also be in 'terms'.",
   "caps_only": ["solid", "soap"],
   "caps_only_quiet_description": "Terms that are also ordinary English words and count only when the posting writes them in capitals ('REST', not 'the rest of the team'). Unlike 'caps_only', a lower-case use is never queried: it is plainly the English word. The value is the skill as the fit engine searches the profile for it, so a bare 'REST' is rated as 'REST API' and never matches the word 'rest' in the profile. Every key must also be in 'terms'.",
   "caps_only_quiet": {"rest": "REST API", "iam": "AWS IAM", "sca": "software composition analysis"},
   "list_only_description": "Terms that are also ordinary English words and count as a skill only when written with a capital first letter, directly next to another vocabulary term in a list ('Java, Go, GraphQL', 'Go or Rust'). 'Go' alone, or 'go to market', is not the language. Every term must also be in 'terms'.",
-  "list_only": ["go"],
+  "list_only": ["go", "insomnia", "bruno"],
   "kind_nouns_description": "Terms that name a KIND of tool and, written right after a more specific term, add nothing: 'OAuth authentication' asks for OAuth, not OAuth and authentication. On their own they still count ('Experience with authentication'). Every term must also be in 'terms'.",
   "kind_nouns": ["authentication", "authorization"],
   "or_other_description": "'or other <kind>' after a tool of an alternatives group means any tool of that group meets the requirement: 'AWS, or other cloud platforms' is scored as 'AWS / Azure / GCP / Google Cloud'. Each key is a group name from 'alternative_groups'; each value lists the phrases that name that kind of tool. Keep to phrases that name the whole group: not 'languages' or 'frameworks'.",
@@ -71,7 +72,8 @@
     "nosql database": ["nosql databases"],
     "message broker": ["message brokers"],
     "unit test framework": ["unit test frameworks", "unit testing frameworks", "testing frameworks"],
-    "ci/cd platform": ["ci/cd tools", "ci/cd platforms", "ci tools"],
+    "ci/cd platform": ["ci/cd tools", "ci/cd platforms", "ci tools", "ci servers", "ci/cd servers", "build servers"],
+    "api client": ["api tools", "api clients"],
     "infrastructure as code tool": ["infrastructure as code tools", "iac tools"],
     "monitoring tool": ["monitoring tools"]
   },
@@ -83,7 +85,8 @@
     "server-side language": ["c#", "java", "kotlin", "scala", "python", "golang", "go", "rust", "ruby", "php"],
     "relational database": ["sql server", "postgresql", "postgres", "mysql", "oracle", "sqlite", "db2"],
     "nosql database": ["mongodb", "dynamodb", "cassandra", "cosmos db"],
-    "message broker": ["kafka", "rabbitmq", "activemq", "aws sqs", "sqs", "service bus"],
+    "message broker": ["kafka", "rabbitmq", "activemq", "aws sqs", "sqs", "service bus", "msmq", "elasticmq"],
+    "api client": ["postman", "insomnia", "bruno"],
     "unit test framework": ["xunit", "nunit", "mstest", "junit", "jest", "jasmine", "karma"],
     "browser test tool": ["selenium", "cypress", "playwright"],
     "ci/cd platform": ["github actions", "gitlab ci", "jenkins", "azure devops", "teamcity", "octopus deploy"],

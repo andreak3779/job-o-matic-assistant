@@ -278,3 +278,26 @@ def test_render_report_lists_names_to_check(g):
     report = g._render_report("Dev", "Contoso", result)
     assert "### Names to check" in report
     assert '- "Frobnicator" in: tools such as Frobnicator' in report
+
+
+def test_render_report_lists_skills_named_only_in_the_duties(g):
+    result = FitResult(
+        rating="Good",
+        required=[SkillMatch("Azure", "match", "Contoso: production")],
+        nice_to_have=[],
+        rationale="",
+        duty_skills=("Playwright", "Kafka"),
+    )
+    report = g._render_report("Role", "Company", result)
+    section = report.split("### Also named in the duties")[1]
+    assert "Playwright, Kafka" in section.split("\n### ")[0].split("\n## ")[0]
+
+
+def test_render_report_has_no_duties_section_when_none_found(g):
+    result = FitResult(
+        rating="Good",
+        required=[SkillMatch("Azure", "match", "Contoso: production")],
+        nice_to_have=[],
+        rationale="",
+    )
+    assert "Also named in the duties" not in g._render_report("Role", "Company", result)

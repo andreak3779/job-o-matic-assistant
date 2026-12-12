@@ -119,6 +119,8 @@ class FitResult:
     unscored_required: tuple[str, ...] = ()
     """Required lines in which no known skill term could be found (the rating
     covers only the scored ``required`` skills). Listed, never dropped."""
+    duty_skills: tuple[str, ...] = ()
+    """Skills named only in the posting's duties, not in any requirement. Listed, never scored."""
     terms_to_confirm: tuple[tuple[str, str], ...] = ()
     """``(word, line)`` pairs: ordinary words that are also skills, read as plain English and
     left unscored. Shown so the user can say which meaning the posting intends."""
@@ -617,6 +619,7 @@ def rate_fit(
     profile: Profile,
     location: LocationAssessment | None = None,
     unscored_required: tuple[str, ...] = (),
+    duty_skills: tuple[str, ...] = (),
     terms_to_confirm: tuple[tuple[str, str], ...] = (),
     possible_typos: tuple[tuple[str, str, str], ...] = (),
     unknown_names: tuple[tuple[str, str], ...] = (),
@@ -681,6 +684,7 @@ def rate_fit(
         location_disqualifiers=disqualifiers,
         location_flags=flags,
         unscored_required=tuple(unscored_required),
+        duty_skills=tuple(duty_skills),
         terms_to_confirm=tuple(terms_to_confirm),
         possible_typos=tuple(possible_typos),
         unknown_names=tuple(unknown_names),
@@ -702,6 +706,7 @@ def rate_parsed_jd(parsed: ParsedJD, profile: Profile) -> FitResult:
         profile,
         location=parsed.location_check,
         unscored_required=parsed.unscored_required,
+        duty_skills=parsed.duty_skills,
         terms_to_confirm=parsed.terms_to_confirm,
         possible_typos=parsed.possible_typos,
         unknown_names=parsed.unknown_names,
@@ -1193,6 +1198,12 @@ def render_fit_table(result: FitResult) -> str:
         lines.append("**Required lines not scored** (no recognizable skill — read these yourself)")
         for line in result.unscored_required:
             lines.append(f"- {line}")
+    if result.duty_skills:
+        lines.append("")
+        lines.append(
+            "**Also named in the duties** (in no requirement; not scored): "
+            + ", ".join(result.duty_skills)
+        )
     if result.low_confidence:
         lines.append("")
         lines.append(f"**Low-confidence result** — {result.low_confidence_message}")
