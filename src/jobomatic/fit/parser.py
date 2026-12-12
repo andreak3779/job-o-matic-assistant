@@ -173,10 +173,17 @@ _SOFT_HEADING_RE = re.compile(
     re.IGNORECASE,
 )
 # "You don't need to check every box, but this role will feel energizing if you have:" says the
-# list after it is optional, whatever the heading above it is called. Only the "box" wording counts:
+# list after it is optional, whatever the heading above it is called. Only the "box" wording counts,
+# and only when the line goes on to say what is wanted ("but ...", "if you have:"): "You don't need
+# to check every box to apply:" is followed by the hard requirements.
 # "you don't need to have all of these, but we expect the following:" still introduces required skills.
 # A line that also says the list is required ("...but we require:") is not an optional lead-in.
 _REQUIRED_WORDS_RE = re.compile(r"\b(?:require[ds]?|must|expect(?:ed)?)\b", re.IGNORECASE)
+_HEADER_PHRASE_RE = re.compile(
+    r"(?:including|such\s+as|e\.g\.|like)?\s*(?:the\s+)?following(?:\s+technologies|\s+skills)?",
+    re.IGNORECASE,
+)
+_OPTIONAL_CLAUSE_RE = re.compile(r"\b(?:but|if\s+you)\b", re.IGNORECASE)
 _OPTIONAL_LEAD_IN_RE = re.compile(
     r"\b(?:don['\u2019]?t|do\s+not)\s+need\s+to\s+(?:check|tick)\s+(?:every|all|each)\s+"
     r"(?:of\s+)?(?:the\s+)?box(?:es)?\b",
@@ -943,7 +950,18 @@ def _duty_skills(text: str, claimed: list[str]) -> tuple[str, ...]:
         is_heading = (
             not wrapped
             and (
-                (not marked and unpunctuated and len(line.split()) <= _HEADING_MAX_WORDS)
+                (
+                    not marked
+                    and unpunctuated
+                    and len(line.split()) <= _HEADING_MAX_WORDS
+                    # inside a duties list a longer plain line is prose between bullets, not a heading
+                    and (
+                        not in_duties
+                        or len(line.split()) <= _INDENTED_HEADING_MAX_WORDS
+                        or line.endswith(":")
+                        or _DUTIES_HEADING_RE.search(line) is not None
+                    )
+                )
                 or (_QUESTION_HEADING_RE.match(line) is not None)
                 # "Why join us?" and "What you'll bring!": a short unmarked line that asks or calls.
                 or (
@@ -1121,6 +1139,8 @@ def _split_required_or_nice(
     # "Strong Postgresql skills" asks for Postgresql: search for the term, not the whole phrase.
     reduced: list[str] = []
     for piece in pieces:
+        if _HEADER_PHRASE_RE.fullmatch(piece.strip(" .:")):
+            continue  # "5+ years of C#, including the following:": the header is not a skill
         reduced.extend(
             reduce_to_terms(piece) or reduce_vendor_name(piece) or terms_in_terms(piece) or [piece]
         )
@@ -1491,6 +1511,7 @@ def parse_jd(text: str) -> ParsedJD:
             and stripped.endswith(":")
             and _OPTIONAL_LEAD_IN_RE.search(stripped)
             and not _REQUIRED_WORDS_RE.search(stripped)
+            and _OPTIONAL_CLAUSE_RE.search(stripped)
         ):
             section = "nice"
             list_is_marked = False
@@ -1585,6 +1606,8 @@ def parse_jd(text: str) -> ParsedJD:
                 continue
             # "Experience with the following technologies:" only introduces the lines under it
             if section in ("required", "nice") and _is_lead_in(raw_item):
+                if section == "required":
+                    soft.extend(classify(raw_item))  # "5+ years of experience with the following:"
                 continue
             # "Software Development: 7 years (preferred)": the years are listed for the user to
             # check, and only a skill the name holds is scored (ADR 0067).

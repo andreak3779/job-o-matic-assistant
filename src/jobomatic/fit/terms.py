@@ -1299,8 +1299,8 @@ def terms_in_terms(phrase: str) -> list[str] | None:
     """Both terms of a piece that is only "<term> in <term>": ".NET Framework in C#" gives
     ``[".NET Framework", "C#"]``. The posting names the framework and the language, so each is
     its own requirement. ``None`` for anything else (a third term, another word, no "in"), and
-    when the second term is not a programming language or the first is a tool, platform or data
-    store: "Docker in Azure" and "Kubernetes in Java" only say where the first runs."""
+    when the second term is not a programming language or the first is a language, tool, platform
+    or data store ("Python in Java" names two languages, not one inside the other): "Docker in Azure" and "Kubernetes in Java" only say where the first runs."""
     terms = extract_skill_terms(phrase)
     if len(terms) != 2 or any(" / " in term for term in terms):
         return None
@@ -1309,7 +1309,7 @@ def terms_in_terms(phrase: str) -> list[str] | None:
         if _GROUP_OF.get(second.lower()) not in _LANGUAGE_GROUPS:
             continue
         if (
-            _GROUP_OF.get(first.lower()) in _NOT_A_FRAMEWORK_GROUPS
+            _GROUP_OF.get(first.lower()) in _NOT_A_FRAMEWORK_GROUPS | _LANGUAGE_GROUPS
             or first.lower() in _NOT_A_FRAMEWORK_TERMS
         ):
             continue

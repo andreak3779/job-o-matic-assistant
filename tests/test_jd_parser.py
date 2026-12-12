@@ -2182,3 +2182,42 @@ def test_a_colon_line_with_an_unknown_name_is_still_visible(line: str) -> None:
 def test_a_bare_list_header_is_still_dropped(line: str) -> None:
     parsed = parse_jd(f"Dev\n\n## Requirements\n- C#\n- {line}\n- Docker\n")
     assert parsed.required == ["C#", "Docker"] and parsed.unscored_required == ()
+
+
+def test_a_years_figure_on_a_dropped_header_line_is_still_listed() -> None:
+    text = (
+        "Dev\n\n## Requirements\n- 5+ years of experience with the following technologies:\n- C#\n"
+    )
+    parsed = parse_jd(text)
+    assert [s.kind for s in parsed.soft_requirements] == ["years"]
+    assert parsed.required == ["C#"]
+
+
+def test_plain_prose_between_duty_bullets_does_not_end_the_duties_list() -> None:
+    text = (
+        "Dev\n\n## Responsibilities\n- Work with Kafka\n"
+        "Collaborate with the team on delivery and quality\n- Work with Redis\n- Rust services\n"
+    )
+    assert set(parse_jd(text).duty_skills) == {"Kafka", "Redis", "Rust"}
+
+
+@pytest.mark.parametrize("line", ["Python in Java", "Java in C#"])
+def test_one_language_in_another_is_not_split_into_two_requirements(line: str) -> None:
+    from jobomatic.fit.terms import terms_in_terms
+
+    assert terms_in_terms(line) is None
+
+
+def test_a_box_line_that_only_says_to_apply_does_not_demote_what_follows() -> None:
+    text = (
+        "Dev\n\n## Requirements\n- C#\nYou do not need to check every box to apply:\n"
+        "- 3+ years of .NET\n- Azure\n"
+    )
+    parsed = parse_jd(text)
+    assert parsed.nice_to_have == []
+    assert ".NET" in parsed.required
+
+
+def test_an_including_the_following_tail_is_not_a_skill() -> None:
+    text = "Dev\n\n## Requirements\n- 5+ years of experience with C#, including the following:\n- Azure\n"
+    assert parse_jd(text).required == ["C#", "Azure"]

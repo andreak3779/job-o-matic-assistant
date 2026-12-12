@@ -58,9 +58,10 @@ Considered and rejected:
    finds nothing in a piece, so `reduce_to_terms` itself is unchanged.
 3. A piece that is only "<term> in <term>" (".NET Framework in C#") is two rows, one for each term,
    as a list joined by "and" already is. The second term must be a programming language (C#, Java,
-   Python, JavaScript, TypeScript and so on) and the first must not be a tool, platform or data
-   store: "Docker in Azure", "Kubernetes in Java" and "SQL in Python" only say where the first
-   runs or is used, so each stays whole. Anything else with two terms stays whole.
+   Python, JavaScript, TypeScript and so on) and the first must not be a language, tool, platform
+   or data store: "Docker in Azure", "Kubernetes in Java" and "SQL in Python" only say where the
+   first runs or is used, and "Python in Java" names two languages, so each stays whole. Anything
+   else with two terms stays whole.
 4. In the web fit table, when an either/or line is met, each listed name with no evidence is shown
    as "Alternative: not needed" and not as "No evidence". When no name has evidence, every name
    stays a gap. The command-line and MCP text already read "work: azure; none: aws, gcp" and is
@@ -78,16 +79,21 @@ Considered and rejected:
    architecture" to distributed systems.
 7. A line that ends in a colon and says "you don't need to check every box" (or "do not"; check or
    tick; every, all or each; box or boxes) opens a nice-to-have list, whatever the heading above it
-   is called. Other wording does not: "you don't need to have all of these, but we expect the
-   following:" still introduces required skills, and so does a box line that also says "require",
-   "must" or "expect". A bare "What makes you a great fit" heading is not
-   enough either: postings also use it for the main list.
+   is called, provided the line goes on to say what is wanted ("but ...", "if you have:"). Other
+   wording does not: "you don't need to have all of these, but we expect the following:" still
+   introduces required skills, and so does a box line that also says "require", "must" or
+   "expect", or that stops at "to apply:", where the hard requirements follow. A bare "What makes
+   you a great fit" heading is not enough either: postings also use it for the main list. A header
+   line that carries a years figure ("5+ years of experience with the following:") is dropped as a
+   header but its years minimum is still listed.
 8. `ParsedJD.duty_skills` and `FitResult.duty_skills` hold the skills named under a duties heading
    that no required or nice-to-have line names. They are listed ("Also named in the duties"), never
    scored. A broad kind word such as "testing" is left out. The list appears in the fit-check text,
    the web page and the gap-analysis report. A duty bullet wrapped onto a lower-case line stays one
    bullet; a short unmarked line ending in "?" or "!" ("Why join us?") or an indented heading that
-   follows a blank line and names no skill ("  Benefits") ends the duties list.
+   follows a blank line and names no skill ("  Benefits") ends the duties list. Inside a duties
+   list a plain line of more than six words that is not a duties heading and does not end in a
+   colon is prose between bullets, and the list goes on.
 9. "What you'll spend your time doing" and similar duties headings close a list above them.
 
 ## Consequences
