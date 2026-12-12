@@ -2122,3 +2122,63 @@ def test_a_term_in_a_non_language_is_not_split_by_the_in_rule(line: str, names: 
     from jobomatic.fit.terms import terms_in_terms
 
     assert terms_in_terms(line) is None
+
+
+_DUTIES_HEAD = "Dev\n\n## Requirements\n- C#\n\nResponsibilities\n"
+
+
+def test_a_wrapped_duty_bullet_does_not_end_the_duties_list() -> None:
+    text = (
+        _DUTIES_HEAD
+        + "- Design and build services\nusing C#\n- Maintain Docker images\n- Work with Kafka\n"
+    )
+    assert set(parse_jd(text).duty_skills) == {"Docker", "Kafka"}
+
+
+@pytest.mark.parametrize("heading", ["Why join us?", "What you\u2019ll bring!"])
+def test_a_question_heading_ends_the_duties_list(heading: str) -> None:
+    text = (
+        _DUTIES_HEAD
+        + f"- Maintain Docker images\n\n{heading}\n- Pluralsight, Azure certification budget\n"
+    )
+    assert parse_jd(text).duty_skills == ("Docker",)
+
+
+def test_an_indented_heading_ends_the_duties_list() -> None:
+    text = (
+        _DUTIES_HEAD
+        + "- Maintain Docker images\n\n  Benefits\n- Free Azure and Pluralsight access\n"
+    )
+    assert parse_jd(text).duty_skills == ("Docker",)
+
+
+def test_indented_skill_names_under_a_duties_heading_are_not_headings() -> None:
+    text = _DUTIES_HEAD + "\n    Docker\n    Kafka\n"
+    assert set(parse_jd(text).duty_skills) == {"Docker", "Kafka"}
+
+
+@pytest.mark.parametrize("line", ["SQL in Python", "Kubernetes in Java", "Docker in Python"])
+def test_a_tool_or_data_store_in_a_language_is_not_split(line: str) -> None:
+    from jobomatic.fit.terms import terms_in_terms
+
+    assert terms_in_terms(line) is None
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["Experience with Frobnicator and the tools listed below:", "Certifications such as CISSP:"],
+)
+def test_a_colon_line_with_an_unknown_name_is_still_visible(line: str) -> None:
+    parsed = parse_jd(f"Dev\n\n## Requirements\n- C#\n- {line}\n- Docker\n")
+    shown = [
+        *parsed.required,
+        *parsed.unscored_required,
+        *(s.line for s in parsed.soft_requirements),
+    ]
+    assert any(line.rstrip(":") in entry.rstrip(":") for entry in shown)
+
+
+@pytest.mark.parametrize("line", ["Skills include:", "Experience with the following technologies:"])
+def test_a_bare_list_header_is_still_dropped(line: str) -> None:
+    parsed = parse_jd(f"Dev\n\n## Requirements\n- C#\n- {line}\n- Docker\n")
+    assert parsed.required == ["C#", "Docker"] and parsed.unscored_required == ()

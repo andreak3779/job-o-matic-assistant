@@ -479,6 +479,7 @@ _QUESTION_HEADING_RE = re.compile(
     r"^\W*(?:why\s+\w+|apply\s+now|how\s+to\s+apply)\W*$", re.IGNORECASE
 )
 _QUESTION_HEADING_MAX_WORDS = 5
+_INDENTED_HEADING_MAX_WORDS = 6
 _HEADING_MAX_WORDS = 14
 _COLON_HEADING_MAX_WORDS = 16
 # A longer line is a boilerplate paragraph that happens to mention the right to work.
@@ -889,11 +890,12 @@ def _h1_title_company(text: str) -> tuple[str | None, str | None]:
     return None, None
 
 
-# "Experience with the following technologies:" and a bare "Experience with:" read as list headers.
-# "Experience with Frobnicator:" does not: it names a tool the vocabulary lacks, so it stays a line
-# the user can read under "Required lines not scored".
+# "Experience with the following technologies:", "Skills include:" and a bare "Experience with:"
+# read as list headers. "Experience with Frobnicator:" or "Certifications such as CISSP:" do not:
+# they may name a tool the vocabulary lacks, so they stay rows the user can see.
 _LIST_HEADER_WORDS_RE = re.compile(
-    r"\b(?:the\s+following|following|such\s+as|including|includes?|these|those|below|listed)\b"
+    r"\bfollowing\b"
+    r"|\b(?:such\s+as|including|includes?)\s*:$"
     r"|\b(?:experience|proficiency|knowledge|familiarity|expertise)\s+(?:with|in|of|using)\s*:$",
     re.IGNORECASE,
 )
@@ -901,7 +903,7 @@ _LIST_HEADER_WORDS_RE = re.compile(
 
 def _is_lead_in(item: str) -> bool:
     """A line that ends in a colon, names no skill and reads as a list header ("the following",
-    "such as", a bare "Experience with:"): it introduces a list, it is not a requirement itself.
+    a bare "Skills include:" or "Experience with:"): it introduces a list, not a requirement.
     A colon line that may hold a requirement is kept, so it is rated or listed as unscored."""
     stripped = item.rstrip()
     return (
@@ -925,15 +927,49 @@ def _duty_skills(text: str, claimed: list[str]) -> tuple[str, ...]:
     known = {part.strip().lower() for item in claimed for part in item.split(" / ")}
     found: list[str] = []
     in_duties = False
+    previous_blank = True
+    previous_marked = False
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
+            previous_blank = True
             continue
-        marked = _is_bullet(line) or raw[:1] in ("\t", " ")
-        if not marked and not _SENTENCE_PUNCT_RE.search(line) and len(line.split()) <= 14:
+        bulleted = _is_bullet(line)
+        indented = raw[:1] in ("\t", " ")
+        marked = bulleted or indented
+        unpunctuated = not _SENTENCE_PUNCT_RE.search(line)
+        # A wrapped bullet continues on a line that starts in lower case: it is not a heading.
+        wrapped = in_duties and previous_marked and not previous_blank and line[:1].islower()
+        is_heading = (
+            not wrapped
+            and (
+                (not marked and unpunctuated and len(line.split()) <= _HEADING_MAX_WORDS)
+                or (_QUESTION_HEADING_RE.match(line) is not None)
+                # "Why join us?" and "What you'll bring!": a short unmarked line that asks or calls.
+                or (
+                    not marked
+                    and line.endswith(("?", "!"))
+                    and len(line.split()) <= _QUESTION_HEADING_MAX_WORDS
+                )
+                # An indented heading follows a blank line and names no skill: "  Benefits".
+                or (
+                    indented
+                    and not bulleted
+                    and previous_blank
+                    and unpunctuated
+                    and len(line.split()) <= _INDENTED_HEADING_MAX_WORDS
+                    and line[:1].isupper()
+                    and not extract_skill_terms(line)
+                )
+            )
+        )
+        previous_blank = False
+        if is_heading:
             in_duties = bool(_DUTIES_HEADING_RE.search(line))  # any other heading ends the list
+            previous_marked = False
             continue
-        if not (in_duties and marked):
+        previous_marked = marked or wrapped
+        if not (in_duties and (marked or wrapped)):
             continue
         for term in extract_skill_terms(_BULLET_MARKER_RE.sub("", line)):
             for name in term.split(" / "):

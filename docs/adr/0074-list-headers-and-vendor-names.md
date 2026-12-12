@@ -47,17 +47,20 @@ Considered and rejected:
 
 1. A required or nice-to-have line that ends in a colon, names no known skill and reads as a list
    header is not a row, does not count as a required line, and does not take a core slot. It reads
-   as a header when it says "the following", "such as", "including", "these", "below" or similar, or
-   is a bare "Experience with:" (also proficiency, knowledge, familiarity or expertise; with, in,
-   of or using). A colon line without that wording ("Experience with
-   Frobnicator:") may hold a real requirement, so it stays a row and is rated or listed as before.
+   as a header when it says "following" ("Experience with the following technologies:"), ends in
+   "such as:", "including:" or "include(s):", or is a bare "Experience with:" (also proficiency,
+   knowledge, familiarity or expertise; with, in, of or using). Any other colon line may hold a
+   requirement the vocabulary lacks ("Experience with Frobnicator:", "Experience with the tools
+   listed below:"), so it is not dropped: it stays a row, or shows under "Required lines not scored"
+   or the soft requirements. A header worded "these" or "below" therefore shows as a row too.
 2. `reduce_vendor_name` (in `terms.py`) treats "Microsoft" or "MS" directly before a known name as
    framing, so "Microsoft .NET" is read as `.NET`. The parser tries it only when `reduce_to_terms`
    finds nothing in a piece, so `reduce_to_terms` itself is unchanged.
 3. A piece that is only "<term> in <term>" (".NET Framework in C#") is two rows, one for each term,
    as a list joined by "and" already is. The second term must be a programming language (C#, Java,
-   Python, JavaScript, TypeScript and so on): "Docker in Azure" only says where Docker runs, so it
-   stays whole. Anything else with two terms stays whole.
+   Python, JavaScript, TypeScript and so on) and the first must not be a tool, platform or data
+   store: "Docker in Azure", "Kubernetes in Java" and "SQL in Python" only say where the first
+   runs or is used, so each stays whole. Anything else with two terms stays whole.
 4. In the web fit table, when an either/or line is met, each listed name with no evidence is shown
    as "Alternative: not needed" and not as "No evidence". When no name has evidence, every name
    stays a gap. The command-line and MCP text already read "work: azure; none: aws, gcp" and is
@@ -82,7 +85,9 @@ Considered and rejected:
 8. `ParsedJD.duty_skills` and `FitResult.duty_skills` hold the skills named under a duties heading
    that no required or nice-to-have line names. They are listed ("Also named in the duties"), never
    scored. A broad kind word such as "testing" is left out. The list appears in the fit-check text,
-   the web page and the gap-analysis report.
+   the web page and the gap-analysis report. A duty bullet wrapped onto a lower-case line stays one
+   bullet; a short unmarked line ending in "?" or "!" ("Why join us?") or an indented heading that
+   follows a blank line and names no skill ("  Benefits") ends the duties list.
 9. "What you'll spend your time doing" and similar duties headings close a list above them.
 
 ## Consequences
