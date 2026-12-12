@@ -476,6 +476,11 @@ def test_malformed_category_terms_fail_loudly(
             "Experience with machine learning libraries such as Pandas and NumPy",
             ["Pandas / NumPy"],
         ),
+        # "testing" alone is met by any test work: the tools named after it carry the requirement
+        (
+            "Testing tools such as Selenium, Playwright, or WireMock",
+            ["Selenium / Playwright / WireMock"],
+        ),
         # an umbrella that is itself the requirement is scored as usual
         (
             "Experience with AI and machine learning in production systems",
@@ -497,6 +502,7 @@ def test_the_shipped_umbrella_terms() -> None:
         "deep learning",
         "cloud-native",
         "identity and access management",
+        "testing",
         # general kinds: "one or more common languages", "various databases"
         "common languages",
         "common programming languages",
@@ -1612,3 +1618,35 @@ def test_a_choice_with_an_unknown_name_still_searches_for_the_known_skill(
     parsed = parse_jd(_one_line_posting(line))
 
     assert parsed.required_for_rating == [row]
+
+
+@pytest.mark.parametrize(
+    ("sentence", "expected"),
+    [
+        # "or similar CI servers" widens Jenkins to the group; "CI servers" is not a skill of its own
+        (
+            "CI/CD and DevOps tooling, including Jenkins or similar CI servers.",
+            [
+                "CI/CD",
+                "DevOps",
+                "Jenkins / Github Actions / Gitlab CI / Azure Devops / Teamcity / Octopus Deploy",
+            ],
+        ),
+        ("Bruno, Postman, Insomnia, or similar API tools.", ["Bruno / Postman / Insomnia"]),
+        ("Healthcare IT standards such as HL7 and FHIR.", ["HL7 / FHIR"]),
+        (
+            "Message queue technologies such as RabbitMQ, MSMQ, SQS, or ElasticMQ.",
+            ["Message queue / RabbitMQ / MSMQ / SQS / ElasticMQ"],
+        ),
+        (
+            "Experience building automated API and integration test suites",
+            ["API", "Integration Testing"],
+        ),
+        ("Experience with distributed architectures", ["Distributed Systems"]),
+        # Insomnia and Bruno are ordinary words: a skill only in a list beside another tool
+        ("We use Insomnia", []),
+        ("Insomnia kept me up at night", []),
+    ],
+)
+def test_names_a_real_posting_listed_are_read_as_skills(sentence: str, expected: list[str]) -> None:
+    assert extract_skill_terms(sentence) == expected

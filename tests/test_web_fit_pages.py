@@ -179,3 +179,34 @@ def test_a_list_with_mixed_evidence_shows_every_name(browser: Browser) -> None:
     assert html.escape(row.asked) in page and "Met by any one name listed." in page
     for part in row.listed:
         assert f"listed:</span> {html.escape(part.skill)}" in page
+
+
+def test_an_either_or_line_that_is_met_shows_the_other_names_as_alternatives(
+    browser: Browser,
+) -> None:
+    posting = "Dev\n\n## Requirements\n- C#\n- Cloud systems such as AWS, GCP, or Azure\n"
+    fit = fit_check.run(posting).data.fit
+    rows = [m for m in [*fit.required, *fit.nice_to_have] if m.listed and m.rating_status != "gap"]
+    spare = [p for m in rows for p in m.listed if p.status == "gap"]
+    assert spare, "the sample posting needs a met either/or line with a name it has no evidence for"
+    page = _page(browser.post("/fit", {"posting": posting}))
+    assert page.count("Not needed: the line asks for any one of the names.") == len(spare)
+    for part in spare:
+        assert f"listed:</span> {html.escape(part.skill)}" in page
+
+
+def test_an_either_or_line_with_no_evidence_for_any_name_keeps_every_name_as_a_gap(
+    browser: Browser,
+) -> None:
+    posting = "Dev\n\n## Requirements\n- C#\n- Experience with Frobnicator, Zorp or Quux\n"
+    page = _page(browser.post("/fit", {"posting": posting}))
+    assert "Not needed" not in page
+
+
+def test_skills_named_only_in_the_duties_are_shown_and_not_scored(browser: Browser) -> None:
+    posting = (
+        "Dev\n\n## Requirements\n- C#\n\nWhat You\u2019ll Do\n\n"
+        "    Build test frameworks in TypeScript.\n"
+    )
+    page = _page(browser.post("/fit", {"posting": posting}))
+    assert "Also named in the duties" in page and "TypeScript" in page

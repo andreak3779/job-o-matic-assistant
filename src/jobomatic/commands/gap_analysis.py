@@ -229,6 +229,14 @@ def _render_report(
         )
         for line in result.unscored_required:
             lines.append(f"- {line}")
+    if result.duty_skills:
+        lines.append("")
+        lines.append("### Also named in the duties")
+        lines.append(
+            "These skills are in no required or nice-to-have line, so the rating above does not "
+            "cover them. The role's daily work may still depend on them: "
+            + ", ".join(result.duty_skills)
+        )
     if result.low_confidence:
         lines.append("")
         lines.append("### Low-confidence result")

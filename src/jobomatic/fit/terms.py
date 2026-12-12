@@ -1229,6 +1229,8 @@ _FILLER_WORDS = frozenset(
 )
 # "Full-stack software development experience" frames the term in two words. "software" alone is
 # not filler, so only the pair is dropped, after the term itself has been taken out.
+_VENDOR_WORDS = r"(?:microsoft|ms)"
+_VENDOR_PREFIX_RE = re.compile(rf"{_VENDOR_WORDS}\s+(?=\S)")
 _FRAMING_PHRASE_RE = re.compile(
     r"(?<![a-z0-9-])software\s+(?:development|engineering)(?![a-z0-9-])"
 )
@@ -1255,6 +1257,44 @@ def reduce_to_terms(phrase: str) -> list[str] | None:
     if not (words or framed) or any(w not in _FILLER_WORDS for w in words):
         return None
     return terms
+
+
+def reduce_vendor_name(phrase: str) -> list[str] | None:
+    """The term of a piece that is only a vendor in front of a known name: "Microsoft .NET" gives
+    ``[".NET"]``. ``None`` when anything else is in the piece, so "Microsoft Teams" or a piece with
+    two terms stays as written."""
+    match = _VENDOR_PREFIX_RE.match(phrase.strip().lower())
+    if not match:
+        return None
+    rest = phrase.strip()[match.end() :].rstrip(" .")
+    terms = extract_skill_terms(rest)
+    if len(terms) == 1 and terms[0].lower() == rest.lower():
+        return terms
+    return reduce_to_terms(rest)
+
+
+_LANGUAGE_GROUPS = frozenset({"server-side language", "javascript family"})
+
+
+def terms_in_terms(phrase: str) -> list[str] | None:
+    """Both terms of a piece that is only "<term> in <term>": ".NET Framework in C#" gives
+    ``[".NET Framework", "C#"]``. The posting names the framework and the language, so each is
+    its own requirement. ``None`` for anything else (a third term, another word, no "in"), and
+    when the second term is not a programming language: "Docker in Azure" only says where Docker
+    runs, so it stays one line."""
+    terms = extract_skill_terms(phrase)
+    if len(terms) != 2 or any(" / " in term for term in terms):
+        return None
+    lower = phrase.lower().strip().rstrip(" .")
+    for first, second in (terms, terms[::-1]):
+        if _GROUP_OF.get(second.lower()) not in _LANGUAGE_GROUPS:
+            continue
+        if re.fullmatch(
+            rf"(?:{_VENDOR_WORDS}\s+)?{re.escape(first.lower())}\s+in\s+{re.escape(second.lower())}",
+            lower,
+        ):
+            return terms
+    return None
 
 
 # Words that offer a choice or an example instead of listing requirements. A sentence holding one
