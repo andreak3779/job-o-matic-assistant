@@ -450,6 +450,39 @@ class TestRenderFitTable:
         )
 
 
+def test_go_does_not_match_the_verb_goes():
+    """ "retrieved evidence goes into a prompt" is not evidence of the Go language."""
+    from jobomatic.fit.engine import _match_terms
+
+    assert not _match_terms(["go"], "retrieved evidence goes into a prompt")
+    assert _match_terms(["go"], "services written in go")
+    # other terms keep their plural ending
+    assert _match_terms(["microservice"], "built microservices")
+
+
+def test_a_project_that_says_goes_gives_no_go_evidence():
+    from jobomatic.fit.engine import _has_skill
+    from jobomatic.profile.model import Project
+    from tests.profile_fixtures import make_profile
+
+    project = Project(
+        name="Search tool",
+        description="Retrieved evidence goes into a prompt and a model writes a short answer.",
+        stack=["python"],
+        url="https://example.com/search",
+        skills_evidence=["retrieval-augmented generation"],
+    )
+    profile = make_profile(experience=[], portfolio_projects=[project], ats_keywords={})
+    assert _has_skill(profile, "go")[0] == "gap"
+    assert _has_skill(profile, "python")[0] == "portfolio"
+
+
+def test_go_and_golang_are_one_skill_in_both_directions():
+    """ "Golang" is the nickname of the Go language (go.dev FAQ), so either spelling finds both."""
+    assert "golang" in skill_match_terms("go")
+    assert "go" in skill_match_terms("golang")
+
+
 def test_match_terms_requires_whole_token():
     from jobomatic.fit.engine import _match_terms
 

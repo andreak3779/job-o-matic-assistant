@@ -18,6 +18,7 @@ from jobomatic.fit.terms import (
     NAME_SLASH,
     bare_prose_words,
     extract_skill_terms,
+    no_plural_terms,
     reduced_wordings,
     satisfied_by,
     some_of_members,
@@ -574,7 +575,8 @@ def _match_terms(terms: list[str], haystack: str) -> bool:
             continue
         searched = skill_links.without_longer_names(term, haystack)
         # Whole-token match: "rag" must not hit "storage", "ci" must not hit "Acme".
-        for found in re.finditer(rf"(?<![a-z0-9]){re.escape(term)}(?:e?s)?(?![a-z0-9])", searched):
+        plural = "" if term in no_plural_terms() else "(?:e?s)?"
+        for found in re.finditer(rf"(?<![a-z0-9]){re.escape(term)}{plural}(?![a-z0-9])", searched):
             before = searched[max(0, found.start() - _NEGATION_LOOKBACK) : found.start()]
             if not _NEGATED_RE.search(before):
                 return True
