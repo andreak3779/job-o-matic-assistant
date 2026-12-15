@@ -477,6 +477,60 @@ def test_a_project_that_says_goes_gives_no_go_evidence():
     assert _has_skill(profile, "python")[0] == "portfolio"
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "led the go live and go-to-market plan",
+        "go-live support for the migration",
+        "the prototype did not go to production",
+        "let's go with the plan",
+        "retrieved evidence goes into a prompt",
+    ],
+)
+def test_go_in_ordinary_prose_is_not_the_language(text: str):
+    from jobomatic.fit.engine import _match_terms
+
+    assert not _match_terms(["go"], text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "services in go.",
+        "built apis in go and python",
+        "python, go, sql",
+        "python go",
+        "go, python",
+        "built microservices using go",
+    ],
+)
+def test_go_named_as_a_language_still_counts(text: str):
+    from jobomatic.fit.engine import _match_terms
+
+    assert _match_terms(["go"], text)
+
+
+def test_a_project_with_go_in_its_stack_gives_go_evidence_but_go_live_does_not():
+    from jobomatic.fit.engine import _has_skill
+    from jobomatic.profile.model import Project
+    from tests.profile_fixtures import make_profile
+
+    def profile_with(description: str, stack: list[str]):
+        project = Project(
+            name="Tool",
+            description=description,
+            stack=stack,
+            url="https://example.com/tool",
+            skills_evidence=[],
+        )
+        return make_profile(experience=[], portfolio_projects=[project], ats_keywords={})
+
+    assert _has_skill(profile_with("A small tool.", ["python", "go"]), "go")[0] == "portfolio"
+    assert (
+        _has_skill(profile_with("Go-live support for a migration.", ["python"]), "go")[0] == "gap"
+    )
+
+
 def test_golang_does_not_match_the_bare_word_go():
     """ "go live" and "go-to-market" are not the Go language, so "Golang" must not find "go"."""
     from jobomatic.fit.engine import _match_terms
