@@ -1431,6 +1431,56 @@ def no_plural_terms() -> frozenset[str]:
     return terms
 
 
+# A word that is also the language ("go") counted in profile text only when its neighbours say so.
+# The profile text is lower-case by the time it is searched, so the capital letter the posting
+# parser relies on is gone; the neighbours stand in for it.
+_LANGUAGE_PREVIOUS_RE = re.compile(r"(?:^|[,;/|(:\n\u2022]\s*|\b(?:using|in|with|and|or|of)\s+)$")
+_LANGUAGE_NEXT_RE = re.compile(r"\s*(?:$|[,;/|).:\n\u2022])")
+
+
+def counts_as_term(term: str, text: str, start: int, end: int) -> bool:
+    """Whether the match of ``term`` at ``text[start:end]`` names the skill.
+
+    Any term but a list-only one ("go") always does. A list-only term counts only as a member of
+    a list of skills or after a word like "in" or "using", and only when what follows ends the
+    list or the phrase: "services in go.", "python, go, sql" and "python go" count; "go live",
+    "go-to-market" and "did not go to production" do not (the vocabulary notes that "go to
+    market" is not the language).
+    """
+    if term not in _LIST_ONLY:
+        return True
+    before, after = text[:start], text[end:]
+    previous_ok = bool(_LANGUAGE_PREVIOUS_RE.search(before)) or _ends_with_skill_term(before)
+    next_ok = (
+        bool(_LANGUAGE_NEXT_RE.match(after))
+        or _GO_LANGUAGE_AFTER_RE.match(after) is not None
+        or _starts_with_skill_term(after)
+    )
+    return previous_ok and next_ok
+
+
+def _is_list_only_word(word: str) -> bool:
+    return any(word == term or word in (term + "s", term + "es") for term in _LIST_ONLY)
+
+
+def _ends_with_skill_term(before: str) -> bool:
+    trimmed = before.rstrip()
+    if not trimmed:
+        return False
+    for found in _TERM_RE.finditer(trimmed[-40:]):
+        if found.end() == len(trimmed[-40:]) and not _is_list_only_word(found.group(0)):
+            return True
+    return False
+
+
+def _starts_with_skill_term(after: str) -> bool:
+    rest = re.sub(r"^\s+(?:(?:and|or)\s+)?", "", after)
+    if rest == after:
+        return False
+    found = _TERM_RE.match(rest)
+    return found is not None and not _is_list_only_word(found.group(0))
+
+
 @functools.lru_cache(maxsize=2)
 def _quality_list(key: str) -> frozenset[str]:
     raw = _vocabulary_data().get(key, [])
