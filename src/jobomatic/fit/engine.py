@@ -17,6 +17,7 @@ from jobomatic.fit.soft_requirements import LABELS, SoftRequirement, with_educat
 from jobomatic.fit.terms import (
     NAME_SLASH,
     bare_prose_words,
+    counts_as_term,
     extract_skill_terms,
     no_plural_terms,
     reduced_wordings,
@@ -469,9 +470,11 @@ def _has_skill_as_written(
 
     # Portfolio evidence
     for project in _showcase_first(profile.projects, worked_terms):
-        parts = [project.name, " ".join(project.stack), _built_only(project.description)]
+        # separators keep the end of a stack list from running into the next field, which a
+        # list-only term such as "go" needs to be read as a list member
+        parts = [project.name, ", ".join(project.stack), _built_only(project.description)]
         parts += [_built_only(line) for line in project.skills_evidence]
-        text = " ".join(parts).lower()
+        text = "; ".join(parts).lower()
         if _match_terms(worked_terms, text):
             return "portfolio", f"{project.name}: portfolio"
 
@@ -580,7 +583,9 @@ def _match_terms(terms: list[str], haystack: str) -> bool:
         plural = "" if term in no_plural_terms() else "(?:e?s)?"
         for found in re.finditer(rf"(?<![a-z0-9]){re.escape(term)}{plural}(?![a-z0-9])", searched):
             before = searched[max(0, found.start() - _NEGATION_LOOKBACK) : found.start()]
-            if not _NEGATED_RE.search(before):
+            if not _NEGATED_RE.search(before) and counts_as_term(
+                term, searched, found.start(), found.end()
+            ):
                 return True
     return False
 

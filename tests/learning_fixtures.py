@@ -7,6 +7,24 @@ from typing import Any
 
 from jobomatic.learning.model import Kind, LearningItem, Provider, SummarySource
 
+# The header texts of Pluralsight's history table, with the build text its page leaks after three
+# of them. Fictional courses and dates only: a real export is private and is never a fixture.
+_LEAK = (
+    " // @ts-expect-error TS(17004): Cannot use JSX unless the '--jsx' flag is provided..."
+    " Remove this comment to see the full error message"
+)
+NEW_HEADERS = [
+    "Achievement",
+    "Title" + _LEAK,
+    "Type",
+    "View Time",
+    "Progress",
+    "Duration" + _LEAK,
+    "Completion %" + _LEAK,
+    "Last Viewed" + _LEAK,
+    "Actions",
+]
+
 
 def row(
     title: str,
@@ -17,6 +35,46 @@ def row(
     when: str | None = "08-15-2026",
     href: str | None = None,
 ) -> str:
+    """One row of the history table as Pluralsight writes it now: no role attributes, 9 cells."""
+    href = href or f"/library/courses/{title.lower().replace(' ', '-')}"
+    date_cell = f'<time datetime="{when}">{when}</time>' if when else "-"
+    return (
+        '<tr class="pd-row x1">'
+        '<td class="a"></td>'
+        f'<td class="b"><a href="{href}">{title}</a></td>'
+        f'<td class="c"><a href="/course-player?clipId=1"><span>{entry_type}</span></a></td>'
+        '<td><time datetime="PT4200S">1h 10m</time></td>'
+        '<td><time datetime="PT3000S">50m</time></td>'
+        f'<td><time datetime="PT5400S">{duration}</time></td>'
+        f"<td>{percent}</td>"
+        f"<td>{date_cell}</td>"
+        "<td></td>"
+        "</tr>"
+    )
+
+
+def page(rows: list[str], *, headers: list[str] | None = None) -> str:
+    """A history page of at least ten rows, with its header row. ``headers=[]`` leaves it out."""
+    filler = [row(f"Filler course {n}") for n in range(max(0, 10 - len(rows)))]
+    texts = NEW_HEADERS if headers is None else headers
+    head = (
+        "<thead><tr>" + "".join(f'<th scope="col">{t}</th>' for t in texts) + "</tr></thead>"
+        if texts
+        else ""
+    )
+    return f"<html><body><table>{head}<tbody>{''.join(rows + filler)}</tbody></table></body></html>"
+
+
+def old_row(
+    title: str,
+    *,
+    entry_type: str = "Course",
+    duration: str = "1h 30m",
+    percent: str = "100.0%",
+    when: str | None = "08-15-2026",
+    href: str | None = None,
+) -> str:
+    """One row as Pluralsight wrote it before December 2026: role attributes, 8 cells."""
     href = href or f"/library/courses/{title.lower().replace(' ', '-')}"
     date_cell = f'<time datetime="{when}">{when}</time>' if when else "-"
     return (
@@ -33,8 +91,8 @@ def row(
     )
 
 
-def page(rows: list[str]) -> str:
-    filler = [row(f"Filler course {n}") for n in range(max(0, 10 - len(rows)))]
+def old_page(rows: list[str]) -> str:
+    filler = [old_row(f"Filler course {n}") for n in range(max(0, 10 - len(rows)))]
     return f"<html><body><table>{''.join(rows + filler)}</table></body></html>"
 
 

@@ -1,4 +1,4 @@
-# 0074 — A list header is not a skill, and what a posting names must reach the rating
+# 0075 — A list header is not a skill, and what a posting names must reach the rating
 
 **Status:** Accepted. Built. Related to [0021](0021-fit-rating-weights-core-requirements.md),
 [0052](0052-list-rows-claim-evidenced-names.md) and
