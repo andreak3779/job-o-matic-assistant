@@ -163,6 +163,41 @@ def test_new_items_get_topics_from_the_rules_and_unmatched_ones_are_reported() -
     assert plan.unclassified == ["pluralsight:zz"]
 
 
+def test_a_stored_item_with_no_topics_gets_them_when_a_rule_now_matches() -> None:
+    rules = TopicRules([TopicRule("Python 3", ("python",))])
+    stored = item("py", title="Python Basics", topics=[])
+    plan = plan_import(_batch(item("py", title="Python Basics", topics=[])), [stored], rules)
+    assert [c.fields[0].name for c in plan.changed] == ["topics"]
+    assert plan.merged[0].topics == ["Python 3"]
+
+
+def test_a_stored_item_keeps_the_topics_it_has_whatever_the_rules_say() -> None:
+    rules = TopicRules([TopicRule("Python 3", ("python",))])
+    stored = item("py", title="Python Basics", topics=["Hand Chosen"])
+    plan = plan_import(_batch(item("py", title="Python Basics", topics=[])), [stored], rules)
+    assert plan.changed == [] and plan.merged[0].topics == ["Hand Chosen"]
+
+
+def test_a_stored_item_no_rule_matches_stays_without_topics_and_is_not_changed() -> None:
+    rules = TopicRules([TopicRule("Python 3", ("python",))])
+    stored = item("zz", title="Quilting", topics=[])
+    plan = plan_import(_batch(item("zz", title="Quilting", topics=[])), [stored], rules)
+    assert plan.changed == [] and plan.unchanged == 1
+
+
+def test_the_default_rules_place_data_modeling_and_leader_titles(tmp_path: Path) -> None:
+    from jobomatic.learning.adapters.yaml_store import load_topic_rules
+
+    rules = load_topic_rules(tmp_path)  # a folder with no topics.yaml: the default rules
+    assert rules.classify("Data Modeling Core Concepts") == ["Data Modeling"]
+    assert rules.classify("Data Modeling for Modern Data Architectures") == ["Data Modeling"]
+    assert rules.classify("Think Like a Leader") == ["Leadership & Soft Skills"]
+    # earlier rules still win: Azure comes before data modeling
+    assert rules.classify("Azure Cosmos DB: Design and Implement Data Modeling") == [
+        "Microsoft Azure"
+    ]
+
+
 # -- totals ---------------------------------------------------------------------------------
 
 

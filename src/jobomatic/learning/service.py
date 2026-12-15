@@ -37,7 +37,9 @@ def plan_import(
 
     * An id not stored yet is new. Its topics come from the rules when the source gave none.
     * An id already stored keeps its completion date, its topics and any summary a person or an
-      LLM wrote. The provider may refresh the title, link, duration and parent.
+      LLM wrote. The provider may refresh the title, link, duration and parent. A stored item
+      with no topics gets them from the rules, so a rule added later reaches it on the next
+      import.
     * A stored item the batch no longer lists is reported as absent and kept.
     * One exception to "never by title": an incoming id that is not stored, and a stored item
       of the same provider and kind with the same title whose own id the batch does not
@@ -79,6 +81,8 @@ def plan_import(
                 unclassified.append(item.id)
             new.append(item)
             continue
+        if rules is not None and not current.topics and not incoming.topics:
+            incoming = incoming.model_copy(update={"topics": rules.classify(incoming.title)})
         updated, fields = _merge(current, incoming)
         if fields:
             changed.append(ItemChange(current.id, current.title, fields))
