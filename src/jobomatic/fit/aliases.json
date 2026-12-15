@@ -27,7 +27,6 @@
     "message queues": ["rabbitmq", "service bus"]
   },
   "aliases": {
-    "go": ["golang"],
     "soa": ["service-oriented architecture", "service oriented architecture"],
     "claudecode": ["claude code"],
     "windows communication foundation": ["wcf"],
