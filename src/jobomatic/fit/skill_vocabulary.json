@@ -60,6 +60,8 @@
   "caps_only_quiet": {"rest": "REST API", "iam": "AWS IAM", "sca": "software composition analysis"},
   "list_only_description": "Terms that are also ordinary English words and count as a skill only when written with a capital first letter, directly next to another vocabulary term in a list ('Java, Go, GraphQL', 'Go or Rust'). 'Go' alone, or 'go to market', is not the language. Every term must also be in 'terms'.",
   "list_only": ["go"],
+  "no_plural_forms_description": "Terms whose plural-looking form is a different, common English word, so the profile matcher must not add 's' or 'es' to them: 'go' must not find 'goes' ('retrieved evidence goes into a prompt' is not Go). Every term must also be in 'terms'.",
+  "no_plural_forms": ["go"],
   "kind_nouns_description": "Terms that name a KIND of tool and, written right after a more specific term, add nothing: 'OAuth authentication' asks for OAuth, not OAuth and authentication. On their own they still count ('Experience with authentication'). Every term must also be in 'terms'.",
   "kind_nouns": ["authentication", "authorization"],
   "or_other_description": "'or other <kind>' after a tool of an alternatives group means any tool of that group meets the requirement: 'AWS, or other cloud platforms' is scored as 'AWS / Azure / GCP / Google Cloud'. Each key is a group name from 'alternative_groups'; each value lists the phrases that name that kind of tool. Keep to phrases that name the whole group: not 'languages' or 'frameworks'.",
