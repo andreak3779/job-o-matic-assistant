@@ -1,10 +1,12 @@
-"""The Pluralsight import page: choose the file, see the dry run, then apply (ADR 0025).
+"""The Pluralsight import page: choose a file or paste the table, see the dry run, then apply
+(ADRs 0025 and 0074).
 
 The screen form of ``learning_import`` and the ``pluralsight-updater`` skill. A dry run saves
 nothing. **Apply** is not on the page until a dry run with something to save is on screen, and it
-carries only the id of the held upload, never a path. The page reads the import file from the
-browser import page or a saved history page, as the command does; it does not parse a pasted table
-(the standalone page is the only place that does).
+carries only the id of the held upload, never a path. The page reads an import file, a saved
+history page, or a history table pasted into its box. All three go to the same command and so the
+same reader as the command line; the page has no parser of its own and no script (the page's
+content policy allows none).
 """
 
 from __future__ import annotations
@@ -49,9 +51,14 @@ def register(app: Flask) -> None:
     def pluralsight_preview():  # type: ignore[no-untyped-def]
         sent = request.files.get("export")
         raw = sent.read() if sent is not None else b""
+        if not raw.strip():  # no file chosen: the pasted table, if there is one
+            raw = request.form.get("pasted", "").encode("utf-8")
         if not raw.strip():
             page = render_template(
-                "pluralsight.html", preview=None, saved=None, problem="Choose a file first."
+                "pluralsight.html",
+                preview=None,
+                saved=None,
+                problem="Choose a file or paste the table first.",
             )
             return page, 400
         try:
@@ -84,7 +91,7 @@ def register(app: Flask) -> None:
                 "pluralsight.html",
                 preview=None,
                 saved=None,
-                problem="That preview has expired. Choose the file again to see what would change.",
+                problem="That preview has expired. Choose the file or paste the table again to see what would change.",
             )
             return page, 400
         return render_template(

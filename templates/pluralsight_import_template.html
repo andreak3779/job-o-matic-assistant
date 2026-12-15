@@ -80,7 +80,7 @@
 
   <section>
     <h2>1. Paste Pluralsight course history HTML</h2>
-    <textarea id="paste" aria-label="Pluralsight course history HTML" placeholder="Paste the table HTML here (copy the &lt;table role=&quot;grid&quot;&gt; element from the browser dev tools, or the whole saved page)…" spellcheck="false"></textarea>
+    <textarea id="paste" aria-label="Pluralsight course history HTML" placeholder="Paste the table HTML here (copy the &lt;table&gt; element from the browser dev tools, or the whole saved page)…" spellcheck="false"></textarea>
     <div class="row">
       <button id="parseBtn">Parse</button>
       <label class="btn secondary" for="htmlFile">Or open .html file…</label>
@@ -130,8 +130,9 @@
 
 <script>
 // Mirrors the importer's Pluralsight reader (src/jobomatic/learning/adapters/pluralsight_html.py):
-// same column layout and the same structure checks. The import file format is read by
-// pluralsight_json.py; change FORMAT or VERSION in both places together.
+// same column layout and the same structure checks (ADR 0074). The import file format is read by
+// pluralsight_json.py; tests/test_pluralsight_page.py fails if FORMAT, VERSION or HEADER_PREFIXES
+// here differ from the reader's.
 // The browser reports the file's own modification time, so this never goes stale by hand.
 (() => {
   const el = document.getElementById("lastModified");
@@ -145,6 +146,9 @@ const FORMAT = "jobomatic-pluralsight-history";
 const VERSION = 1;
 const MONTHS = ["", "Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const MIN_STRUCTURAL_ROWS = 10;
+const MIN_CELLS = 8;
+// What the header of each column used starts with (the page leaks build text after the name).
+const HEADER_PREFIXES = {1: "Title", 2: "Type", 5: "Duration", 6: "Completion", 7: "Last Viewed"};
 let parsed = [];
 let existingNames = null;
 
@@ -186,16 +190,26 @@ function timingProfile(type, duration) {
   return (+h + +m / 60) > 1 ? "Full Course" : "Short Course";
 }
 
+// The row's own <td> cells, whatever attributes the page gives them.
+function cellsOf(row) { return [...row.children].filter(c => c.tagName === "TD"); }
+
 function parseHtml(html) {
   // A bare <tr> fragment would be dropped by the HTML parser; wrap it.
   if (!/<table[\s>]/i.test(html)) html = "<table>" + html + "</table>";
   const doc = new DOMParser().parseFromString(html, "text/html");
-  const rows = [...doc.querySelectorAll('tr[role="row"]')];
-  const dataRows = rows.filter(r => r.querySelectorAll('td[role="gridcell"]').length >= 8);
+  const rows = [...doc.querySelectorAll("tr")];
+  const dataRows = rows.filter(r => cellsOf(r).length >= MIN_CELLS);
   const errors = [];
-  if (!rows.length) errors.push("No <tr role='row'> elements found — table structure is missing.");
+  if (!rows.length) errors.push("No <tr> elements found — table structure is missing.");
   if (dataRows.length < MIN_STRUCTURAL_ROWS)
-    errors.push(`Only ${dataRows.length} rows with 8+ gridcell columns (expected ${MIN_STRUCTURAL_ROWS}+). Possible format change or filtered export.`);
+    errors.push(`Only ${dataRows.length} rows with ${MIN_CELLS}+ cells (expected ${MIN_STRUCTURAL_ROWS}+). Possible format change or filtered export.`);
+  const headers = [...doc.querySelectorAll("thead th")].map(th => th.textContent.replace(/\s+/g, " ").trim());
+  if (headers.length >= MIN_CELLS)
+    for (const [pos, expected] of Object.entries(HEADER_PREFIXES)) {
+      const found = headers[+pos] || "";
+      if (!found.toLowerCase().startsWith(expected.toLowerCase()))
+        errors.push(`Column ${+pos + 1} should be '${expected}' but the page calls it '${found.slice(0, 30)}' — the columns may have moved.`);
+    }
   if (![...doc.querySelectorAll("span")].some(s => ["Course", "Lab"].includes(s.textContent.trim())))
     errors.push("No <span>Course</span> or <span>Lab</span> — type column may have changed.");
   if (![...doc.querySelectorAll("time")].some(t => /^\d{2}-\d{2}-\d{4}$/.test(t.getAttribute("datetime") || "")))
@@ -204,7 +218,7 @@ function parseHtml(html) {
 
   const out = []; let skipped = 0;
   for (const row of dataRows) {
-    const cells = row.querySelectorAll('td[role="gridcell"]');
+    const cells = cellsOf(row);
     const link = cells[1].querySelector("a");
     const name = link ? link.textContent.replace(/\s+/g, " ").trim() : "";
     if (!name) { skipped++; continue; }
@@ -286,7 +300,7 @@ function doParse(html) {
     if (!html.trim()) throw new Error("Nothing to parse — paste the HTML first.");
     const { entries, skipped } = parseHtml(html);
     parsed = entries; lastSkipped = skipped;
-    msg.className = "msg ok"; msg.textContent = `✓ Parsed ${entries.length} entries.`;
+    msg.className = "msg ok"; msg.textContent = `✓ Parsed ${entries.length} entries. Dates come from the page's Last Viewed column.`;
     $("results").hidden = false; showStats(skipped); render();
   } catch (err) {
     parsed = []; $("results").hidden = true;

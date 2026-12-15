@@ -1,6 +1,9 @@
 # 0025 — Simple web UI: standalone pages and a local web UI for the MCP tools, in the job-o-matic look
 
-**Status:** Accepted. Built; see "As built".
+**Status:** Accepted. Built; see "As built". Amended by
+[0074](0074-pluralsight-history-read-by-position-and-header.md): the web Pluralsight page now also
+reads a pasted table, through the Python reader (the line below about the standalone page being the
+only place that parses a paste no longer holds).
 The Pluralsight import page
 ([`templates/pluralsight_import_template.html`](../../templates/pluralsight_import_template.html))
 worked before this record but did not use the brand.
