@@ -477,10 +477,12 @@ def test_a_project_that_says_goes_gives_no_go_evidence():
     assert _has_skill(profile, "python")[0] == "portfolio"
 
 
-def test_go_and_golang_are_one_skill_in_both_directions():
-    """ "Golang" is the nickname of the Go language (go.dev FAQ), so either spelling finds both."""
-    assert "golang" in skill_match_terms("go")
-    assert "go" in skill_match_terms("golang")
+def test_golang_does_not_match_the_bare_word_go():
+    """ "go live" and "go-to-market" are not the Go language, so "Golang" must not find "go"."""
+    from jobomatic.fit.engine import _match_terms
+
+    assert skill_match_terms("golang") == ["golang"]
+    assert not _match_terms(skill_match_terms("golang"), "led the go live and go-to-market plan")
 
 
 def test_match_terms_requires_whole_token():
