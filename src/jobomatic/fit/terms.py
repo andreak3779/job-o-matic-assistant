@@ -1481,6 +1481,20 @@ def bare_prose_words() -> frozenset[str]:
     return frozenset(w.strip().lower() for w in raw)
 
 
+@functools.lru_cache(maxsize=1)
+def no_plural_terms() -> frozenset[str]:
+    """Terms that never take a plural ending when matched in the profile: "go" must not find "goes"."""
+    raw = _vocabulary_data().get("no_plural_forms", [])
+    if not isinstance(raw, list) or not all(isinstance(w, str) and w.strip() for w in raw):
+        raise ValueError(
+            "skill_vocabulary.json 'no_plural_forms' must be a list of non-empty strings"
+        )
+    terms = frozenset(w.strip().lower() for w in raw)
+    for term in sorted(terms - set(load_vocabulary())):
+        raise ValueError(f"no_plural_forms term {term!r} is not in 'terms'")
+    return terms
+
+
 @functools.lru_cache(maxsize=2)
 def _quality_list(key: str) -> frozenset[str]:
     raw = _vocabulary_data().get(key, [])

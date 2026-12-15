@@ -704,6 +704,13 @@ def test_a_list_only_term_unknown_to_the_vocabulary_fails_loudly(tmp_path: Path)
         load_list_only(path)
 
 
+def test_no_plural_forms_holds_go_and_every_entry_is_a_known_term():
+    from jobomatic.fit.terms import load_vocabulary, no_plural_terms
+
+    assert "go" in no_plural_terms()
+    assert no_plural_terms() <= set(load_vocabulary())
+
+
 # ── "Solid understanding of…" is an adjective, not the SOLID principles ──
 
 
