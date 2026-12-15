@@ -1993,3 +1993,231 @@ def test_an_optional_line_about_code_quality_adds_no_skill() -> None:
 def test_a_describing_word_split_off_a_requirement_is_not_a_skill() -> None:
     parsed = parse_jd("# Developer\n\n## Requirements\n- Scalable, reliable microservices\n")
     assert [s.lower() for s in parsed.required_for_rating] == ["microservices"]
+
+
+_LEAD_IN_POSTING = (
+    "Dev\n\n## Requirements\n"
+    "    Experience with the following technologies:\n"
+    "    Microsoft .NET/.NET Framework in C#.\n"
+    "    SQL Server, MongoDB, and Redis.\n"
+)
+
+
+def test_a_line_that_only_introduces_a_list_is_not_a_requirement() -> None:
+    required = [item.lower() for item in parse_jd(_LEAD_IN_POSTING).required]
+    assert not any("following" in item for item in required)
+    assert required[:3] == [".net", ".net framework", "c#"]
+
+
+def test_a_lead_in_line_does_not_use_up_a_core_slot() -> None:
+    text = (
+        "Dev\n\n## Requirements\n- Experience with the following technologies:\n"
+        "- C#\n- Azure\n- SQL Server\n- Docker\n- Redis\n- Kubernetes\n"
+    )
+    assert "redis" in parse_jd(text).core_skills
+    assert "kubernetes" not in parse_jd(text).core_skills
+
+
+@pytest.mark.parametrize(
+    ("line", "names"),
+    [
+        ("Microsoft .NET", [".net"]),
+        (".NET Framework in C#", [".net framework", "c#"]),
+        ("Microsoft .NET/.NET Framework in C#", [".net", ".net framework", "c#"]),
+    ],
+)
+def test_a_vendor_name_or_a_framework_in_a_language_is_read_as_its_skills(
+    line: str, names: list[str]
+) -> None:
+    parsed = parse_jd(f"Dev\n\n## Requirements\n- {line}\n- Docker\n")
+    assert [item.lower() for item in parsed.required][: len(names)] == names
+
+
+def test_a_list_after_dont_need_to_check_every_box_is_nice_to_have() -> None:
+    text = (
+        "Dev\n\n## Requirements\n- C#\n\nWhat Makes You a Great Fit\n\n"
+        "You don\u2019t need to check every box \u2014 but this role will feel energizing if you "
+        "have:\n\n    Experience with Docker.\n    Experience with Redis.\n"
+    )
+    parsed = parse_jd(text)
+    assert parsed.required == ["C#"]
+    assert parsed.nice_to_have == ["Docker", "Redis"]
+
+
+def test_a_list_after_a_plain_great_fit_heading_stays_required() -> None:
+    text = "Dev\n\nWhat makes you a great fit\n\n    Experience with Redis.\n    C#\n"
+    assert parse_jd(text).nice_to_have == []
+
+
+_DUTIES_POSTING = (
+    "Dev\n\n## Requirements\n- C#\n\nWhat You\u2019ll Spend Your Time Doing\n\n"
+    "    Build test frameworks using C#, TypeScript and Playwright.\n"
+    "    Work in an Agile team.\n\nPerks\n\n    Free snacks near Kubernetes events.\n"
+)
+
+
+def test_skills_named_only_in_the_duties_are_listed_and_not_scored() -> None:
+    parsed = parse_jd(_DUTIES_POSTING)
+    assert set(parsed.duty_skills) == {"TypeScript", "Playwright", "Agile"}
+    assert parsed.required == ["C#"]
+    assert "TypeScript" not in parsed.nice_to_have
+
+
+@pytest.mark.parametrize(
+    "intro",
+    [
+        "You do not need to have all of these, but we expect the following:",
+        "You don't need to meet every requirement, but we expect:",
+    ],
+)
+def test_a_list_after_an_intro_that_is_not_about_boxes_stays_required(intro: str) -> None:
+    text = f"Dev\n\n## Requirements\n{intro}\n- C#\n- Azure\n- SQL Server\n"
+    parsed = parse_jd(text)
+    assert parsed.required == ["C#", "Azure", "SQL Server"]
+    assert parsed.nice_to_have == []
+
+
+def test_a_colon_line_naming_an_unknown_tool_stays_a_visible_row() -> None:
+    parsed = parse_jd("Dev\n\n## Requirements\n- C#\n- Experience with Frobnicator:\n- Docker\n")
+    assert parsed.required == ["C#", "Experience with Frobnicator", "Docker"]
+
+
+def test_a_bare_experience_with_colon_line_is_still_a_header() -> None:
+    parsed = parse_jd("Dev\n\n## Requirements\n- Experience with:\n- C#\n- Docker\n")
+    assert parsed.unscored_required == ()
+    assert parsed.required == ["C#", "Docker"]
+
+
+def test_a_box_lead_in_that_also_says_required_does_not_demote_the_list() -> None:
+    text = (
+        "Dev\n\n## Requirements\nYou don't need to check every box, but we require:\n"
+        "- C#\n- Azure\n- SQL Server\n"
+    )
+    parsed = parse_jd(text)
+    assert parsed.required == ["C#", "Azure", "SQL Server"]
+    assert parsed.nice_to_have == []
+
+
+@pytest.mark.parametrize(
+    "line", ["Experience with Frobnicator for:", "Experience with Frobnicator and:"]
+)
+def test_a_colon_line_ending_in_a_preposition_is_not_dropped_as_a_header(line: str) -> None:
+    parsed = parse_jd(f"Dev\n\n## Requirements\n- C#\n- {line}\n- Docker\n")
+    assert len(parsed.required) == 3
+
+
+@pytest.mark.parametrize(
+    "line", ["Strong communication skills for:", "Must be legally able to work in:"]
+)
+def test_a_colon_line_that_is_a_soft_requirement_is_still_listed(line: str) -> None:
+    parsed = parse_jd(f"Dev\n\n## Requirements\n- C#\n- {line}\n- Docker\n")
+    assert [s.line for s in parsed.soft_requirements] == [line]
+
+
+@pytest.mark.parametrize(
+    ("line", "names"),
+    [("Docker in Azure", ["Docker", "Azure"]), ("Python in Django", ["Python", "Django"])],
+)
+def test_a_term_in_a_non_language_is_not_split_by_the_in_rule(line: str, names: list[str]) -> None:
+    from jobomatic.fit.terms import terms_in_terms
+
+    assert terms_in_terms(line) is None
+
+
+_DUTIES_HEAD = "Dev\n\n## Requirements\n- C#\n\nResponsibilities\n"
+
+
+def test_a_wrapped_duty_bullet_does_not_end_the_duties_list() -> None:
+    text = (
+        _DUTIES_HEAD
+        + "- Design and build services\nusing C#\n- Maintain Docker images\n- Work with Kafka\n"
+    )
+    assert set(parse_jd(text).duty_skills) == {"Docker", "Kafka"}
+
+
+@pytest.mark.parametrize("heading", ["Why join us?", "What you\u2019ll bring!"])
+def test_a_question_heading_ends_the_duties_list(heading: str) -> None:
+    text = (
+        _DUTIES_HEAD
+        + f"- Maintain Docker images\n\n{heading}\n- Pluralsight, Azure certification budget\n"
+    )
+    assert parse_jd(text).duty_skills == ("Docker",)
+
+
+def test_an_indented_heading_ends_the_duties_list() -> None:
+    text = (
+        _DUTIES_HEAD
+        + "- Maintain Docker images\n\n  Benefits\n- Free Azure and Pluralsight access\n"
+    )
+    assert parse_jd(text).duty_skills == ("Docker",)
+
+
+def test_indented_skill_names_under_a_duties_heading_are_not_headings() -> None:
+    text = _DUTIES_HEAD + "\n    Docker\n    Kafka\n"
+    assert set(parse_jd(text).duty_skills) == {"Docker", "Kafka"}
+
+
+@pytest.mark.parametrize("line", ["SQL in Python", "Kubernetes in Java", "Docker in Python"])
+def test_a_tool_or_data_store_in_a_language_is_not_split(line: str) -> None:
+    from jobomatic.fit.terms import terms_in_terms
+
+    assert terms_in_terms(line) is None
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["Experience with Frobnicator and the tools listed below:", "Certifications such as CISSP:"],
+)
+def test_a_colon_line_with_an_unknown_name_is_still_visible(line: str) -> None:
+    parsed = parse_jd(f"Dev\n\n## Requirements\n- C#\n- {line}\n- Docker\n")
+    shown = [
+        *parsed.required,
+        *parsed.unscored_required,
+        *(s.line for s in parsed.soft_requirements),
+    ]
+    assert any(line.rstrip(":") in entry.rstrip(":") for entry in shown)
+
+
+@pytest.mark.parametrize("line", ["Skills include:", "Experience with the following technologies:"])
+def test_a_bare_list_header_is_still_dropped(line: str) -> None:
+    parsed = parse_jd(f"Dev\n\n## Requirements\n- C#\n- {line}\n- Docker\n")
+    assert parsed.required == ["C#", "Docker"] and parsed.unscored_required == ()
+
+
+def test_a_years_figure_on_a_dropped_header_line_is_still_listed() -> None:
+    text = (
+        "Dev\n\n## Requirements\n- 5+ years of experience with the following technologies:\n- C#\n"
+    )
+    parsed = parse_jd(text)
+    assert [s.kind for s in parsed.soft_requirements] == ["years"]
+    assert parsed.required == ["C#"]
+
+
+def test_plain_prose_between_duty_bullets_does_not_end_the_duties_list() -> None:
+    text = (
+        "Dev\n\n## Responsibilities\n- Work with Kafka\n"
+        "Collaborate with the team on delivery and quality\n- Work with Redis\n- Rust services\n"
+    )
+    assert set(parse_jd(text).duty_skills) == {"Kafka", "Redis", "Rust"}
+
+
+@pytest.mark.parametrize("line", ["Python in Java", "Java in C#"])
+def test_one_language_in_another_is_not_split_into_two_requirements(line: str) -> None:
+    from jobomatic.fit.terms import terms_in_terms
+
+    assert terms_in_terms(line) is None
+
+
+def test_a_box_line_that_only_says_to_apply_does_not_demote_what_follows() -> None:
+    text = (
+        "Dev\n\n## Requirements\n- C#\nYou do not need to check every box to apply:\n"
+        "- 3+ years of .NET\n- Azure\n"
+    )
+    parsed = parse_jd(text)
+    assert parsed.nice_to_have == []
+    assert ".NET" in parsed.required
+
+
+def test_an_including_the_following_tail_is_not_a_skill() -> None:
+    text = "Dev\n\n## Requirements\n- 5+ years of experience with C#, including the following:\n- Azure\n"
+    assert parse_jd(text).required == ["C#", "Azure"]

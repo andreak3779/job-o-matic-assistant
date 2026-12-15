@@ -36,9 +36,13 @@
         <td><span aria-hidden="true">{{ status_words[m.rating_status][0] }}</span> {{ status_words[m.rating_status][1] }}</td>
         <td>{% if m.members %}One requirement: met by two or more in production.{% elif m.listed %}Met by any one name listed.{% else %}{{ m.evidence }}{% endif %}</td></tr>
       {% for part in m.members or m.listed %}
+      {# an either/or line is met by one name: the others are alternatives, not gaps #}
+      {% set spare = m.listed and not m.members and part.status == "gap" and m.rating_status != "gap" %}
       <tr><th scope="row"><span class="sub">listed:</span> {{ part.skill }}</th>
-        <td><span aria-hidden="true">{{ status_words[part.status][0] }}</span> {{ status_words[part.status][1] }}</td>
-        <td>{{ part.evidence }}</td></tr>
+        {% if spare %}<td><span aria-hidden="true">–</span> Alternative</td>
+        <td>Not needed: the line asks for any one of the names.</td></tr>
+        {% else %}<td><span aria-hidden="true">{{ status_words[part.status][0] }}</span> {{ status_words[part.status][1] }}</td>
+        <td>{{ part.evidence }}</td></tr>{% endif %}
       {% endfor %}
     {% endfor %}</tbody>
   </table></div>
@@ -46,6 +50,7 @@
   {% endfor %}
 
   {% if d.fit.unscored_required %}<h3>Required lines not scored</h3><ul>{% for x in d.fit.unscored_required %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+  {% if d.fit.duty_skills %}<h3>Also named in the duties</h3><p class="sub">In no requirement, so not scored: {{ d.fit.duty_skills|join(", ") }}.</p>{% endif %}
   {% if d.fit.terms_to_confirm %}<h3>Words to confirm</h3><ul>{% for word, line in d.fit.terms_to_confirm %}<li><strong>{{ word }}</strong>: {{ line }}</li>{% endfor %}</ul>{% endif %}
   {% if d.fit.possible_typos %}<h3>Possible typos in the posting</h3><ul>{% for word, term, line in d.fit.possible_typos %}<li><strong>{{ word }}</strong> may be {{ term }}: {{ line }}</li>{% endfor %}</ul>{% endif %}
   {% if d.fit.unknown_names %}<h3>Names to check</h3><p class="sub">Named as examples but not in the skill list, so not scored.</p><ul>{% for name, line in d.fit.unknown_names %}<li><strong>{{ name }}</strong>: {{ line }}</li>{% endfor %}</ul>{% endif %}

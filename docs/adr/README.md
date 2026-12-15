@@ -88,3 +88,4 @@ status below says so.
 | [0072](0072-general-resumes-come-as-docx-and-pdf.md) | General resumes and letters come as a DOCX and a PDF | Accepted |
 | [0073](0073-code-quality-wording-is-not-a-skill.md) | Wording about code quality is not a skill | Accepted |
 | [0074](0074-pluralsight-history-read-by-position-and-header.md) | The Pluralsight history page is read by position and header; the web page reads a pasted table | Accepted; amends [0025](0025-simple-web-ui.md) |
+| [0075](0075-list-headers-and-vendor-names.md) | A list header is not a skill, and what a posting names must reach the rating | Accepted |
