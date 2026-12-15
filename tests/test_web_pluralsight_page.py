@@ -1,4 +1,5 @@
-"""The Pluralsight import page of the local web UI (ADR 0025): choose, see the dry run, then apply."""
+"""The Pluralsight import page of the local web UI (ADRs 0025, 0074): choose a file or paste the
+table, see the dry run, then apply."""
 
 from __future__ import annotations
 
@@ -11,6 +12,8 @@ pytest.importorskip("flask")
 
 from jobomatic import bootstrap, paths  # noqa: E402
 from jobomatic.learning.adapters import pluralsight_json  # noqa: E402
+from tests.learning_fixtures import page as history_page  # noqa: E402
+from tests.learning_fixtures import row as history_row  # noqa: E402
 from tests.web_support import BASE, Browser, signed_in  # noqa: E402
 
 
@@ -149,7 +152,7 @@ def test_broken_json_is_a_message_not_a_trace(browser: Browser) -> None:
 
 def test_no_file_and_a_binary_file_are_refused_with_a_message(browser: Browser) -> None:
     empty = _upload(browser, b"")
-    assert empty.status_code == 400 and "Choose a file first." in _page(empty)
+    assert empty.status_code == 400 and "Choose a file or paste the table first." in _page(empty)
     binary = _upload(browser, bytes(range(128, 256)) * 4, "x.html")
     assert binary.status_code == 400 and "not text" in _page(binary)
 
@@ -191,3 +194,103 @@ def test_a_saved_history_page_is_accepted_like_the_command_accepts_it(browser: B
     # Not an import file and not a Pluralsight table: the reader says so in words.
     page = _page(_upload(browser, b"<html><body><table></table></body></html>", "saved.html"))
     assert "Traceback" not in page and 'name="upload_id"' not in page
+
+
+# -- the details, the step menu and the paste box (ADR 0074) ----------------------------------
+
+
+def _paste(browser: Browser, text: str):  # type: ignore[no-untyped-def]
+    return browser.post("/pluralsight/preview", {"pasted": text})
+
+
+PASTED = history_page(
+    [history_row("Pasted Course One", when="11-02-2026"), history_row("Pasted Course Two")]
+)
+
+
+def test_the_details_come_first_then_the_steps_then_the_file_choice(browser: Browser) -> None:
+    page = _page(browser.get("/pluralsight"))
+    heading, details, steps, file_choice = (
+        page.index("<h1>Pluralsight History Import</h1>"),
+        page.index("What this page does"),
+        page.index("Step by step"),
+        page.index('type="file"'),
+    )
+    assert heading < details < steps < file_choice
+    assert '<aside class="panel steps"' in page
+    assert "Last Viewed" in page
+
+
+def test_the_paste_box_has_a_label_and_the_form_token(browser: Browser) -> None:
+    page = _page(browser.get("/pluralsight"))
+    paste_form = page.split('<form method="post" action="/pluralsight/preview">')[1].split(
+        "</form>"
+    )[0]
+    assert "multipart" not in paste_form
+    assert '<label for="pasted">' in page and 'id="pasted" name="pasted"' in page
+    assert page.count('name="csrf"') == 2  # the paste form and the file form
+
+
+def test_a_pasted_table_is_read_by_the_same_reader_and_shows_a_dry_run(browser: Browser) -> None:
+    before = _stored_titles()
+    reply = _paste(browser, PASTED)
+    page = _page(reply)
+    assert reply.status_code == 200
+    assert "Pasted Course One" in page and "Pasted Course Two" in page
+    assert "Last Viewed" in page  # the reader's note about the date column
+    assert 'name="upload_id"' in page and ">Apply</button>" in page
+    assert _stored_titles() == before
+
+
+def test_a_pasted_table_can_be_applied_and_the_page_is_kept(browser: Browser) -> None:
+    page = _page(_paste(browser, PASTED))
+    upload_id = page.split('name="upload_id" value="')[1].split('"')[0]
+    reply = browser.post("/pluralsight/apply", {"upload_id": upload_id})
+    assert reply.status_code == 200 and "new item(s) saved" in _page(reply)
+    assert {"Pasted Course One", "Pasted Course Two"} <= _stored_titles()
+    assert [f.suffix for f in _kept_files()] == [".html"]
+
+
+def test_a_chosen_file_wins_over_pasted_text(browser: Browser) -> None:
+    reply = browser.post(
+        "/pluralsight/preview",
+        {"pasted": PASTED, "export": (io.BytesIO(_export(*NEW)), "history.json")},
+        content_type="multipart/form-data",
+    )
+    page = _page(reply)
+    assert "Brand New Course One" in page and "Pasted Course One" not in page
+
+
+def test_nothing_chosen_and_nothing_pasted_is_a_message(browser: Browser) -> None:
+    for blank in ("", "   \n  "):
+        reply = _paste(browser, blank)
+        assert reply.status_code == 400 and "Choose a file or paste the table first." in _page(
+            reply
+        )
+
+
+def test_something_pasted_that_is_not_a_history_table_is_a_message_not_a_trace(
+    browser: Browser,
+) -> None:
+    page = _page(_paste(browser, "just some words, not a table"))
+    assert "Traceback" not in page and 'name="upload_id"' not in page
+    assert 'role="alert"' in page
+
+
+def test_a_paste_over_five_hundred_kilobytes_is_accepted(browser: Browser) -> None:
+    """A whole history table is over the 500 kB Werkzeug allows for one multipart field, so the
+    paste form must stay a plain (URL-encoded) form, which has no such limit (ADR 0074)."""
+    big = PASTED.replace("<body>", "<body><!-- " + "x" * 700_000 + " -->", 1)
+    reply = _paste(browser, big)
+    assert reply.status_code == 200 and "Pasted Course One" in _page(reply)
+
+
+def test_a_paste_over_the_request_limit_is_refused_with_a_page(browser: Browser) -> None:
+    reply = _paste(browser, "x" * (2 * 1024 * 1024 + 1024))
+    assert reply.status_code == 413 and "Too large" in _page(reply)
+
+
+def test_a_pasted_title_with_markup_is_shown_as_text(browser: Browser) -> None:
+    risky = history_page([history_row("&lt;script&gt;alert(1)&lt;/script&gt; Course")])
+    page = _page(_paste(browser, risky))
+    assert "<script>alert(1)" not in page

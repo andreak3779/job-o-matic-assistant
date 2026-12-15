@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from jobomatic.learning.adapters import pluralsight_json
+from jobomatic.learning.adapters import pluralsight_html, pluralsight_json
 
 PAGE = Path(__file__).resolve().parents[1] / "templates" / "pluralsight_import_template.html"
 
@@ -26,6 +26,20 @@ def test_the_page_writes_the_format_the_reader_accepts() -> None:
 
 def test_the_page_writes_the_version_the_reader_accepts() -> None:
     assert int(_constant("VERSION")) == pluralsight_json.VERSION
+
+
+def test_the_page_checks_the_same_column_headers_as_the_reader() -> None:
+    match = re.search(r"const HEADER_PREFIXES = \{([^}]*)\};", PAGE.read_text(encoding="utf-8"))
+    assert match, "the page has no `const HEADER_PREFIXES`"
+    on_page = {int(k): v for k, v in re.findall(r'(\d+):\s*"([^"]*)"', match.group(1))}
+    assert on_page == pluralsight_html.HEADER_PREFIXES
+
+
+def test_the_page_finds_rows_without_role_attributes() -> None:
+    """Pluralsight's history table no longer carries role="row" or role="gridcell" (ADR 0074)."""
+    html = PAGE.read_text(encoding="utf-8")
+    assert "gridcell" not in html
+    assert 'role="row"' not in html and "role='row'" not in html
 
 
 def test_the_file_the_page_describes_is_one_the_reader_reads(tmp_path: Path) -> None:
