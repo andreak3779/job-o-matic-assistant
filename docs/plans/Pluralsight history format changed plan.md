@@ -10,9 +10,9 @@
 ### Follow the coding standards in job-o-matic-assistant
 ## Result: An implementation for the changes
 ## overview 
-recently pluralsight has changed the format of their history page which means the pluralsight course history import code no longer works This a sample of the new format @/home/andreak/Downloads/pluralsight_historyDec15.html  
+recently pluralsight has changed the format of their history page which means the pluralsight course history import code no longer works This a sample of the new format @~/Downloads/pluralsight_historyDec15.html  
 
 To do:
 1. can you compare the changed and create plan to implement these changes
-2.  Can you add the pluralsight import template file:///home/andreak/src/job-o-matic-assistant/templates/pluralsight_import_template.html into the job-o-matic-assistant web Pluralsight import. I should see the Pluralsight History Import page details first and the pluralsight import I want to see a step by step menu on the right showing the import template and below the existing pluralsight import. 
+2.  Can you add the pluralsight import template templates/pluralsight_import_template.html into the job-o-matic-assistant web Pluralsight import. I should see the Pluralsight History Import page details first and the pluralsight import I want to see a step by step menu on the right showing the import template and below the existing pluralsight import. 
 
