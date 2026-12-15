@@ -17,7 +17,9 @@ from jobomatic.fit.soft_requirements import LABELS, SoftRequirement, with_educat
 from jobomatic.fit.terms import (
     NAME_SLASH,
     bare_prose_words,
+    counts_as_term,
     extract_skill_terms,
+    no_plural_terms,
     reduced_wordings,
     satisfied_by,
     some_of_members,
@@ -119,6 +121,8 @@ class FitResult:
     unscored_required: tuple[str, ...] = ()
     """Required lines in which no known skill term could be found (the rating
     covers only the scored ``required`` skills). Listed, never dropped."""
+    duty_skills: tuple[str, ...] = ()
+    """Skills named only in the posting's duties, not in any requirement. Listed, never scored."""
     terms_to_confirm: tuple[tuple[str, str], ...] = ()
     """``(word, line)`` pairs: ordinary words that are also skills, read as plain English and
     left unscored. Shown so the user can say which meaning the posting intends."""
@@ -466,9 +470,11 @@ def _has_skill_as_written(
 
     # Portfolio evidence
     for project in _showcase_first(profile.projects, worked_terms):
-        parts = [project.name, " ".join(project.stack), _built_only(project.description)]
+        # separators keep the end of a stack list from running into the next field, which a
+        # list-only term such as "go" needs to be read as a list member
+        parts = [project.name, ", ".join(project.stack), _built_only(project.description)]
         parts += [_built_only(line) for line in project.skills_evidence]
-        text = " ".join(parts).lower()
+        text = "; ".join(parts).lower()
         if _match_terms(worked_terms, text):
             return "portfolio", f"{project.name}: portfolio"
 
@@ -574,9 +580,12 @@ def _match_terms(terms: list[str], haystack: str) -> bool:
             continue
         searched = skill_links.without_longer_names(term, haystack)
         # Whole-token match: "rag" must not hit "storage", "ci" must not hit "Acme".
-        for found in re.finditer(rf"(?<![a-z0-9]){re.escape(term)}(?:e?s)?(?![a-z0-9])", searched):
+        plural = "" if term in no_plural_terms() else "(?:e?s)?"
+        for found in re.finditer(rf"(?<![a-z0-9]){re.escape(term)}{plural}(?![a-z0-9])", searched):
             before = searched[max(0, found.start() - _NEGATION_LOOKBACK) : found.start()]
-            if not _NEGATED_RE.search(before):
+            if not _NEGATED_RE.search(before) and counts_as_term(
+                term, searched, found.start(), found.end()
+            ):
                 return True
     return False
 
@@ -617,6 +626,7 @@ def rate_fit(
     profile: Profile,
     location: LocationAssessment | None = None,
     unscored_required: tuple[str, ...] = (),
+    duty_skills: tuple[str, ...] = (),
     terms_to_confirm: tuple[tuple[str, str], ...] = (),
     possible_typos: tuple[tuple[str, str, str], ...] = (),
     unknown_names: tuple[tuple[str, str], ...] = (),
@@ -681,6 +691,7 @@ def rate_fit(
         location_disqualifiers=disqualifiers,
         location_flags=flags,
         unscored_required=tuple(unscored_required),
+        duty_skills=tuple(duty_skills),
         terms_to_confirm=tuple(terms_to_confirm),
         possible_typos=tuple(possible_typos),
         unknown_names=tuple(unknown_names),
@@ -702,6 +713,7 @@ def rate_parsed_jd(parsed: ParsedJD, profile: Profile) -> FitResult:
         profile,
         location=parsed.location_check,
         unscored_required=parsed.unscored_required,
+        duty_skills=parsed.duty_skills,
         terms_to_confirm=parsed.terms_to_confirm,
         possible_typos=parsed.possible_typos,
         unknown_names=parsed.unknown_names,
@@ -1193,6 +1205,12 @@ def render_fit_table(result: FitResult) -> str:
         lines.append("**Required lines not scored** (no recognizable skill — read these yourself)")
         for line in result.unscored_required:
             lines.append(f"- {line}")
+    if result.duty_skills:
+        lines.append("")
+        lines.append(
+            "**Also named in the duties** (in no requirement; not scored): "
+            + ", ".join(result.duty_skills)
+        )
     if result.low_confidence:
         lines.append("")
         lines.append(f"**Low-confidence result** — {result.low_confidence_message}")

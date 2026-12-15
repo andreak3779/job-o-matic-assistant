@@ -37,7 +37,7 @@ from jobomatic.learning.model import (
     hours_text,
 )
 from jobomatic.learning.service import LearningError, plan_import, run_import, stats
-from tests.learning_fixtures import item, page, row, transcript
+from tests.learning_fixtures import NEW_HEADERS, item, old_page, old_row, page, row, transcript
 
 
 def _batch(*items) -> SourceBatch:
@@ -161,6 +161,41 @@ def test_new_items_get_topics_from_the_rules_and_unmatched_ones_are_reported() -
     )
     assert plan.new[0].topics == ["Python 3"]
     assert plan.unclassified == ["pluralsight:zz"]
+
+
+def test_a_stored_item_with_no_topics_gets_them_when_a_rule_now_matches() -> None:
+    rules = TopicRules([TopicRule("Python 3", ("python",))])
+    stored = item("py", title="Python Basics", topics=[])
+    plan = plan_import(_batch(item("py", title="Python Basics", topics=[])), [stored], rules)
+    assert [c.fields[0].name for c in plan.changed] == ["topics"]
+    assert plan.merged[0].topics == ["Python 3"]
+
+
+def test_a_stored_item_keeps_the_topics_it_has_whatever_the_rules_say() -> None:
+    rules = TopicRules([TopicRule("Python 3", ("python",))])
+    stored = item("py", title="Python Basics", topics=["Hand Chosen"])
+    plan = plan_import(_batch(item("py", title="Python Basics", topics=[])), [stored], rules)
+    assert plan.changed == [] and plan.merged[0].topics == ["Hand Chosen"]
+
+
+def test_a_stored_item_no_rule_matches_stays_without_topics_and_is_not_changed() -> None:
+    rules = TopicRules([TopicRule("Python 3", ("python",))])
+    stored = item("zz", title="Quilting", topics=[])
+    plan = plan_import(_batch(item("zz", title="Quilting", topics=[])), [stored], rules)
+    assert plan.changed == [] and plan.unchanged == 1
+
+
+def test_the_default_rules_place_data_modeling_and_leader_titles(tmp_path: Path) -> None:
+    from jobomatic.learning.adapters.yaml_store import load_topic_rules
+
+    rules = load_topic_rules(tmp_path)  # a folder with no topics.yaml: the default rules
+    assert rules.classify("Data Modeling Core Concepts") == ["Data Modeling"]
+    assert rules.classify("Data Modeling for Modern Data Architectures") == ["Data Modeling"]
+    assert rules.classify("Think Like a Leader") == ["Leadership & Soft Skills"]
+    # earlier rules still win: Azure comes before data modeling
+    assert rules.classify("Azure Cosmos DB: Design and Implement Data Modeling") == [
+        "Microsoft Azure"
+    ]
 
 
 # -- totals ---------------------------------------------------------------------------------
@@ -294,6 +329,43 @@ def test_pluralsight_refuses_a_page_it_does_not_recognise(tmp_path: Path) -> Non
     with pytest.raises(LearningError, match="Nothing was imported") as info:
         PluralsightHtmlSource(path).read()
     assert "export.html" in str(info.value)
+
+
+def test_pluralsight_still_reads_a_page_in_the_old_markup(tmp_path: Path) -> None:
+    """Saved copies of the earlier page (role attributes, no header row) keep importing."""
+    path = tmp_path / "old.html"
+    path.write_text(old_page([old_row("Learn Things", when="10-15-2026")]), encoding="utf-8")
+    batch = PluralsightHtmlSource(path).read()
+    learn = next(i for i in batch.items if i.title == "Learn Things")
+    assert (learn.id, learn.completed_on) == ("pluralsight:learn-things", dt.date(2026, 10, 15))
+
+
+def test_pluralsight_reads_a_page_with_no_header_row_by_position(tmp_path: Path) -> None:
+    path = tmp_path / "bare.html"
+    path.write_text(page([row("Learn Things")], headers=[]), encoding="utf-8")
+    batch = PluralsightHtmlSource(path).read()
+    assert "pluralsight:learn-things" in {i.id for i in batch.items}
+
+
+def test_pluralsight_names_a_column_that_has_moved(tmp_path: Path) -> None:
+    swapped = list(NEW_HEADERS)
+    swapped[2], swapped[5] = swapped[5], swapped[2]  # Type and Duration trade places
+    path = tmp_path / "moved.html"
+    path.write_text(page([row("Learn Things")], headers=swapped), encoding="utf-8")
+    with pytest.raises(LearningError, match="Nothing was imported") as info:
+        PluralsightHtmlSource(path).read()
+    message = str(info.value)
+    assert "column 3 should be 'Type'" in message
+    assert "column 6 should be 'Duration'" in message
+
+
+def test_pluralsight_says_the_date_is_the_last_viewed_date(tmp_path: Path) -> None:
+    batch = _read_html(tmp_path, [row("Learn Things")])
+    assert any("Last Viewed" in w for w in batch.warnings)
+    # ten rows, none at 100%: nothing is saved, so there is no date to explain
+    none_done = _read_html(tmp_path, [row(f"Half {n}", percent="42.0%") for n in range(10)])
+    assert none_done.items == []
+    assert not any("Last Viewed" in w for w in none_done.warnings)
 
 
 def test_pluralsight_missing_file_is_an_error(tmp_path: Path) -> None:

@@ -79,12 +79,16 @@ topics:
   - topic: SQL Server
     keywords:
       [sql server, t-sql, tsql, ssis, ssrs, ssms, stored procedures, query tuning, common table expressions]
+  - topic: Data Modeling
+    keywords: [data modeling, data modelling]
   - topic: Software Architecture & DDD
     keywords:
       [architecture, domain-driven, ddd, design patterns, solid, cqrs, modular monolith]
   - topic: Leadership & Soft Skills
     keywords:
       - leadership
+      - leader
+      - leaders
       - leading
       - communication
       - communicator

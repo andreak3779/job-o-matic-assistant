@@ -104,3 +104,27 @@ def test_the_jsonl_adapter_names_the_bad_line(tmp_path: Path) -> None:
     path.write_text('{"op": "create"}\n', encoding="utf-8")
     with pytest.raises(ValueError, match=r"applications\.jsonl line 1 is not a valid event"):
         JsonlApplicationLog(path).read_events()
+
+
+def test_withdrawing_a_draft_does_not_record_it_as_applied() -> None:
+    log = MemoryLog()
+    app_id = service.create_application(log, "Acme", "Developer")
+    withdrawn = service.set_status(log, app_id, "withdrawn", notes="the job does not exist")
+    assert withdrawn.applied_on is None and not withdrawn.submitted
+    assert service.check_posting(log, "Acme", "Developer").verdict == "drafted"
+
+
+def test_withdrawing_after_applying_still_counts_as_applied() -> None:
+    log = MemoryLog()
+    app_id = service.create_application(log, "Acme", "Developer")
+    service.mark_applied(log, app_id, date.today().isoformat())
+    withdrawn = service.set_status(log, app_id, "withdrawn")
+    assert withdrawn.applied_on == date.today().isoformat() and withdrawn.submitted
+    assert service.check_posting(log, "Acme", "Developer").blocking
+
+
+def test_withdrawing_a_sent_application_that_has_no_date_keeps_it_sent() -> None:
+    log = MemoryLog()
+    app_id = service.create_application(log, "Acme", "Developer", status="applied")
+    withdrawn = service.set_status(log, app_id, "withdrawn")
+    assert withdrawn.applied_on and withdrawn.submitted

@@ -38,7 +38,7 @@ status below says so.
 | [0022](0022-umbrella-skills-scored-by-their-parts.md) | Umbrella skills such as AI are scored by evidence in their parts | Accepted |
 | [0023](0023-soft-skills-are-a-separate-unscored-block.md) | Soft skills are a separate block that is listed but not scored | Accepted |
 | [0024](0024-resume-page-budget.md) | The deterministic resume is trimmed to a page budget, and real pages are measured on request | Accepted |
-| [0025](0025-simple-web-ui.md) | Simple web UI: standalone pages plus a local, loopback-only web UI for the MCP tools, all in the job-o-matic look | Accepted (built: the shared look, the restyled Pluralsight page and `jobo web`) |
+| [0025](0025-simple-web-ui.md) | Simple web UI: standalone pages plus a local, loopback-only web UI for the MCP tools, all in the job-o-matic look | Accepted (built: the shared look, the restyled Pluralsight page and `jobo web`); amended by [0074](0074-pluralsight-history-read-by-position-and-header.md) (the web page reads a pasted table) |
 | [0026](0026-guided-setup-and-pre-1-0-status.md) | Setup is one guided path with scripts, and the project says it is pre-1.0 | Accepted |
 | [0027](0027-relative-paths-resolve-against-the-current-folder.md) | Relative paths resolve against the current folder, and the error says where it looked | Accepted |
 | [0028](0028-structured-command-results-for-cli-and-mcp.md) | Commands return structured results that the CLI and the MCP server render, instead of the MCP server reading printed output | Accepted |
@@ -86,3 +86,6 @@ status below says so.
 | [0070](0070-compact-edition-korn-and-aix.md) | SQL Server Compact is not T-SQL; a negated name is not evidence; Korn shell and AIX are read | Accepted |
 | [0071](0071-clearer-outputs-folders.md) | Output folders are named for what they hold | Accepted |
 | [0072](0072-general-resumes-come-as-docx-and-pdf.md) | General resumes and letters come as a DOCX and a PDF | Accepted |
+| [0073](0073-code-quality-wording-is-not-a-skill.md) | Wording about code quality is not a skill | Accepted |
+| [0074](0074-pluralsight-history-read-by-position-and-header.md) | The Pluralsight history page is read by position and header; the web page reads a pasted table | Accepted; amends [0025](0025-simple-web-ui.md) |
+| [0075](0075-list-headers-and-vendor-names.md) | A list header is not a skill, and what a posting names must reach the rating | Accepted |

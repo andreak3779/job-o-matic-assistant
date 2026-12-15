@@ -4,6 +4,11 @@ Ported from the earlier parser. The structure checks are kept: if Pluralsight ch
 page, reading fails loudly instead of returning a partial list (ADR 0007). Nothing is merged or
 written here; matching against what is stored is the use case's job.
 
+Rows are the ``<tr>`` elements with eight or more ``<td>``, read by position; the page no longer
+carries ``role="row"`` or ``role="gridcell"``. When the page has a header row, each column used is
+checked against it by the start of its text, so a moved or renamed column stops the import and
+names the column (ADR 0074).
+
 Needs the optional ``parser`` extra (beautifulsoup4 and lxml).
 """
 
@@ -12,13 +17,30 @@ from __future__ import annotations
 import datetime as dt
 import re
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlparse
 
 from jobomatic.learning.model import Kind, LearningItem, Provider, SourceBatch
 from jobomatic.learning.service import LearningError
 
 _MIN_STRUCTURAL_ROWS = 10
+_MIN_CELLS = 8
 _COURSE_PATH = "library/courses/"
+
+# The column positions the reader uses, and what each header starts with. The header texts on the
+# page carry leaked build text after the name, so only the start is compared. The standalone page
+# (templates/pluralsight_import_template.html) holds the same list; a test keeps them equal.
+HEADER_PREFIXES: dict[int, str] = {
+    1: "Title",
+    2: "Type",
+    5: "Duration",
+    6: "Completion",
+    7: "Last Viewed",
+}
+DATE_NOTE = (
+    "dates are the page's Last Viewed column, so a course you reopened later can show a later "
+    "date than the day you finished it"
+)
 
 
 class PluralsightHtmlSource:
@@ -45,9 +67,9 @@ class PluralsightHtmlSource:
         items: list[LearningItem] = []
         warnings: list[str] = []
         skipped = in_progress = 0
-        for row in soup.find_all("tr", {"role": "row"}):
-            cells = row.find_all("td", {"role": "gridcell"})
-            if len(cells) < 8:
+        for row in soup.find_all("tr"):
+            cells = _cells(row)
+            if len(cells) < _MIN_CELLS:
                 continue
             link = cells[1].find("a")
             title = re.sub(r"\s+", " ", link.get_text(strip=True)) if link else ""
@@ -81,20 +103,45 @@ class PluralsightHtmlSource:
             warnings.append(f"{skipped} rows had no title link and were skipped")
         if in_progress:
             warnings.append(f"{in_progress} entries are not at 100% and were left out")
+        if any(item.completed_on for item in items):
+            warnings.append(DATE_NOTE[0].upper() + DATE_NOTE[1:])
         return SourceBatch(self._path.name, items, [], warnings)
+
+
+def _cells(row: Any) -> list[Any]:
+    """The row's own ``<td>`` cells, whatever attributes the page gives them."""
+    cells: list[Any] = row.find_all("td", recursive=False)
+    return cells
+
+
+def _header_texts(soup: object) -> list[str]:
+    """The header row's cell texts, one space between words, or [] when the page has none."""
+    head = soup.find("thead")  # type: ignore[attr-defined]
+    if head is None:
+        return []
+    return [" ".join(th.get_text(" ", strip=True).split()) for th in head.find_all("th")]
 
 
 def _validate_structure(soup: object, name: str) -> None:
     problems: list[str] = []
-    rows = soup.find_all("tr", {"role": "row"})  # type: ignore[attr-defined]
+    rows = soup.find_all("tr")  # type: ignore[attr-defined]
     if not rows:
-        problems.append("no <tr role='row'> elements: the table structure is missing")
-    valid = [r for r in rows if len(r.find_all("td", {"role": "gridcell"})) >= 8]
+        problems.append("no <tr> elements: the table structure is missing")
+    valid = [r for r in rows if len(_cells(r)) >= _MIN_CELLS]
     if len(valid) < _MIN_STRUCTURAL_ROWS:
         problems.append(
-            f"only {len(valid)} rows with 8+ gridcell columns (expected "
+            f"only {len(valid)} rows with {_MIN_CELLS}+ cells (expected "
             f"{_MIN_STRUCTURAL_ROWS}+): the format may have changed or the export was filtered"
         )
+    headers = _header_texts(soup)
+    if len(headers) >= _MIN_CELLS:
+        for position, expected in HEADER_PREFIXES.items():
+            found = headers[position] if position < len(headers) else ""
+            if not found.lower().startswith(expected.lower()):
+                problems.append(
+                    f"column {position + 1} should be {expected!r} but the page calls it "
+                    f"{found[:30]!r}: the columns may have moved"
+                )
     if not soup.find("span", string="Course") and not soup.find("span", string="Lab"):  # type: ignore[attr-defined]
         problems.append(
             "no <span>Course</span> or <span>Lab</span>: the type column may have changed"

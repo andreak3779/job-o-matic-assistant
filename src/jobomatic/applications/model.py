@@ -20,8 +20,9 @@ from jobomatic import paths
 from jobomatic.fit.parser import looks_unknown
 
 STATUSES = ("drafted", "applied", "phone_screen", "technical", "offer", "rejected", "withdrawn")
-# Everything past "drafted" means the application was actually submitted.
-SUBMITTED_STATUSES = frozenset(STATUSES[1:])
+# These statuses mean the application was actually submitted. "withdrawn" is not one of them: a
+# draft can be dropped without ever being sent, so it counts only when it has an applied date.
+SUBMITTED_STATUSES = frozenset(STATUSES[1:]) - {"withdrawn"}
 DUPLICATE_WINDOW_DAYS = 60
 # This many submitted applications to one company that never progressed past
 # "applied" is the "repeat cold applications with no response" pattern.
@@ -63,6 +64,8 @@ class Application:
 
     @property
     def submitted(self) -> bool:
+        if self.status == "withdrawn":
+            return self.applied_on is not None
         return self.status in SUBMITTED_STATUSES
 
     def anchor_date(self) -> date | None:

@@ -30,6 +30,9 @@ course that was in progress last time and is finished now simply shows up as new
      HTML (or open the saved page), and click "Download import file". It holds only the completed
      entries and is parsed locally; nothing is uploaded.
 
+   The web page (`jobo web`, Pluralsight import) takes the same things, and also a pasted history
+   table: it reads it with the same reader, shows the dry run and applies on a click.
+
    If they only mention a course, tell them an export is the reliable source (it carries the
    link, duration and completion date), and ask for one.
 2. **Dry run:**

@@ -16,7 +16,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 ul.cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 ul.cards li { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 16px; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-form.panel, section.panel { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+form.panel, section.panel, aside.panel { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
 label { display: block; font-weight: 700; margin-bottom: 6px; }
 textarea { width: 100%; min-height: 200px; font: 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--bg); color: var(--text); border: 2px solid var(--muted); border-radius: 10px; padding: 8px; resize: vertical; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
@@ -48,3 +48,9 @@ fieldset.override { border: 2px solid var(--warn); border-radius: 10px; margin: 
 fieldset.override legend { font-weight: 700; color: var(--warn); padding: 0 6px; }
 label.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 0; }
 label.check input { margin-top: 5px; width: 1.1rem; height: 1.1rem; }
+.intro { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+.intro > .panel { margin-bottom: 0; }
+aside.steps ol { margin: 0 0 14px; padding-left: 1.4rem; }
+aside.steps li { margin-bottom: 6px; }
+aside.steps textarea { min-height: 120px; }
+@media (max-width: 760px) { .intro { grid-template-columns: 1fr; } }

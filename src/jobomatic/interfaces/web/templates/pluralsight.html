@@ -2,22 +2,51 @@
 {% from "_macros.html" import messages %}
 {% block title %}Pluralsight import{% endblock %}
 {% block main %}
-<h1>Pluralsight import</h1>
-<p class="sub">Add newly completed Pluralsight courses and labs to your learning history. You see what would change first, and nothing is saved until you press Apply.</p>
+<h1>Pluralsight History Import</h1>
+
+<div class="intro">
+  <section class="panel" aria-labelledby="about-h">
+    <h2 id="about-h">What this page does</h2>
+    <p>Adds your newly completed Pluralsight courses and labs to your learning history. You see what would change first, and nothing is saved until you press Apply.</p>
+    <ul>
+      <li>Only entries at 100% are read. Courses still in progress are left out and counted in a note.</li>
+      <li>Each item is matched by its link, never by its title, so a course you already have is not added twice.</li>
+      <li>The date is the history page's <strong>Last Viewed</strong> column, so a course you reopened later can show a later date than the day you finished it.</li>
+      <li>The table is read on this computer. Nothing is sent anywhere else.</li>
+    </ul>
+    <p class="sub">To make an import file without this page, open <code>templates/pluralsight_import_template.html</code> from this project in your browser. It reads the table on your computer and gives you the file to choose below.</p>
+  </section>
+
+  <aside class="panel steps" aria-labelledby="steps-h">
+    <h2 id="steps-h">Step by step</h2>
+    <ol>
+      <li>Open your Pluralsight course history page and scroll until every course you want is listed.</li>
+      <li>Copy the table: in your browser's developer tools, copy the <code>&lt;table&gt;</code> element. Or save the whole page as HTML and choose that file below.</li>
+      <li>Paste the table into the box here (or choose a file below).</li>
+      <li>Press <strong>Show what would change</strong> and read the list.</li>
+      <li>If it looks right, press <strong>Apply</strong>.</li>
+    </ol>
+    <form method="post" action="{{ url_for('pluralsight_preview') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="pasted">History table (HTML)</label>
+      <textarea id="pasted" name="pasted" spellcheck="false" autocomplete="off" placeholder="Paste the table here"></textarea>
+      <div class="row"><button type="submit">Show what would change</button></div>
+    </form>
+  </aside>
+</div>
 
 <form method="post" action="{{ url_for('pluralsight_preview') }}" enctype="multipart/form-data" class="panel">
-  <h2>1. Choose the file</h2>
+  <h2>Or choose a file</h2>
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <label for="export">Import file (.json) or a saved Pluralsight history page (.html)</label>
-  <input id="export" name="export" type="file" accept=".json,.html,.htm,application/json,text/html" required>
-  <p class="sub">To make an import file from a table you copied, open <code>templates/pluralsight_import_template.html</code> from this project in your browser. It reads the table on your computer and gives you the file to choose here.</p>
+  <input id="export" name="export" type="file" accept=".json,.html,.htm,application/json,text/html">
   <div class="row"><button type="submit">Show what would change</button></div>
   {% if problem %}<p class="alert error" role="alert">{{ problem }}</p>{% endif %}
 </form>
 
 {% if preview %}
 <section class="panel" aria-labelledby="preview-h">
-  <h2 id="preview-h">2. What would change</h2>
+  <h2 id="preview-h">What would change</h2>
   {{ messages(preview) }}
   {% if preview.data %}
   {% set d = preview.data %}{% set plan = d.plan %}
@@ -43,7 +72,7 @@
 </section>
 {% if upload_id %}
 <form method="post" action="{{ url_for('pluralsight_apply') }}" class="panel">
-  <h2>3. Save it</h2>
+  <h2>Save it</h2>
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="upload_id" value="{{ upload_id }}">
   <p>This adds the new items to your learning history and keeps a copy of the file.</p>

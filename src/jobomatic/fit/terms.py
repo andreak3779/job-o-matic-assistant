@@ -1229,6 +1229,8 @@ _FILLER_WORDS = frozenset(
 )
 # "Full-stack software development experience" frames the term in two words. "software" alone is
 # not filler, so only the pair is dropped, after the term itself has been taken out.
+_VENDOR_WORDS = r"(?:microsoft|ms)"
+_VENDOR_PREFIX_RE = re.compile(rf"{_VENDOR_WORDS}\s+(?=\S)")
 _FRAMING_PHRASE_RE = re.compile(
     r"(?<![a-z0-9-])software\s+(?:development|engineering)(?![a-z0-9-])"
 )
@@ -1255,6 +1257,68 @@ def reduce_to_terms(phrase: str) -> list[str] | None:
     if not (words or framed) or any(w not in _FILLER_WORDS for w in words):
         return None
     return terms
+
+
+def reduce_vendor_name(phrase: str) -> list[str] | None:
+    """The term of a piece that is only a vendor in front of a known name: "Microsoft .NET" gives
+    ``[".NET"]``. ``None`` when anything else is in the piece, so "Microsoft Teams" or a piece with
+    two terms stays as written."""
+    match = _VENDOR_PREFIX_RE.match(phrase.strip().lower())
+    if not match:
+        return None
+    rest = phrase.strip()[match.end() :].rstrip(" .")
+    terms = extract_skill_terms(rest)
+    if len(terms) == 1 and terms[0].lower() == rest.lower():
+        return terms
+    return reduce_to_terms(rest)
+
+
+_LANGUAGE_GROUPS = frozenset({"server-side language", "javascript family"})
+# A tool, platform or data store is not a framework that runs inside a language: "Kubernetes in
+# Java" and "SQL in Python" say where the first is used, so each stays one line.
+_NOT_A_FRAMEWORK_GROUPS = frozenset(
+    {
+        "database kind",
+        "relational database",
+        "nosql database",
+        "cloud platform",
+        "message broker",
+        "ci/cd platform",
+        "infrastructure as code tool",
+        "monitoring tool",
+        "source control",
+        "unix-like operating system",
+        "browser test tool",
+        "api client",
+    }
+)
+_NOT_A_FRAMEWORK_TERMS = frozenset({"docker", "kubernetes", "k8s", "helm"})
+
+
+def terms_in_terms(phrase: str) -> list[str] | None:
+    """Both terms of a piece that is only "<term> in <term>": ".NET Framework in C#" gives
+    ``[".NET Framework", "C#"]``. The posting names the framework and the language, so each is
+    its own requirement. ``None`` for anything else (a third term, another word, no "in"), and
+    when the second term is not a programming language or the first is a language, tool, platform
+    or data store ("Python in Java" names two languages, not one inside the other): "Docker in Azure" and "Kubernetes in Java" only say where the first runs."""
+    terms = extract_skill_terms(phrase)
+    if len(terms) != 2 or any(" / " in term for term in terms):
+        return None
+    lower = phrase.lower().strip().rstrip(" .")
+    for first, second in (terms, terms[::-1]):
+        if _GROUP_OF.get(second.lower()) not in _LANGUAGE_GROUPS:
+            continue
+        if (
+            _GROUP_OF.get(first.lower()) in _NOT_A_FRAMEWORK_GROUPS | _LANGUAGE_GROUPS
+            or first.lower() in _NOT_A_FRAMEWORK_TERMS
+        ):
+            continue
+        if re.fullmatch(
+            rf"(?:{_VENDOR_WORDS}\s+)?{re.escape(first.lower())}\s+in\s+{re.escape(second.lower())}",
+            lower,
+        ):
+            return terms
+    return None
 
 
 # Words that offer a choice or an example instead of listing requirements. A sentence holding one
@@ -1415,6 +1479,112 @@ def bare_prose_words() -> frozenset[str]:
             "skill_vocabulary.json 'bare_prose_words' must be a list of non-empty strings"
         )
     return frozenset(w.strip().lower() for w in raw)
+
+
+@functools.lru_cache(maxsize=1)
+def no_plural_terms() -> frozenset[str]:
+    """Terms that never take a plural ending when matched in the profile: "go" must not find "goes"."""
+    raw = _vocabulary_data().get("no_plural_forms", [])
+    if not isinstance(raw, list) or not all(isinstance(w, str) and w.strip() for w in raw):
+        raise ValueError(
+            "skill_vocabulary.json 'no_plural_forms' must be a list of non-empty strings"
+        )
+    terms = frozenset(w.strip().lower() for w in raw)
+    for term in sorted(terms - set(load_vocabulary())):
+        raise ValueError(f"no_plural_forms term {term!r} is not in 'terms'")
+    return terms
+
+
+# A word that is also the language ("go") counted in profile text only when its neighbours say so.
+# The profile text is lower-case by the time it is searched, so the capital letter the posting
+# parser relies on is gone; the neighbours stand in for it.
+_LANGUAGE_PREVIOUS_RE = re.compile(r"(?:^|[,;/|(:\n\u2022]\s*|\b(?:using|in|with|and|or|of)\s+)$")
+_LANGUAGE_NEXT_RE = re.compile(r"\s*(?:$|[,;/|).:\n\u2022])")
+
+
+def counts_as_term(term: str, text: str, start: int, end: int) -> bool:
+    """Whether the match of ``term`` at ``text[start:end]`` names the skill.
+
+    Any term but a list-only one ("go") always does. A list-only term counts only as a member of
+    a list of skills or after a word like "in" or "using", and only when what follows ends the
+    list or the phrase: "services in go.", "python, go, sql" and "python go" count; "go live",
+    "go-to-market" and "did not go to production" do not (the vocabulary notes that "go to
+    market" is not the language).
+    """
+    if term not in _LIST_ONLY:
+        return True
+    before, after = text[:start], text[end:]
+    previous_ok = bool(_LANGUAGE_PREVIOUS_RE.search(before)) or _ends_with_skill_term(before)
+    next_ok = (
+        bool(_LANGUAGE_NEXT_RE.match(after))
+        or _GO_LANGUAGE_AFTER_RE.match(after) is not None
+        or _starts_with_skill_term(after)
+    )
+    return previous_ok and next_ok
+
+
+def _is_list_only_word(word: str) -> bool:
+    return any(word == term or word in (term + "s", term + "es") for term in _LIST_ONLY)
+
+
+def _ends_with_skill_term(before: str) -> bool:
+    trimmed = before.rstrip()
+    if not trimmed:
+        return False
+    for found in _TERM_RE.finditer(trimmed[-40:]):
+        if found.end() == len(trimmed[-40:]) and not _is_list_only_word(found.group(0)):
+            return True
+    return False
+
+
+def _starts_with_skill_term(after: str) -> bool:
+    rest = re.sub(r"^\s+(?:(?:and|or)\s+)?", "", after)
+    if rest == after:
+        return False
+    found = _TERM_RE.match(rest)
+    return found is not None and not _is_list_only_word(found.group(0))
+
+
+@functools.lru_cache(maxsize=2)
+def _quality_list(key: str) -> frozenset[str]:
+    raw = _vocabulary_data().get(key, [])
+    if not isinstance(raw, list) or not all(isinstance(w, str) and w.strip() for w in raw):
+        raise ValueError(f"skill_vocabulary.json: '{key}' must be a list of words")
+    return frozenset(_spaced(w) for w in raw)
+
+
+def _spaced(text: str) -> str:
+    return " ".join(text.lower().replace("-", " ").split())
+
+
+def is_quality_word(piece: str) -> bool:
+    """True for a word that only describes code ("clean", "well-documented") (ADR 0073)."""
+    return _spaced(piece) in _quality_list("quality_words")
+
+
+def without_quality_words(piece: str) -> str:
+    """ "reliable microservices" is microservices. The leading describing words are dropped only
+    when what is left names a skill (ADR 0073)."""
+    words = piece.split()
+    while len(words) > 1 and is_quality_word(words[0]):
+        words = words[1:]
+    rest = " ".join(words)
+    return rest if extract_skill_terms(rest) else piece
+
+
+def names_only_code_quality(item: str) -> bool:
+    """True for a line that says what the code should be like and names no skill, such as
+    "Clean, maintainable code" or "Writing readable and testable software" (ADR 0073)."""
+    if extract_skill_terms(item):
+        return False
+    text = _spaced(re.sub(r"[,;/&.]", " ", item))
+    found = False
+    # longest first, so "well documented" is taken before "documented"
+    for word in sorted(_quality_list("quality_words"), key=len, reverse=True):
+        text, count = re.subn(rf"\b{re.escape(word)}\b", " ", text)
+        found = found or count > 0
+    allowed = _quality_list("quality_nouns") | {"and", "write", "writing"}
+    return found and all(word in allowed for word in text.split())
 
 
 def reduced_wordings(normalized: str) -> list[str]:

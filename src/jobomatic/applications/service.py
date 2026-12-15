@@ -93,8 +93,14 @@ def set_status(
         fields["next_step"] = next_step
     if notes is not None:
         fields["notes"] = notes
-    if status in SUBMITTED_STATUSES and not get_application(log, app_id).applied_on:
-        fields["applied_on"] = date.today().isoformat()
+    current = get_application(log, app_id)
+    if not current.applied_on:
+        if status in SUBMITTED_STATUSES:
+            fields["applied_on"] = date.today().isoformat()
+        elif status == "withdrawn" and current.submitted:
+            # sent, but logged without a date: keep it counted as sent
+            sent = current.anchor_date() or date.today()
+            fields["applied_on"] = sent.isoformat()
     update_application(log, app_id, **fields)
     return get_application(log, app_id)
 

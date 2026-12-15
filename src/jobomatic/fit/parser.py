@@ -29,15 +29,20 @@ from jobomatic.fit.terms import (
     find_unknown_names,
     introduces_some_of,
     is_kind_term,
+    is_quality_word,
     listed_names,
     names_in_list_item,
     names_mobile_in_a_list,
+    names_only_code_quality,
     phrase_expansion,
     reduce_to_terms,
+    reduce_vendor_name,
     some_of_item,
     some_of_list,
     some_of_members,
     strip_skill_punctuation,
+    terms_in_terms,
+    without_quality_words,
 )
 
 
@@ -60,6 +65,10 @@ class ParsedJD:
     # are not scored — ``rate_parsed_jd`` carries them onto ``FitResult`` so
     # reports list them instead of silently dropping them.
     unscored_required: tuple[str, ...] = ()
+    # Skills named only in the duties ("What you'll do") and in no required or nice-to-have line.
+    # They are never scored: listed so a role that is built around a skill the requirements do not
+    # mention (test automation, say) is not missed.
+    duty_skills: tuple[str, ...] = ()
     # Ordinary English words that are also skills ("Solid understanding of CI/CD": adjective, or
     # the SOLID principles?), as (word, the line it appeared in), first line per word. Not scored:
     # the user is asked which meaning the posting intends. See ``find_terms_to_confirm``.
@@ -161,6 +170,23 @@ def _drop_term_details(item: str) -> str:
 _SOFT_HEADING_RE = re.compile(
     r"(soft skills?|personal (?:qualities|attributes|characteristics)|interpersonal skills|"
     r"competenc(?:y|ies)|attributes|how you work)",
+    re.IGNORECASE,
+)
+# "You don't need to check every box, but this role will feel energizing if you have:" says the
+# list after it is optional, whatever the heading above it is called. Only the "box" wording counts,
+# and only when the line goes on to say what is wanted ("but ...", "if you have:"): "You don't need
+# to check every box to apply:" is followed by the hard requirements.
+# "you don't need to have all of these, but we expect the following:" still introduces required skills.
+# A line that also says the list is required ("...but we require:") is not an optional lead-in.
+_REQUIRED_WORDS_RE = re.compile(r"\b(?:require[ds]?|must|expect(?:ed)?)\b", re.IGNORECASE)
+_HEADER_PHRASE_RE = re.compile(
+    r"(?:including|such\s+as|e\.g\.|like)?\s*(?:the\s+)?following(?:\s+technologies|\s+skills)?",
+    re.IGNORECASE,
+)
+_OPTIONAL_CLAUSE_RE = re.compile(r"\b(?:but|if\s+you)\b", re.IGNORECASE)
+_OPTIONAL_LEAD_IN_RE = re.compile(
+    r"\b(?:don['\u2019]?t|do\s+not)\s+need\s+to\s+(?:check|tick)\s+(?:every|all|each)\s+"
+    r"(?:of\s+)?(?:the\s+)?box(?:es)?\b",
     re.IGNORECASE,
 )
 # "Nice-to-Have", "Nice to have", "Nice to Haves" all appear in real postings.
@@ -396,7 +422,7 @@ _SECTION_END_HEADING_RE = re.compile(
     r"what.s in it for you|in return|our offer|we offer|total rewards|life at|"
     r"about (?:us|the company)|our culture|company overview|additional information|"
     r"^\W*location\W*$|"
-    r"responsibilit(?:y|ies)|what you.?ll (?:be )?do(?:ing)?|salary|pay range|how to apply|"
+    r"responsibilit(?:y|ies)|what you.?ll (?:be )?(?:do(?:ing)?|spend\b[^:]{0,40})|salary|pay range|how to apply|"
     r"equal opportunity|culture by|our values|core values|how we work|"
     r"why (?:this role|you.?ll love)|what you.?ll find|additional perks|"
     r"(?:our|the) tech(?:nology)?(?: stack)?\W*$|our stack\W*$|"
@@ -460,6 +486,7 @@ _QUESTION_HEADING_RE = re.compile(
     r"^\W*(?:why\s+\w+|apply\s+now|how\s+to\s+apply)\W*$", re.IGNORECASE
 )
 _QUESTION_HEADING_MAX_WORDS = 5
+_INDENTED_HEADING_MAX_WORDS = 6
 _HEADING_MAX_WORDS = 14
 _COLON_HEADING_MAX_WORDS = 16
 # A longer line is a boilerplate paragraph that happens to mention the right to work.
@@ -521,9 +548,13 @@ _LABEL_COMPANY_RE = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 _COMPANY_BOLD_RE = re.compile(r"\*\*[Cc]ompany:\*\*\s*([^\n]+)")
+# A brand written with a lowercase start ("eBay", "acme1"): the digit or inner capital is what
+# tells it from an ordinary word.
+_LOWERCASE_BRAND = r"[a-z]+(?=[A-Z0-9])"
 # "About Example Co" on a line of its own ("About the job", "About us" are not company names).
 _ABOUT_COMPANY_RE = re.compile(
-    r"^About[ \t]+([A-Z][\w&.\-]*(?:[ \t]+[A-Z][\w&.\-]*){0,3})[ \t]*$", re.MULTILINE
+    rf"^About[ \t]+((?:[A-Z]|{_LOWERCASE_BRAND})[\w&.\-]*(?:[ \t]+[A-Z][\w&.\-]*){{0,3}})[ \t]*$",
+    re.MULTILINE,
 )
 _ABOUT_NOT_A_COMPANY = frozenset({"us", "the", "this", "our", "you", "your", "me"})
 # A plain-text paste (a copied web page) begins with "Title | Company" or "Title at Company".
@@ -563,7 +594,7 @@ _REQUISITION_PREFIX_RE = re.compile(
 )
 # "AutoCanada is the largest Canadian owned…": a line that opens by naming the employer.
 _OPENING_COMPANY_RE = re.compile(
-    r"^([A-Z][A-Za-z0-9&'.-]*(?: [A-Z][A-Za-z0-9&'.-]*){0,3}) "
+    rf"^((?:[A-Z]|{_LOWERCASE_BRAND})[A-Za-z0-9&'.-]*(?: [A-Z][A-Za-z0-9&'.-]*){{0,3}}) "
     r"(?:(?:is|are) (?:the|a|an|one of)\b|was founded\b)",
     re.MULTILINE,
 )
@@ -592,13 +623,19 @@ _INSTITUTION_RE = re.compile(
 )
 
 
+def _is_lowercase_technology(name: str) -> bool:
+    """True for "gRPC" or "iOS": written like a lowercase brand, but a skill."""
+    return name[:1].islower() and bool(extract_skill_terms(name))
+
+
 def _company_from_text(text: str, title: str = "") -> str:
     """The employer's name when the posting never labels it: a first sentence of the form
     "<Name> is the…" or "At <Name>, we…", else a capitalised word (not a skill) that appears in
     the text at least three times, mid-sentence. Empty when neither is found."""
     for match in _OPENING_COMPANY_RE.finditer(text):
         name = match.group(1).strip()
-        if name.split()[0].lower() not in _NOT_AN_OPENING_COMPANY:
+        first = name.split()[0].lower()
+        if first not in _NOT_AN_OPENING_COMPANY and not _is_lowercase_technology(name):
             return name
     for match in _AT_COMPANY_RE.finditer(text):
         name = match.group(1).strip()
@@ -860,6 +897,105 @@ def _h1_title_company(text: str) -> tuple[str | None, str | None]:
     return None, None
 
 
+# "Experience with the following technologies:", "Skills include:" and a bare "Experience with:"
+# read as list headers. "Experience with Frobnicator:" or "Certifications such as CISSP:" do not:
+# they may name a tool the vocabulary lacks, so they stay rows the user can see.
+_LIST_HEADER_WORDS_RE = re.compile(
+    r"\bfollowing\b"
+    r"|\b(?:such\s+as|including|includes?)\s*:$"
+    r"|\b(?:experience|proficiency|knowledge|familiarity|expertise)\s+(?:with|in|of|using)\s*:$",
+    re.IGNORECASE,
+)
+
+
+def _is_lead_in(item: str) -> bool:
+    """A line that ends in a colon, names no skill and reads as a list header ("the following",
+    a bare "Skills include:" or "Experience with:"): it introduces a list, not a requirement.
+    A colon line that may hold a requirement is kept, so it is rated or listed as unscored."""
+    stripped = item.rstrip()
+    return (
+        stripped.endswith(":")
+        and not extract_skill_terms(item)
+        and bool(_LIST_HEADER_WORDS_RE.search(stripped))
+    )
+
+
+_DUTIES_HEADING_RE = re.compile(
+    r"responsibilit|\bduties\b|what\s+you.?ll\s+(?:be\s+)?(?:do|doing|work\s+on|spend)|"
+    r"day[\s-]to[\s-]day|what\s+you(?:\s+will)?\s+do\b",
+    re.IGNORECASE,
+)
+
+
+def _duty_skills(text: str, claimed: list[str]) -> tuple[str, ...]:
+    """Skills named in the bullets under a duties heading that no requirement already names.
+
+    ``claimed`` is every required and nice-to-have item; an "A / B" entry claims each name."""
+    known = {part.strip().lower() for item in claimed for part in item.split(" / ")}
+    found: list[str] = []
+    in_duties = False
+    previous_blank = True
+    previous_marked = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            previous_blank = True
+            continue
+        bulleted = _is_bullet(line)
+        indented = raw[:1] in ("\t", " ")
+        marked = bulleted or indented
+        unpunctuated = not _SENTENCE_PUNCT_RE.search(line)
+        # A wrapped bullet continues on a line that starts in lower case: it is not a heading.
+        wrapped = in_duties and previous_marked and not previous_blank and line[:1].islower()
+        is_heading = (
+            not wrapped
+            and (
+                (
+                    not marked
+                    and unpunctuated
+                    and len(line.split()) <= _HEADING_MAX_WORDS
+                    # inside a duties list a longer plain line is prose between bullets, not a heading
+                    and (
+                        not in_duties
+                        or len(line.split()) <= _INDENTED_HEADING_MAX_WORDS
+                        or line.endswith(":")
+                        or _DUTIES_HEADING_RE.search(line) is not None
+                    )
+                )
+                or (_QUESTION_HEADING_RE.match(line) is not None)
+                # "Why join us?" and "What you'll bring!": a short unmarked line that asks or calls.
+                or (
+                    not marked
+                    and line.endswith(("?", "!"))
+                    and len(line.split()) <= _QUESTION_HEADING_MAX_WORDS
+                )
+                # An indented heading follows a blank line and names no skill: "  Benefits".
+                or (
+                    indented
+                    and not bulleted
+                    and previous_blank
+                    and unpunctuated
+                    and len(line.split()) <= _INDENTED_HEADING_MAX_WORDS
+                    and line[:1].isupper()
+                    and not extract_skill_terms(line)
+                )
+            )
+        )
+        previous_blank = False
+        if is_heading:
+            in_duties = bool(_DUTIES_HEADING_RE.search(line))  # any other heading ends the list
+            previous_marked = False
+            continue
+        previous_marked = marked or wrapped
+        if not (in_duties and (marked or wrapped)):
+            continue
+        for term in extract_skill_terms(_BULLET_MARKER_RE.sub("", line)):
+            for name in term.split(" / "):
+                if name.lower() not in known and name not in found and not is_kind_term(name):
+                    found.append(name)
+    return tuple(found)
+
+
 def _is_bullet(line: str) -> bool:
     return bool(_BULLET_RE.match(line))
 
@@ -953,6 +1089,9 @@ def _split_required_or_nice(
     flat = required if section == "required" else nice
     items = required_items if section == "required" else nice_items
     pieces = [p for p in split_compound(item) if len(p) >= 2]
+    # "Scalable, reliable microservices": a describing word split off asks for nothing (ADR 0073)
+    if len(pieces) > 1:
+        pieces = [without_quality_words(p) for p in pieces if not is_quality_word(p)] or pieces
     # A short bullet that is only a choice between same-kind tools ("AWS or Azure",
     # "Entity Framework/Dapper") is one requirement met by either (ADR 0021).
     entries = extract_skill_terms(item)
@@ -1000,7 +1139,11 @@ def _split_required_or_nice(
     # "Strong Postgresql skills" asks for Postgresql: search for the term, not the whole phrase.
     reduced: list[str] = []
     for piece in pieces:
-        reduced.extend(reduce_to_terms(piece) or [piece])
+        if _HEADER_PHRASE_RE.fullmatch(piece.strip(" .:")):
+            continue  # "5+ years of C#, including the following:": the header is not a skill
+        reduced.extend(
+            reduce_to_terms(piece) or reduce_vendor_name(piece) or terms_in_terms(piece) or [piece]
+        )
     # A requirement the posting names twice (an Experience list and a Must-Have list both ask for
     # React) is one requirement: it must not count twice toward coverage.
     already = {item.lower() for item in items}
@@ -1362,6 +1505,18 @@ def parse_jd(text: str) -> ParsedJD:
         # Nice-to-have is tested first: "Preferred Qualifications" and
         # "Nice-to-Have Qualifications" also contain the required-heading word
         # "qualifications", and must not be read as required skills.
+        if (
+            not is_bullet
+            and not is_indented
+            and stripped.endswith(":")
+            and _OPTIONAL_LEAD_IN_RE.search(stripped)
+            and not _REQUIRED_WORDS_RE.search(stripped)
+            and _OPTIONAL_CLAUSE_RE.search(stripped)
+        ):
+            section = "nice"
+            list_is_marked = False
+            flat_items_ok = True
+            continue
         if keyword_heading and _SOFT_HEADING_RE.search(lower) and "technical" not in lower:
             section = "soft"
             list_is_marked = False
@@ -1448,6 +1603,11 @@ def parse_jd(text: str) -> ParsedJD:
             )
             raw_item = _LINKEDIN_NAME_SUFFIX_RE.sub("", _BULLET_MARKER_RE.sub("", stripped)).strip()
             if _WORK_ARRANGEMENT_LINE_RE.match(raw_item):
+                continue
+            # "Experience with the following technologies:" only introduces the lines under it
+            if section in ("required", "nice") and _is_lead_in(raw_item):
+                if section == "required":
+                    soft.extend(classify(raw_item))  # "5+ years of experience with the following:"
                 continue
             # "Software Development: 7 years (preferred)": the years are listed for the user to
             # check, and only a skill the name holds is scored (ADR 0067).
@@ -1556,6 +1716,11 @@ def parse_jd(text: str) -> ParsedJD:
             if terms:
                 _add_unique(required if line_section == "required" else nice, terms)
                 _add_unique(required_items if line_section == "required" else nice_items, terms)
+            elif names_only_code_quality(item):
+                # "Clean, maintainable code": no tool to look for, and splitting it at the comma
+                # matched "clean" to unrelated work (ADR 0073). Listed like the sentence form.
+                if line_section == "required":
+                    unscored.append(item)
             elif prose and line_section == "required":
                 # A required sentence naming no known skill is reported, not guessed at, whether
                 # or not it kept its bullet marker: rated whole it could only ever read as a gap.
@@ -1641,6 +1806,8 @@ def parse_jd(text: str) -> ParsedJD:
         about_name = about.group(1).strip() if about else ""
         if about_name.split()[0:1] and about_name.split()[0].lower() in _ABOUT_NOT_A_COMPANY:
             about_name = ""
+        if _is_lowercase_technology(about_name):
+            about_name = ""
         company = (
             first_company or about_name or _company_from_text(text, title) or "Unknown Company"
         )
@@ -1661,6 +1828,7 @@ def parse_jd(text: str) -> ParsedJD:
         job_id=job_id,
         location_check=assess_location(text),
         unscored_required=tuple(unscored),
+        duty_skills=_duty_skills(text, [*required, *nice, *required_items, *nice_items]),
         terms_to_confirm=tuple(to_confirm),
         possible_typos=tuple(typos),
         unknown_names=tuple(unknown),
