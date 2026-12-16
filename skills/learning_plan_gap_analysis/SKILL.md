@@ -79,6 +79,20 @@ Load `course-urls.md` (the vault's `profile/` folder). Match each gap to the bes
 If a course isn't in `course-urls.md`, use `web_search` to verify the slug
 before including it. Never guess a Pluralsight slug.
 
+**Language fallback.** Pick a .NET-focused Pluralsight course for a topic first. If there is none, or
+the .NET-focused one is retired (its page is gone or it is in the vault's retired-courses list), then:
+
+1. Use a language-neutral course on the topic, one that teaches the concept without tying it to a
+   language, if there is one.
+2. Otherwise look for a Python-focused Pluralsight course on the same topic.
+3. If there is none, choose a Java-focused one. Java is acceptable here even though it is a gap in
+   the profile, because the course is chosen for the topic's concepts.
+
+Verify the slug as above. Say the language on the card in the `Closes` line (for example "examples are
+in Python"), so the plan never implies the course is .NET. A Python or Java course closes the topic's
+concepts only: do not claim Python or Java as a skill from it. Java stays an overview-only gap in the
+profile, and Python stays a gap with portfolio-level evidence.
+
 ---
 
 ### Duration lookup — `hrs` field in course cards and Summary table

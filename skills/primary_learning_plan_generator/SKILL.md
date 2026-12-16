@@ -115,6 +115,9 @@ Recompute the plan-wide totals (items remaining, hours remaining) from scratch �
 ## Step 6 — Select Courses for Remaining Gaps
 
 Same lookup order as `learning-plan-gap-analysis` Step 3 and duration lookup order:
+0. Course language: prefer a .NET-focused course; if there is none or it is retired, use the language
+   fallback in `learning-plan-gap-analysis` Step 3 (a language-neutral course, then a Python-focused
+   one, otherwise Java)
 1. `course-urls.md` verified slug
 2. `learning lookup` for durations
 3. `web_search site:pluralsight.com "[title]"` for anything unverified — never guess a slug
@@ -123,6 +126,14 @@ Same lookup order as `learning-plan-gap-analysis` Step 3 and duration lookup ord
 ---
 
 ## Step 7 — Generate the PDF
+
+**Number the phases from 1 on every regeneration.** Phases are numbered 1, 2, 3 … in the order they
+appear on the page, Deprioritized phases carrying on from the active ones, and items inside a phase
+are `N.1`, `N.2` … in page order. Numbers belong to one version of the plan, so renumber each time a
+phase is added, removed or moved. Record the old-to-new map in `CHANGELOG_MasterLearningPlan.md`.
+Leave the old phase numbers in the Recently Completed notes as history, and keep the note in that
+section's heading ("phase numbers in these notes are from earlier plan versions"). Re-check any
+active item text that names another phase or item by number.
 
 Create (or update) `profile/roles/master.json` in the vault — copy
 `templates/roles/_example.json` if the file doesn't exist, then fill the JSON to match
@@ -187,6 +198,6 @@ Version number increments by 1 each regeneration regardless of how small the cha
 
 **Two sources disagree on priority for the same skill** (e.g. one calls it a nice-to-have, another calls it required): Use the higher-urgency rating. Note the conflict in the Dedup Log.
 
-**A course in the prior plan no longer exists in the Pluralsight catalog** (renamed/retired): Web-search for the replacement, note the substitution explicitly in "About This Plan" (mirror the "Cosmos DB Deep Dive retired → replaced by DP-420 course" precedent).
+**A course in the prior plan no longer exists in the Pluralsight catalog** (renamed/retired): Web-search for the replacement (a .NET-focused one first, then the language-neutral, Python and Java fallback from `learning-plan-gap-analysis` Step 3), note the substitution explicitly in "About This Plan" (mirror the "Cosmos DB Deep Dive retired → replaced by DP-420 course" precedent).
 
 **More than ~35 remaining items:** Split into "Immediate" (Phase 0–2) and "Depth" (Phase 3+) PDFs rather than one oversized document.
