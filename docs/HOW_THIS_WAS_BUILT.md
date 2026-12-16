@@ -20,7 +20,7 @@ and it is the main reason I moved to code that can be tested.
 
 ## How it got here
 
-This repository is the fourth version. Each earlier version is still in my GitHub account.
+This repository is the fourth version. Each earlier version is still in my GitHub account, but they are all private, so they are named here without links.
 
 | When | What I built | Who wrote it |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ This repository is the fourth version. Each earlier version is still in my GitHu
 | April 2026 | Reusable Claude skills (written instructions) with my career history stored beside them, which tailored my master resume and cover letter to a job posting (`ai-job-search-workflow`). To make the documents more consistent, I then asked Claude to generate the DOCX and PDF files with Node.js (`docx`) and Python scripts instead of leaving it to the skills. | I wrote the requirements and the skill files. I developed the Node.js and Python templates with Claude through prompt engineering, and Claude wrote the code. I checked the results by reading the documents, not code. |
 | June 2026 | A Claude Project under source control, with Pluralsight course import (`job-search-workflow`). | Same as above. |
 | July–October 2026 | Python code in a repository: three Claude projects (job applications, profile and learning, online presence), with generated bundles that passed data between them (`claude-projects`). A CLI and an MCP server appeared in August. The first commit made with Claude Code is dated 14 August. | Claude wrote all the code. I asked it to add tests for the tool's functionality to keep results consistent, had it revise the code to follow coding standards, and wrote `CLAUDE.md` and the skill files. |
-| September 2026 | A public snapshot of that design with a made-up persona instead of my data (`career-fit-assistant`). | Exported from the private repo. |
+| September 2026 | A public snapshot (now private) of that design with a made-up persona instead of my data (`career-fit-assistant`). | Exported from the private repo. |
 | October 2026 onward | This repository: an application with a typed profile and a private vault, using the model as little as possible. | Claude Code under a written plan, as described below. |
 
 ### Why I moved from prompts to code
