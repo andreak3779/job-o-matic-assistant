@@ -48,9 +48,12 @@ Considered and rejected:
    - the role tiers, with one line on why each is a fit
    - the seniority and mentoring rule, written once
    - a pointer to the Key Differentiators in `profile show facts`, with no copy of them
-3. There is **one table of gaps**: the existing "Keywords to Watch for in Postings" table. The
-   separate "what to avoid" list is folded into it, so each gap or stretch appears once, with the
-   evidence the profile has. "Who to Target" points to it and does not repeat it.
+3. The profile's **Known Genuine Gaps** (`profile show section "Known Genuine Gaps"`, from
+   `skills.yaml`) are the source for what is a gap and for the evidence behind it. In the strategy
+   file the existing "Keywords to Watch for in Postings" table is the one list of the *words to
+   spot*, marked Gap, Stretch or Match. The separate "what to avoid" list is folded into it, so
+   each word appears once. "Who to Target" points to the table and does not repeat it. Where a row
+   and the profile disagree, the profile wins (rule 6).
 4. The file does **not** hold anything that expires in weeks or has a better source:
 
    | Left out | Source instead |
@@ -72,10 +75,17 @@ Considered and rejected:
    disagree with `profile show facts`, the advisor says so, answers from the profile, and offers
    the edit to the file. It does not edit the file without being asked.
 7. The repo's generic template, `reference/JobSearch_KeywordStrategy.md`, gains the same **Who to
-   Target** section with placeholders, and its signals table notes that it is the single list of
-   gaps. `demo-vault/profile/JobSearch_KeywordStrategy.md` gets a fictional filled-in example of
+   Target** section with placeholders, and its signals table notes that it is the one list of
+   words to spot, with the profile as the source for the gaps. `demo-vault/profile/JobSearch_KeywordStrategy.md` gets a fictional filled-in example of
    the section.
-8. The merge is a vault change first and a repo change second, in one session, with no
+8. `create-a-cover-letter-and-tailored-resume-for-job-description` Step 5.6 reads the vault's
+   `outputs/research/salary-expectations.md` (the standing market anchors) as well as the newest
+   `SalaryResearch_*.md`. It named only the second, and no such file is kept in the vault now, so
+   the step ran fresh searches every time. A standing row is reused when it is recent and
+   comparable, and cited by file and row. The anchors are mostly senior-titled, so the step says
+   they are an upper reference for an intermediate posting. The walk-away minimum still comes from
+   `constraints show`, not from this note.
+9. The merge is a vault change first and a repo change second, in one session, with no
    advisor run in between. The repo PR holds the ADR, the template, the demo vault and the skill
    step. The vault commit holds the merged file, the deletion and the README row.
 
@@ -91,6 +101,8 @@ Considered and rejected:
   the guard, and it relies on the advisor following the skill text. No test covers it.
 - Nothing enforces rule 4. The private-values check does not look at prose, so a number typed
   into the file is caught only in review. This is the same gap 0045 recorded.
+- The salary step now depends on a second file name. If the salary note is renamed, the step
+  falls back to searching, as it did before; nothing fails.
 - The template and the demo vault change, which touches the public repo. They stay generic and
   fictional.
 - Earlier versions of the removed file stay in the vault's git history. History is not rewritten.

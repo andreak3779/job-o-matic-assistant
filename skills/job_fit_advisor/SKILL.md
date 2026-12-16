@@ -23,7 +23,7 @@ hardcoded role lists.
 Load both before writing any output:
 
 - `python -m jobomatic profile show facts` — cert status, differentiators, resolved and genuine gaps, current ATS keyword stack, tech categories (everything `profile show` has before `## Resume`; this skill never needs the resume/career-history prose, so don't load the full profile)
-- the vault's `profile/JobSearch_KeywordStrategy.md` — its "Who to Target" section (role groups and why) and the signals table (the one list of gaps). If it does not exist, derive the tiers from `profile show` alone
+- the vault's `profile/JobSearch_KeywordStrategy.md` — its "Who to Target" section (role groups and why) and the signals table (the words to spot, marked Gap, Stretch or Match). The profile's Known Genuine Gaps, in `profile show facts`, are the source for what is a gap. If it does not exist, derive the tiers from `profile show` alone
 
 ---
 

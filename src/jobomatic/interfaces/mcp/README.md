@@ -99,7 +99,7 @@ fails if a listed skill starts needing a command that has no tool.
 These skills stay Claude Code only, because they need a shell or file import that Desktop
 does not have: the Pluralsight and Microsoft Learn updaters and summary enricher (`learning ...`),
 the part-time resume (`render`), the learning-plan skills (`learning lookup`), the platform
-resume PDF, the routing skills and the profile-update skills that read `profile show` in full.
+resume PDF, the routing skills, `job-fit-advisor` (it reads the vault's strategy file) and the profile-update skills that read `profile show` in full.
 Giving Desktop a tool for an importer would be a small follow-up.
 
 ## Returned content

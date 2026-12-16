@@ -53,17 +53,21 @@ the `research` output kind stays).
 1. **ADR 0076** (written), and its row in `docs/adr/README.md`. Update the 0045 row to say it is
    amended by 0076.
 2. **Template** `reference/JobSearch_KeywordStrategy.md`: add "Who to Target" with placeholders;
-   note under the signals table that it is the single list of gaps.
+   note under the signals table that it is the one list of words to spot, with the profile as the
+   source for the gaps.
 3. **Demo vault** `demo-vault/profile/JobSearch_KeywordStrategy.md`: add a fictional "Who to
    Target" example. No real employer, city or figure.
 4. **Skill** `skills/job_fit_advisor/SKILL.md`: Step 1 wording for the file's new section; Step 2
    gets the "profile wins" rule (ADR rule 6). The skill output format does not change.
-5. **Docs:** `skills/README.md` line 85 and CLAUDE.md line 68 already point at the right file.
-   Re-read them; edit only if the wording no longer fits.
+5. **Docs:** CLAUDE.md line 68, `skills/README.md` (the advisor row and the reference paragraph) and
+   the MCP README's Claude-Code-only list get one clause each.
 6. **Checks:** `python scripts/check_skill_hardcoding.py` after the `SKILL.md` edit; the full test
    suite; the lint the repo's CI runs. Confirm the pre-commit hook passes (no DOCX or PDF).
 7. **PR description:** `ADR: 0076`. Mention the paired vault commit and that it is not pushed
    with this PR.
+
+8. **Salary step** (ADR rule 8): `create-a-cover-letter-...` Step 5.6 reads
+   `outputs/research/salary-expectations.md` as well as `SalaryResearch_*.md`.
 
 ### Order
 
@@ -89,6 +93,15 @@ do not yet describe.
 | The stored tiers lag the profile | "Profile wins" rule in the skill; reviewed when the profile changes |
 | Personal detail leaks into the public template or demo | Generic wording only; fictional example; read the diff for names and numbers before the PR |
 | The vault and the repo get out of step | One sitting, vault committed first, PR opened straight after |
+
+## Follow-up found in the skills, MCP and web review (December 16, 2026)
+
+- The profile's Known Genuine Gaps are the source for gaps, so ADR rule 3 was reworded and the
+  strategy table gained rows for the gaps a posting is likely to name (Dapper, Event Grid,
+  Databricks, NGINX).
+- A stale PostgreSQL course count in the vault's profile text was corrected from the learning data.
+- The cover-letter skill's salary step now reads the standing salary note (ADR rule 8).
+- Nothing in the MCP server, the web page or the retrieval index reads the strategy file.
 
 ## Decisions (December 16, 2026)
 

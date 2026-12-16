@@ -55,8 +55,10 @@ box and submit; each search needs its own alert.
 
 ## Signals in Postings
 
-This table is the one list of gaps. Mark each row **Gap** (skip), **Stretch** (run `fit-check`) or
-**Match**, so "what to skip" is written once.
+This table is the one list of words to spot in postings. Mark each row **Gap** (skip), **Stretch**
+(run `fit-check`) or **Match**, so "what to skip" is written once. The profile's Known Genuine Gaps
+(`python -m jobomatic profile show section "Known Genuine Gaps"`) are the source for the evidence;
+where a row and the profile disagree, the profile wins.
 
 | Signal | Why |
 |---|---|
