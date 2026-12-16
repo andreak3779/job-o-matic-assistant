@@ -133,7 +133,7 @@ your merged plan. The fields map 1:1 onto the previous Python variables:
 | `output` | `OUTPUT` |
 | `banner.title`, `.subtitle`, `.meta` | `BANNER_TITLE`, `BANNER_SUBTITLE`, `BANNER_META` |
 | `urgency_text` | `URGENCY_TEXT` (omit or set `null` if no deadline) |
-| `about_text` | `ABOUT_TEXT` |
+| `about_text` | `ABOUT_TEXT`: a string, or a list of short strings that are drawn as bullets (the master plan uses bullets) |
 | `legend` | `LEGEND` (array of `{label, color}`) |
 | `plan` | `PLAN` (mix of `{type:"head",color,heading}` and `{type:"course", source,color,num,title,url,gap,hrs}`) |
 | `key_links` | `KEY_LINKS` (array of `{label, url}`) |

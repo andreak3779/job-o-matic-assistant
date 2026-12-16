@@ -32,6 +32,7 @@ from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.platypus import (
+    Flowable,
     HRFlowable,
     PageBreak,
     Paragraph,
@@ -106,8 +107,24 @@ ssec_s = _S(
 )
 
 
-def _badge(label, colour):
-    return _S(f"b{label}", fontName="Helvetica-Bold", fontSize=8, textColor=colour)
+about_bullet_s = _S(
+    "AB",
+    parent=body_s,
+    leftIndent=14,
+    bulletIndent=3,
+    bulletFontName="Helvetica",
+    bulletFontSize=9,
+    spaceAfter=3,
+)
+
+# Compact styles for the "Recently Completed" section, which is set in two columns.
+cbody_s = _S("CBo", fontName="Helvetica", fontSize=7.5, textColor=_BODY_TEXT, leading=10)
+clink_s = _S("CLi", fontName="Helvetica", fontSize=7, textColor=_LINK_TEXT, leading=9.5)
+cnote_s = _S("CNo", fontName="Helvetica-Oblique", fontSize=7, textColor=_NOTE_TEXT, leading=9)
+
+
+def _badge(label, colour, size=8):
+    return _S(f"b{label}-{size}", fontName="Helvetica-Bold", fontSize=size, textColor=colour)
 
 
 def _c(name: str) -> colors.Color:
@@ -155,52 +172,161 @@ def _check_link(url: object, where: str) -> None:
 
 
 # ── Card builder ────────────────────────────────────────────────────────────
-def _course_card(num, source, colour, title, url, gap, hrs, W):
+class _CheckBox(Flowable):
+    """A small printed tick box. ``checked`` draws a green check mark in it; an empty box is left to
+    be ticked by pen."""
+
+    def __init__(self, size: float, checked: bool = False):
+        super().__init__()
+        self.size = size
+        self.checked = checked
+
+    def wrap(self, availWidth, availHeight):
+        return self.size, self.size
+
+    def draw(self):
+        c = self.canv
+        c.setStrokeColor(_NOTE_TEXT)
+        c.setLineWidth(0.8)
+        c.rect(0, 0, self.size, self.size, stroke=1, fill=0)
+        if self.checked:
+            # A drawn path, not a font glyph, so it looks the same in every PDF viewer.
+            n = self.size
+            c.setStrokeColor(PALETTE["GREEN"])
+            c.setLineWidth(max(1.2, n * 0.16))
+            c.setLineCap(1)
+            c.setLineJoin(1)
+            path = c.beginPath()
+            path.moveTo(n * 0.2, n * 0.52)
+            path.lineTo(n * 0.42, n * 0.28)
+            path.lineTo(n * 0.82, n * 0.76)
+            c.drawPath(path, stroke=1, fill=0)
+
+
+def _course_card(
+    num, source, colour, title, url, gap, hrs, W, compact=False, height=None, checked=False
+):
+    """One course card ``W`` points wide. ``compact`` is the smaller version used in the
+    two-column "Recently Completed" section. ``height`` makes the card exactly that tall, so the two
+    cards of a row line up. Every card has a tick box in its top-right corner, with a check mark in
+    it when ``checked`` (the item is completed)."""
+    title_st, link_st, note_st = (
+        (cbody_s, clink_s, cnote_s) if compact else (body_s, link_s, note_s)
+    )
+    badge_w = 0.7 * inch if compact else 0.95 * inch
+    gutter = 0.05 * inch
+    edge = 4 if compact else 6
+    box_size = 7 if compact else 9
+    box_col = box_size + 2 * edge
+    heading = f"{_plain(num)}. " if str(num).strip() else ""
     inner = Table(
         [
-            [Paragraph(f"<b>{_plain(num)}. {_text(title)}</b>", body_s)],
-            [Paragraph(_link(url), link_s)],
-            [Paragraph(f"Closes: {_text(gap)}", note_s)],
-            [Paragraph(f"Est: {_text(hrs)}", note_s)],
+            [Paragraph(f"<b>{heading}{_text(title)}</b>", title_st)],
+            [Paragraph(_link(url), link_st)],
+            [Paragraph(f"Closes: {_text(gap)}", note_st)],
+            [Paragraph(f"Est: {_text(hrs)}", note_st)],
         ],
-        colWidths=[W - 1.05 * inch],
+        colWidths=[W - badge_w - 0.1 * inch - gutter - box_col],
     )
+    pad = 0.5 if compact else 1
     inner.setStyle(
         TableStyle(
             [
                 ("LEFTPADDING", (0, 0), (-1, -1), 0),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                ("TOPPADDING", (0, 0), (-1, -1), 1),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 1),
+                ("TOPPADDING", (0, 0), (-1, -1), pad),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), pad),
             ]
         )
     )
-    badge_tbl = Table([[Paragraph(_text(source), _badge(num, colour))]], colWidths=[0.95 * inch])
+    badge_tbl = Table(
+        [[Paragraph(_text(source), _badge(num, colour, 7 if compact else 8))]],
+        colWidths=[badge_w],
+    )
     badge_tbl.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, -1), PALETTE["LGRAY"]),
-                ("ROWPADDING", (0, 0), (-1, -1), 4),
+                ("ROWPADDING", (0, 0), (-1, -1), 3 if compact else 4),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
             ]
         )
     )
-    row = Table([[badge_tbl, inner]], colWidths=[1.0 * inch, W - 1.0 * inch])
+    row = Table(
+        [[badge_tbl, inner, _CheckBox(box_size, checked)]],
+        colWidths=[badge_w + gutter, W - badge_w - gutter - box_col, box_col],
+        rowHeights=[height] if height else None,
+    )
+    vert = 4 if compact else 7
     row.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, -1), PALETTE["WHITE"]),
                 ("BOX", (0, 0), (-1, -1), 0.5, PALETTE["MGRAY"]),
-                ("LEFTPADDING", (0, 0), (-1, -1), 6),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-                ("TOPPADDING", (0, 0), (-1, -1), 7),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+                ("LEFTPADDING", (0, 0), (-1, -1), edge),
+                ("RIGHTPADDING", (0, 0), (-1, -1), edge),
+                ("TOPPADDING", (0, 0), (-1, -1), vert),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), vert),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("LINEABOVE", (0, 0), (-1, 0), 1, colour),
             ]
         )
     )
     return row
+
+
+def _is_completed_heading(item: dict) -> bool:
+    """The "RECENTLY COMPLETED ..." heading starts the section that is set in two compact
+    columns, after the Key Links."""
+    return item.get("type") == "head" and str(item.get("heading", "")).lstrip().upper().startswith(
+        "RECENTLY COMPLETED"
+    )
+
+
+def _two_column_cards(items: list[dict], W: float) -> Table:
+    """Compact cards in two columns, filled left to right and then down, so the order of the
+    config is the reading order."""
+    gap = 0.15 * inch
+    col_w = (W - gap) / 2
+
+    def card(it: dict, height: float | None = None) -> Table:
+        return _course_card(
+            it["num"],
+            it["source"],
+            _c(it["color"]),
+            it["title"],
+            it["url"],
+            it["gap"],
+            it["hrs"],
+            col_w,
+            compact=True,
+            height=height,
+            checked=True,
+        )
+
+    cards: list = []
+    for i in range(0, len(items), 2):
+        pair = items[i : i + 2]
+        tallest = max(card(it).wrap(col_w, 10_000)[1] for it in pair)
+        cards.extend(card(it, tallest) for it in pair)
+    rows = [cards[i : i + 2] for i in range(0, len(cards), 2)]
+    if len(rows[-1]) == 1:
+        rows[-1].append("")
+    grid = Table(rows, colWidths=[col_w, gap + col_w])
+    grid.setStyle(
+        TableStyle(
+            [
+                ("LEFTPADDING", (0, 0), (0, -1), 0),
+                ("RIGHTPADDING", (0, 0), (0, -1), 0),
+                ("LEFTPADDING", (1, 0), (1, -1), gap),
+                ("RIGHTPADDING", (1, 0), (1, -1), 0),
+                ("TOPPADDING", (0, 0), (-1, -1), 0),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ]
+        )
+    )
+    return grid
 
 
 # ── Document assembly ───────────────────────────────────────────────────────
@@ -296,13 +422,21 @@ def _build(cfg: dict) -> Path:
     # About
     story.append(Paragraph("About This Plan", sec_s))
     story.append(HRFlowable(width=W, thickness=1, color=PALETTE["MGRAY"], spaceAfter=5))
-    story.append(Paragraph(_text(cfg["about_text"]), body_s))
+    about = cfg["about_text"]
+    if isinstance(about, str):
+        story.append(Paragraph(_text(about), body_s))
+    else:  # a list of short points, one bullet each
+        for point in about:
+            story.append(Paragraph(_text(point), about_bullet_s, bulletText="•"))
     story.append(Spacer(1, 10))
 
     # Plan
     story.append(Paragraph("Course + Applied Skills Details", sec_s))
     story.append(HRFlowable(width=W, thickness=1, color=PALETTE["MGRAY"], spaceAfter=6))
-    for item in cfg["plan"]:
+    plan = cfg["plan"]
+    split = next((i for i, it in enumerate(plan) if _is_completed_heading(it)), len(plan))
+    main_plan, completed_plan = plan[:split], plan[split:]
+    for item in main_plan:
         kind = item.get("type", "course")
         if kind == "head":
             colour = _c(item["color"])
@@ -338,6 +472,16 @@ def _build(cfg: dict) -> Path:
         )
         story.append(Spacer(1, 3))
 
+    # Recently Completed: after the Key Links, behind a heavier rule, in two compact columns
+    if completed_plan:
+        story.append(Spacer(1, 12))
+        story.append(HRFlowable(width=W, thickness=2.5, color=PALETTE["BLUE"], spaceAfter=4))
+        story.append(Paragraph(_text(completed_plan[0]["heading"]), ssec_s))
+        story.append(HRFlowable(width=W, thickness=0.5, color=PALETTE["MGRAY"], spaceAfter=4))
+        done = [it for it in completed_plan[1:] if it.get("type", "course") == "course"]
+        if done:
+            story.append(_two_column_cards(done, W))
+
     # Footer
     story.append(Spacer(1, 14))
     story.append(HRFlowable(width=W, thickness=0.5, color=PALETTE["MGRAY"], spaceAfter=5))
@@ -355,6 +499,12 @@ def load_config(path: Path) -> dict[str, Any]:
     for key in ("output", "banner", "about_text", "plan", "footer"):
         if key not in cfg:
             raise ValueError(f"Config missing required key: '{key}'")
+
+    about = cfg["about_text"]
+    if not isinstance(about, str) and not (
+        isinstance(about, list) and about and all(isinstance(point, str) for point in about)
+    ):
+        raise ValueError("'about_text' must be a string or a non-empty list of strings")
 
     for key in ("title", "subtitle", "meta"):
         if key not in cfg["banner"]:
