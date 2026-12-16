@@ -23,7 +23,7 @@ hardcoded role lists.
 Load both before writing any output:
 
 - `python -m jobomatic profile show facts` — cert status, differentiators, resolved and genuine gaps, current ATS keyword stack, tech categories (everything `profile show` has before `## Resume`; this skill never needs the resume/career-history prose, so don't load the full profile)
-- the vault's `profile/JobSearch_KeywordStrategy.md` — existing primary/secondary/stretch role groupings (if it does not exist, derive the tiers from `profile show` alone)
+- the vault's `profile/JobSearch_KeywordStrategy.md` — its "Who to Target" section (role groups and why) and the signals table (the words to spot, marked Gap, Stretch or Match). The profile's Known Genuine Gaps, in `profile show facts`, are the source for what is a gap. If it does not exist, derive the tiers from `profile show` alone
 
 ---
 
@@ -31,7 +31,10 @@ Load both before writing any output:
 
 **Only recommend roles workable from the home city:** on-site/hybrid in the home city, or remote open to home-province residents in the allowed time zones. Never recommend Quebec-based roles, hybrid/on-site roles outside the home city, Atlantic-only remote roles, or roles requiring French — `fit-check` rates all of these **Pass** regardless of skills (`src/jobomatic/fit/location_rules.json`).
 
-From the loaded files, classify roles into three tiers:
+From the loaded files, classify roles into three tiers. **The profile wins:** if the strategy file's
+tiers or gaps disagree with `profile show facts` (a closed gap, a new skill, a changed cert),
+answer from the profile, say which line in the file is out of date, and offer the edit. Do not edit
+the file unless the user asks.
 
 ### Primary Targets
 Roles where **all** of the following are true:

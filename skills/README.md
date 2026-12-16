@@ -37,7 +37,7 @@ documents) lives in the private vault, never here. See `docs/architecture.md`.
 | `job_search` | Fallback for salary, tracking, company research, offers |
 | `job_search_router` | Routes a request to the right command |
 | `employment_research` | Screens a list of postings for Strong or Good fits |
-| `job_fit_advisor` | Which job types and titles to target |
+| `job_fit_advisor` | Which job types and titles to target; reads the vault's strategy file, and the profile wins if they disagree |
 | `salary_research` | CAD salary and contract-rate research |
 
 The generator for part-time documents (`render part-time-resume`, `render part-time-cover-letter`) is
@@ -83,7 +83,7 @@ remove its name from `NOT_LINKED` in `tests/test_skill_links.py`.
 `coverage-rubric.md` (learning plans), `interview-prep.md`, `interview-question-bank.md`,
 `interview-practice-rubric.md`, `recruiter-briefing-template.md`, `writing-style.md`,
 `JobSearch_KeywordStrategy.md` (a generic template). The STAR story bank, gap-coaching notes and
-your own keyword strategy are in the vault's `profile/` folder, because they are personal.
+your own keyword strategy (search strings, role targets and the words to spot) are in the vault's `profile/` folder, because they are personal.
 
 `templates/` holds `docx-layout.md` (the layout reference; the renderers are in
 `src/jobomatic/documents/`), `roles/_example.json` (the schema for a learning-plan role config),

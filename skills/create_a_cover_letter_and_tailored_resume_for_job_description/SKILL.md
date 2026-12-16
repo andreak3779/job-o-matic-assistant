@@ -270,7 +270,7 @@ Write `salary.md` in the application's folder (`python -m jobomatic application-
 
 **Inputs.**
 - The JD's stated pay range, bonus, and any other compensation or benefits it names. If the JD has no range, say so in the doc.
-- Market anchors in CAD. First read the newest `outputs/research/SalaryResearch_*.md`. If one exists from the last ~3 months and covers a comparable role and location (remote Canada vs. hybrid the home city), reuse its figures and cite it by filename. Otherwise run the salary-research skill's required searches for this role. Never invent a figure. Label every number with its source and date, and mark thin or single-source data as low confidence.
+- Market anchors in CAD. First read the vault's `outputs/research/salary-expectations.md` (the standing anchors table) and the newest `outputs/research/SalaryResearch_*.md` if one exists. Reuse a row or file from the last ~3 months that covers a comparable role and location (remote Canada vs. hybrid the home city), and cite it by filename and row. Most standing anchors are senior-titled: for an intermediate-titled posting, say they are an upper reference. Where nothing fits, run the salary-research skill's required searches for this role. The walk-away minimum comes from `constraints show`, not from that note. Never invent a figure. Label every number with its source and date, and mark thin or single-source data as low confidence.
 - Experience level from the profile: 10+ years enterprise .NET and `{cert_status_short}` (fill from the profile's Copy Fragments, never leave the literal placeholder). Cert premium only counts as a factor when the JD's stack actually uses what the certs cover.
 
 **Structure.**

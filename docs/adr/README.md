@@ -58,7 +58,7 @@ status below says so.
 | [0042](0042-rudimentary-production-use.md) | A gap marked `production_use: rudimentary` gets nothing from employment; portfolio work and coursework still count | Accepted |
 | [0043](0043-project-showcases.md) | A project can list the skills it `showcases`; it is then cited first for them | Accepted; amended by [0044](0044-back-end-asks-in-sentences-and-quotes.md) |
 | [0044](0044-back-end-asks-in-sentences-and-quotes.md) | A back-end ask also covers a line rated whole, and chooses no work or project for a cover letter | Accepted |
-| [0045](0045-personal-reference-material-lives-in-the-vault.md) | Reference material that describes the candidate lives in the vault; the repo keeps a template and a fictional example | Accepted |
+| [0045](0045-personal-reference-material-lives-in-the-vault.md) | Reference material that describes the candidate lives in the vault; the repo keeps a template and a fictional example | Accepted; amended by [0076](0076-one-job-search-strategy-file.md) (what the strategy file holds) |
 | [0046](0046-one-current-draft-per-platform.md) | One current draft per platform, committed to the vault by the generator | Accepted |
 | [0047](0047-evidence-grouped-by-source.md) | Evidence results are listed as work, portfolio and coursework, with the profile's overview-only and rudimentary marks | Accepted |
 | [0048](0048-higher-bar-without-a-searched-word.md) | A retrieval result that holds none of the searched words needs a higher score | Accepted |
@@ -89,3 +89,4 @@ status below says so.
 | [0073](0073-code-quality-wording-is-not-a-skill.md) | Wording about code quality is not a skill | Accepted |
 | [0074](0074-pluralsight-history-read-by-position-and-header.md) | The Pluralsight history page is read by position and header; the web page reads a pasted table | Accepted; amends [0025](0025-simple-web-ui.md) |
 | [0075](0075-list-headers-and-vendor-names.md) | A list header is not a skill, and what a posting names must reach the rating | Accepted |
+| [0076](0076-one-job-search-strategy-file.md) | One job-search strategy file in the vault: targets, reasons and gaps written once; dated material stays out | Accepted; amends [0045](0045-personal-reference-material-lives-in-the-vault.md) |
