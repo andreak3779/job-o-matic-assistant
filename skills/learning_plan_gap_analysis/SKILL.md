@@ -137,7 +137,7 @@ what to do first.
 ## Plan Formats
 
 ### Standard Plan sections (in order)
-Banner → legend → About This Plan → course cards by phase → Quick Reference Table → Key Links → footer
+Banner → legend → About This Plan → course cards by phase → Quick Reference Table → Key Links → Recently Completed (a heavier rule, then two compact columns, when the plan has that section) → footer. Every course card has a tick box in its top-right corner, checked for items in Recently Completed.
 
 ### Interview Readiness Plan sections
 Banner → legend → About This Plan → Before Phone Screen → Before Tech Screen →
