@@ -1,11 +1,12 @@
 # Fit calibration plan
 
-Decision record: [ADR 0018 in `claude-projects`, ADR 0021 in `job-o-matic-assistant`](adr/) (the two
-copies of the ADR differ only in their number). This plan is the work breakdown for it.
+Decision record: [ADR 0021](adr/0021-fit-rating-weights-core-requirements.md). It was first written as
+ADR 0018 in the earlier `claude-projects` repo, which is private and archived (the two copies differ only
+in their number). This plan is the work breakdown for it.
 
 > This file is kept free of personal data because the repo is public: no names, employers, salary
 > figures or private rules. Example postings are described by shape ("11 requirements, 7 met, 3 course-level") and never by employer.
-> Implementation lands in `job-o-matic-assistant`; the prototype repo keeps a copy of this record.
+> Implementation lands in `job-o-matic-assistant`; the earlier prototype repo (private) keeps a copy of this record.
 
 ## Goal
 
