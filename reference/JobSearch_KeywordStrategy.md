@@ -6,6 +6,21 @@ Your own keyword strategy is personal, so it lives in the vault at
 
 ---
 
+## Who to Target
+
+Write what stays true for weeks: which role groups to aim at and why. Do not copy counts,
+certification status, market figures, leads seen on one day or tracker totals; point to
+`python -m jobomatic profile show facts`, `learning lookup` and `applications list` instead.
+
+- **Location:** where you can work, and the roles to skip because `fit-check` rates them Pass
+- **Primary targets:** the titles, and one line of evidence for each
+- **Secondary:** a second angle, with the limit of your experience in it
+- **Broader sweeps:** one layer of the stack, for slow weeks
+- **Differentiators:** see Key Differentiators in `profile show facts`
+- **What to skip for now:** the rows marked **Gap** in the signals table below
+
+---
+
 ## Role Tiers
 
 List the search strings for each tier. Derive them from
@@ -39,6 +54,9 @@ box and submit; each search needs its own alert.
 ---
 
 ## Signals in Postings
+
+This table is the one list of gaps. Mark each row **Gap** (skip), **Stretch** (run `fit-check`) or
+**Match**, so "what to skip" is written once.
 
 | Signal | Why |
 |---|---|

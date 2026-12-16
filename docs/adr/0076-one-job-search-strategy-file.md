@@ -1,6 +1,6 @@
 # 0076 — One job-search strategy file in the vault
 
-**Status:** Proposed. Amends [0045](0045-personal-reference-material-lives-in-the-vault.md).
+**Status:** Accepted. Built (the vault merge, and the template, demo vault and skill in this repo). Amends [0045](0045-personal-reference-material-lives-in-the-vault.md).
 Related to [0015](0015-single-outputs-hierarchy.md) and [0071](0071-clearer-outputs-folders.md).
 
 ## Context
@@ -47,7 +47,7 @@ Considered and rejected:
 2. It gains a **Who to Target** section ahead of the search strings, holding what is durable:
    - the role tiers, with one line on why each is a fit
    - the seniority and mentoring rule, written once
-   - a short list of differentiators with no counts, or a pointer to `profile show facts`
+   - a pointer to the Key Differentiators in `profile show facts`, with no copy of them
 3. There is **one table of gaps**: the existing "Keywords to Watch for in Postings" table. The
    separate "what to avoid" list is folded into it, so each gap or stretch appears once, with the
    evidence the profile has. "Who to Target" points to it and does not repeat it.
@@ -56,13 +56,13 @@ Considered and rejected:
    | Left out | Source instead |
    |---|---|
    | Market and salary figures | the vault's salary research note |
-   | Leads seen on one day | the applications tracker, or a dated note |
+   | Leads seen on one day | nowhere; they are dropped, and the tracker records any application |
    | Tracker counts and statuses | `applications list` |
    | Next-step lists | the tracker |
    | Course counts, test counts, certification status | `profile show facts` and `learning stats` |
 
    Where the file needs one of these it says "check `profile show facts`", as it already does at
-   the top.
+   the top. A count the file already typed is replaced by a pointer to `learning lookup`.
 5. `outputs/research/job-fit-recommendations.md` is deleted from the vault once its durable parts
    are in the strategy file. Its history stays in the vault's git log. No code writes it, so no
    generator changes. The `research` output kind stays, because the salary notes use it. The
@@ -83,8 +83,8 @@ Considered and rejected:
 
 - One place to update when targets or gaps change, and the advisor reads one file.
 - The market, salary and lead material is no longer kept beside the strategy. A reader who wants
-  it looks in the salary note or the tracker. Before the file is deleted, the plan checks that
-  each figure worth keeping is in the salary note; the dated leads are allowed to lapse.
+  it looks in the salary note or the tracker. The figures worth keeping moved to the salary note
+  before the file was deleted; the dated leads were dropped.
 - The file is longer by the "Who to Target" section and shorter by the duplicated gaps, so it stays
   near its present size.
 - The advisor now has a stored copy of the tiers it derives, which can lag the profile. Rule 6 is

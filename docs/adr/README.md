@@ -89,4 +89,4 @@ status below says so.
 | [0073](0073-code-quality-wording-is-not-a-skill.md) | Wording about code quality is not a skill | Accepted |
 | [0074](0074-pluralsight-history-read-by-position-and-header.md) | The Pluralsight history page is read by position and header; the web page reads a pasted table | Accepted; amends [0025](0025-simple-web-ui.md) |
 | [0075](0075-list-headers-and-vendor-names.md) | A list header is not a skill, and what a posting names must reach the rating | Accepted |
-| [0076](0076-one-job-search-strategy-file.md) | One job-search strategy file in the vault: targets, reasons and gaps written once; dated material stays out | Proposed |
+| [0076](0076-one-job-search-strategy-file.md) | One job-search strategy file in the vault: targets, reasons and gaps written once; dated material stays out | Accepted; amends [0045](0045-personal-reference-material-lives-in-the-vault.md) |

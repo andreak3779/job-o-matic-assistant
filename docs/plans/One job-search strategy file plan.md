@@ -1,7 +1,8 @@
 # Plan: one job-search strategy file
 
-**Decision record:** [ADR 0076](../adr/0076-one-job-search-strategy-file.md) (Proposed).
-**Status:** not started. Nothing below is implemented until the ADR is approved.
+**Decision record:** [ADR 0076](../adr/0076-one-job-search-strategy-file.md) (Accepted).
+**Status:** approved December 16, 2026 and being implemented. The vault merge is committed and not
+pushed; the repo changes are in this branch.
 
 ## Goal
 
@@ -31,7 +32,7 @@ the `research` output kind stays).
 3. **Write "Who to Target"** at the top of the strategy file, after the opening paragraph:
    - tiers with one line of reasoning each (titles already shown as search strings are named once)
    - the seniority and mentoring rule, written once, with the existing wording as the master copy
-   - differentiators as short lines with no counts, or a pointer to `profile show facts`
+   - differentiators as a pointer to `profile show facts` only (decided)
    - a pointer to the signals table for what to skip
 4. **Merge the gaps.** Take the old "what to avoid" lines that the signals table lacks and add them
    as rows, labelled Gap, Stretch or Match in the table's own style. Where both sides cover the
@@ -39,7 +40,7 @@ the `research` output kind stays).
 5. **Add the titles only the old note had** to the matching search-string lists, so a role named
    there is also searchable.
 6. **Remove, do not copy:** counts typed by hand, certification status, tracker counts, the
-   action list, dated leads.
+   action list, dated leads. Replace a typed count already in the file with a pointer.
 7. **Delete** `outputs/research/job-fit-recommendations.md` with `git rm`. Edit the `research/`
    row in `outputs/README.md`.
 8. **Check.** Run `python -m jobomatic profile validate` and the private-values check the vault
@@ -89,9 +90,8 @@ do not yet describe.
 | Personal detail leaks into the public template or demo | Generic wording only; fictional example; read the diff for names and numbers before the PR |
 | The vault and the repo get out of step | One sitting, vault committed first, PR opened straight after |
 
-## Open questions for the user
+## Decisions (December 16, 2026)
 
-1. Is a vault commit on `main` acceptable, or should the merge go on a branch in the vault?
-2. Keep the "Who to Target" differentiators as short lines, or only a pointer to
-   `profile show facts`? The pointer cannot go stale; the lines read better.
-3. Should the dated leads be kept in a note, or let lapse? The plan lets them lapse.
+1. A vault commit on `main` is acceptable. It is not pushed until the user says so.
+2. "Who to Target" points to `profile show facts` for differentiators; it does not copy them.
+3. The dated leads are removed, not kept in a note.
