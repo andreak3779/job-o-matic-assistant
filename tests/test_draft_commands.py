@@ -62,6 +62,27 @@ def test_no_draft_ships_a_template_stand_in(module, platform: str, tmp_path: Pat
     )
 
 
+@pytest.mark.parametrize(
+    "module, heading",
+    [
+        pytest.param(jobgether, "## Step 2 — About / Bio", id="jobgether"),
+        pytest.param(job_board, "## Step 2 — Summary / About", id="job-board"),
+    ],
+)
+def test_the_stated_length_is_the_length_of_the_text_that_was_written(
+    module, heading: str, tmp_path: Path
+) -> None:
+    """The length line is counted after the template's stand-ins are filled, so it equals the
+    written text. It once counted the stand-ins ("<home city, province>") and was off by 9."""
+    out = tmp_path / "draft.md"
+    assert module.run(out).status == "ok"
+    section = out.read_text(encoding="utf-8").split(heading)[1].split("\n## Step 3")[0]
+    body = re.search(r"```\n(.*?)\n```", section, re.S)
+    stated = re.search(r"^_(\d+) / ", section, re.M)
+    assert body is not None and stated is not None
+    assert int(stated.group(1)) == len(body.group(1))
+
+
 def test_linkedin_writes_its_raw_inputs_first(tmp_path: Path) -> None:
     out = tmp_path / "li.md"
     written = linkedin.run(out).written
