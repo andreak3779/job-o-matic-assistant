@@ -435,6 +435,14 @@ _LABEL_LINE_END_RE = re.compile(
     r"work\s+arrangement|salary|pay)\s*:",
     re.IGNORECASE,
 )
+# "Depends on Qualifications", "Salary: Commensurate with experience": the value of a pay field, not
+# a requirements heading, though it holds the word one is known by.
+_PAY_BASIS_LINE_RE = re.compile(
+    r"^\W*(?:[^:]{0,40}:\s*)?(?:depend(?:s|ent|ing)\s+(?:up)?on|based\s+(?:up)?on|commensurate\s+with)"
+    r"\s+(?:your\s+)?(?:qualifications?|experience|skills?)"
+    r"(?:\s*(?:,|&|/|\band\b|\bor\b)\s*(?:qualifications?|experience|skills?|education))*\W*$",
+    re.IGNORECASE,
+)
 # A pay or benefits line that lost its "What we offer" heading ("Competitive pay …",
 # "Flexible time off …"): it closes the skills list the same way the heading would.
 _BENEFIT_LINE_RE = re.compile(
@@ -1502,6 +1510,9 @@ def parse_jd(text: str) -> ParsedJD:
         question = years_question(_BULLET_MARKER_RE.sub("", stripped))
         if question:
             keyword_heading = False
+        pay_basis = not is_bullet and _PAY_BASIS_LINE_RE.match(stripped) is not None
+        if pay_basis:
+            keyword_heading = False
         # Nice-to-have is tested first: "Preferred Qualifications" and
         # "Nice-to-Have Qualifications" also contain the required-heading word
         # "qualifications", and must not be read as required skills.
@@ -1549,7 +1560,8 @@ def parse_jd(text: str) -> ParsedJD:
             flat_items_ok = False
             continue
         if (
-            (not is_bullet and _LABEL_LINE_END_RE.match(stripped))
+            pay_basis
+            or (not is_bullet and _LABEL_LINE_END_RE.match(stripped))
             or _BENEFIT_LINE_RE.match(_BULLET_MARKER_RE.sub("", stripped))
             or _CLOSING_BOILERPLATE_RE.search(stripped)
         ):
