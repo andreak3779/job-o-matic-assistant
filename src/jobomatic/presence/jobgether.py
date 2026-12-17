@@ -17,6 +17,7 @@ from pathlib import Path
 
 from jobomatic import paths
 from jobomatic.presence.draft import DraftData, write_draft
+from jobomatic.presence.personal_details import fill_personal_details
 from jobomatic.presence.resume_freshness import resume_freshness_lines
 from jobomatic.presence.skill_text import (
     curated_tags,
@@ -51,6 +52,8 @@ def _step2_about(skill_text: str, fragments: dict[str, str]) -> tuple[str, list[
         warnings.append("Step 2 — could not find About/Bio template in SKILL.md")
         return "", warnings
     about = substitute_fragments(blocks[0].strip("\n"), fragments)
+    # Fill the template's stand-ins before measuring, so the stated length is the written text's.
+    about = fill_personal_details(about, warnings, "Step 2 About/Bio")
     if len(about) > 1500:
         warnings.append(
             f"Step 2 About/Bio is {len(about)} chars — over the ~1,500-char practical "
