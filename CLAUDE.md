@@ -29,7 +29,17 @@ Add one under `docs/adr/`, in the same PR as the change, when the branch:
 - changes a module boundary or a stored data format
 - reverses or amends an earlier ADR
 
-Bug fixes that restore documented behaviour, docs corrections, tests, refactors with no behaviour change and dependency version bumps do not need one. Every PR description says either `ADR: NNNN` or `No ADR: <reason>`. If unsure, ask before opening the PR.
+Bug fixes that restore documented behaviour, docs corrections, tests, refactors with no behaviour change and dependency version bumps do not need one, unless the work was planned in plan mode (see below). Every PR description says either `ADR: NNNN` or `No ADR: <reason>`. If unsure, ask before opening the PR.
+
+## Implementation plans (plan mode)
+
+Every implementation plan made in plan mode follows these steps, in order:
+
+1. **ADR.** Include a draft ADR in the plan (number, title, context, decision, consequences), whether or not the list above would require one. Write it to `docs/adr/` as the first step once the plan is approved.
+2. **Senior Developer review.** Review the plan yourself once in that role, and revise the plan with the changes.
+3. **Software Architect review.** Then review the revised plan once in that role, and revise it again. Use a separate agent for this review only when the change touches fit ratings or gates, stored data, what is public, or module boundaries: a mistake there costs the most. Start a fresh read-only agent (the `Plan` type, not a fork), and give it the plan file's path and what the user has already decided. For other changes, reviewing it yourself is enough.
+4. **Show the review changes.** The plan has a section for each review listing what it changed, or saying that it changed nothing.
+5. **Approval.** Present the final plan to the user for approval. Do not change anything outside the plan file until they approve it.
 
 # Skills, reference and templates
 
