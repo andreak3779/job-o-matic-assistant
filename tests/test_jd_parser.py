@@ -2221,3 +2221,39 @@ def test_a_box_line_that_only_says_to_apply_does_not_demote_what_follows() -> No
 def test_an_including_the_following_tail_is_not_a_skill() -> None:
     text = "Dev\n\n## Requirements\n- 5+ years of experience with C#, including the following:\n- Azure\n"
     assert parse_jd(text).required == ["C#", "Azure"]
+
+
+@pytest.mark.parametrize(
+    "pay_lines",
+    [
+        "Salary: Depends on Qualifications",
+        "Salary\n\nDepends on Qualifications",
+        "Depending on Experience",
+        "Pay: Based on skills and experience",
+        "Compensation: Commensurate with qualifications",
+        "Salary Range: Depends on Qualifications",
+    ],
+)
+def test_pay_line_naming_qualifications_is_not_a_requirements_heading(pay_lines: str) -> None:
+    jd = f"""Senior Software Engineer
+{pay_lines}
+
+About
+
+We build SaaS products that help the public sector work smarter.
+
+What You Have
+
+- C#
+"""
+    parsed = parse_jd(jd)
+    assert parsed.required == ["C#"]
+    assert parsed.unscored_required == ()
+
+
+@pytest.mark.parametrize(
+    "heading",
+    ["Qualifications", "Required Qualifications:", "Experience", "Skills and Experience"],
+)
+def test_real_requirement_headings_still_open_the_list(heading: str) -> None:
+    assert parse_jd(f"Developer\n\n{heading}\n\n- C#\n").required == ["C#"]
