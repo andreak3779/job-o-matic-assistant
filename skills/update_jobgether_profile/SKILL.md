@@ -113,7 +113,8 @@ materially, using the same rules as the LinkedIn skill's Step 4:
 ```
 C#, ASP.NET Core, Angular, Microsoft Azure, CI/CD, Entity Framework Core, TypeScript,
 Microsoft SQL Server, T-SQL, Azure DevOps, Docker,
-Git, xUnit, JWT, GitHub Copilot, Microsoft Dynamics 365, SharePoint Online
+Git, xUnit, JWT, GitHub Copilot, Microsoft Dynamics 365, SharePoint Online,
+Don't Repeat Yourself (DRY)
 ```
 
 ---
