@@ -187,7 +187,7 @@ Re-evaluate this top 5 only if the primary tech stack changes (e.g. a new portfo
 project anchors a different language/framework) — don't reshuffle it for every profile
 refresh.
 
-**Full list to add — curated, 38 terms (50 is LinkedIn's cap, and 5 are pinned above):**
+**Full list to add — curated, 39 terms (50 is LinkedIn's cap, and 5 are pinned above):**
 ```
 .NET
 Entity Framework Core
@@ -216,6 +216,7 @@ GitHub Copilot
 Prompt Engineering
 Generative AI
 SOLID Principles
+Don't Repeat Yourself (DRY)
 Object-Oriented Programming (OOP)
 Service-Oriented Architecture (SOA)
 OAuth
