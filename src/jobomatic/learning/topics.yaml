@@ -55,6 +55,8 @@ topics:
     keywords: [python, fastapi, django, flask, pandas]
   - topic: PowerShell
     keywords: [powershell]
+  - topic: Linux
+    keywords: [linux, unix, bash, z shell, zsh, shell scripting]
   - topic: APIs, REST & Microservices
     keywords:
       [api, apis, rest, restful, microservices, microservice, graphql, grpc, protocol buffer, openapi, swagger, web api]
