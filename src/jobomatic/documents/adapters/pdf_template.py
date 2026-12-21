@@ -8,7 +8,8 @@ Workflow:
   1. Create or update a role config (copy `templates/roles/_example.json`
      and fill in).
   2. Run:  jobo generate-learning-plan <your-role>.json
-  3. PDF is written to the path declared in the JSON's `output` key.
+  3. PDF is written to the path declared in the JSON's `output` key. A relative path is inside
+     the vault's `outputs/` folder, not the folder the command is run from.
 
 The PDF layout (colours, styles, card grid, page structure) is
 defined here and is intentionally NOT editable per role — only data
@@ -41,6 +42,8 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+
+from jobomatic.paths import resolve_output_path
 
 __version__ = "0.9.0"
 
@@ -331,9 +334,9 @@ def _two_column_cards(items: list[dict], W: float) -> Table:
 
 # ── Document assembly ───────────────────────────────────────────────────────
 def _build(cfg: dict) -> Path:
-    # ``~`` is expanded here as it is where the MCP server checks the path, so the file is written
+    # Resolved by the same function the MCP server checks the path with, so the file is written
     # where the check looked.
-    output = Path(cfg["output"]).expanduser()
+    output = resolve_output_path(cfg["output"])
     try:
         output.parent.mkdir(parents=True, exist_ok=True)
     except OSError as exc:

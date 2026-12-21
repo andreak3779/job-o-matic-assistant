@@ -1,7 +1,8 @@
 """Render a role-specific learning plan PDF from a role config (ADR 0028).
 
 The config is authored by the learning-plan skills (see ``templates/roles/_example.json``); this
-only renders it. The PDF goes wherever the config's own ``output`` key says.
+only renders it. The PDF goes where the config's own ``output`` key says; a relative path is inside
+the vault's ``outputs`` folder.
 """
 
 from __future__ import annotations

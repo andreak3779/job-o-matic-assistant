@@ -120,6 +120,18 @@ def test_the_plan_is_rendered_and_the_pdf_is_what_was_written(
     assert capsys.readouterr() == ("", "")
 
 
+def test_a_relative_output_is_written_to_the_vault_not_the_current_folder(
+    tmp_vault: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    result = learning_plan.run(_role_config(tmp_path, output="learning-plans/plan.pdf"))
+    assert result.written == (tmp_vault.resolve() / "outputs" / "learning-plans" / "plan.pdf",)
+    assert result.written[0].exists()
+    assert not list(elsewhere.iterdir())
+
+
 def test_a_missing_config_is_an_error_that_names_it(tmp_path: Path) -> None:
     result = learning_plan.run(tmp_path / "nope.json")
     assert result.status == "error"

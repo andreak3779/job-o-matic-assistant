@@ -1076,9 +1076,8 @@ def generate_learning_plan(role_json: str) -> list[ContentBlock]:
     templates/roles/_example.json for the schema. The
     config must already exist (authored by the cert-learning-plan /
     learning-plan-gap-analysis skill); this only renders it to PDF. The
-    config's own "output" path is resolved relative to this server's working
-    directory — prefer an absolute path there, or one relative to the repo
-    root, and must fall inside the directories this server may write to."""
+    config's own "output" path is inside the vault's outputs folder when it is
+    relative, and must fall inside the directories this server may write to."""
     config_path = _checked_path(role_json, write=False, label="role_json")
     # The PDF is written wherever the config's own "output" key says, so it needs
     # the same write check as an `out` argument. Unreadable or invalid configs are
@@ -1088,7 +1087,12 @@ def generate_learning_plan(role_json: str) -> list[ContentBlock]:
     except (OSError, ValueError):
         cfg = None
     if isinstance(cfg, dict) and cfg.get("output") is not None:
-        _checked_target(str(cfg["output"]), (".pdf",), label="role_json output")
+        target = str(cfg["output"])
+        try:
+            target = str(paths.resolve_output_path(target))
+        except RuntimeError:
+            pass  # a ``~user`` that does not exist: the check below refuses the path as written
+        _checked_target(target, (".pdf",), label="role_json output")
     return _tool_blocks(learning_plan_command.run(Path(config_path)))
 
 

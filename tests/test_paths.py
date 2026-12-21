@@ -138,3 +138,23 @@ def test_mcp_allow_lists_follow_the_vault(tmp_vault: Path) -> None:
     assert vault / "private" in denied
     assert vault / ".git" in denied
     assert paths.code_root() / "private" in denied  # the in-repo default stays denied too
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("learning-plans/plan.pdf", "outputs/learning-plans/plan.pdf"),
+        ("outputs/learning-plans/plan.pdf", "outputs/learning-plans/plan.pdf"),
+        ("plan.pdf", "outputs/plan.pdf"),
+    ],
+)
+def test_a_relative_output_is_in_the_vault_whatever_the_current_folder(
+    tmp_vault: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, value: str, expected: str
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert paths.resolve_output_path(value) == tmp_vault.resolve() / expected
+
+
+def test_an_absolute_output_stays_as_given(tmp_path: Path) -> None:
+    target = tmp_path / "plan.pdf"
+    assert paths.resolve_output_path(str(target)) == target

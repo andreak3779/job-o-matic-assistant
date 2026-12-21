@@ -206,7 +206,7 @@ A commit can contain a failing test, because the suite runs at push, not at comm
 
 ## Learning-plan PDFs
 
-`jobo generate-learning-plan <role.json>` renders a role config to a PDF through a data-driven ReportLab engine (`src/jobomatic/documents/adapters/pdf_template.py`). Copy `templates/roles/_example.json` for the schema, keep real configs in the vault's `profile/roles/`, and the PDF is written to the path in the config's `output` key.
+`jobo generate-learning-plan <role.json>` renders a role config to a PDF through a data-driven ReportLab engine (`src/jobomatic/documents/adapters/pdf_template.py`). Copy `templates/roles/_example.json` for the schema, keep real configs in the vault's `profile/roles/`, and the PDF is written to the path in the config's `output` key. A relative path is inside the vault's `outputs/` folder, whichever folder you run the command from.
 
 ## Notes
 
