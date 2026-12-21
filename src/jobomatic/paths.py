@@ -150,6 +150,20 @@ def outputs_dir() -> Path:
     return vault_root() / "outputs"
 
 
+def resolve_output_path(value: str) -> Path:
+    """Where a config's ``output`` is written, whatever folder the command is run from.
+
+    An absolute path stays as given. A relative one is inside the vault's ``outputs`` folder,
+    with or without a leading ``outputs/``.
+    """
+    path = Path(value).expanduser()
+    if path.is_absolute():
+        return path
+    if path.parts[:1] == ("outputs",):
+        return vault_root() / path
+    return outputs_dir() / path
+
+
 def imports_dir() -> Path:
     """Raw provider exports, kept so an import can be replayed: ``imports/<provider>/<date>.<ext>``."""
     return vault_root() / "imports"

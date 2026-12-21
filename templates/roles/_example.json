@@ -2,13 +2,14 @@
   "_comment": [
     "EXAMPLE template — copy to a new role file (e.g. senior-fullstack.json)",
     "and fill in all values. Engine: jobo generate-learning-plan <this-file>",
+    "A relative 'output' path is inside the vault's outputs/ folder.",
     "Allowed color values (case-sensitive, mapped to reportlab colours): NAVY, RED,",
     "AMBER, GREEN, PURP, BLUE, LGRAY, MGRAY, WHITE.",
     "Each 'plan' entry is either {type:'head', color, heading} or",
     "{type:'course', source, color, num, title, url, gap, hrs}."
   ],
 
-  "output": "outputs/EXAMPLE_RoleName_v1.pdf",
+  "output": "learning-plans/EXAMPLE_RoleName_v1.pdf",
   "banner": {
     "title":    "Role Title — Learning Plan",
     "subtitle": "Pluralsight + Applied Skills Learning Plan — Gap Closure",
