@@ -56,7 +56,7 @@ topics:
   - topic: PowerShell
     keywords: [powershell]
   - topic: Linux
-    keywords: [linux, unix, bash, z shell, zsh, shell scripting]
+    keywords: [linux, unix, bash, z shell, zsh, shell scripting, "networking, packages"]
   - topic: APIs, REST & Microservices
     keywords:
       [api, apis, rest, restful, microservices, microservice, graphql, grpc, protocol buffer, openapi, swagger, web api]
